@@ -169,3 +169,7 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Preserve LF in Git shell scripts on all platforms.
+.githooks/* text eol=lf
+Tools/Security/run-hook.sh text eol=lf

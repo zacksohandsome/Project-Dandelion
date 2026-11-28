@@ -112,3 +112,24 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local security audit records and scanner cache
+/Tools/Security/AUDIT-*.md
+/Tools/Security/__pycache__/
+
+# Local credentials and signing material
+.env
+.env.*
+.npmrc
+.pypirc
+credentials
+credentials.*
+id_rsa
+id_ed25519
+id_ecdsa
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+*.pem

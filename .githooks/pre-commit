@@ -1,0 +1,2 @@
+#!/bin/sh
+exec sh "$(dirname "$0")/../Tools/Security/run-hook.sh" pre-commit "$@"
