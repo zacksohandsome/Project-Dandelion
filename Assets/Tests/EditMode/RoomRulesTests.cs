@@ -61,6 +61,27 @@ namespace Dandelion.Tests
         }
 
         [Test]
+        public void OnlyTheDropPlateOpensTheTrainingBarrier()
+        {
+            var barrier = new Vector2Int(8, 3);
+            var atGate = new RoomRules(Blocked, pattern, new(7, 3), new(6, 3), new(5, 3), new(4, 3), barrier,
+                new(3, 1), new(10, 3), barrier);
+            Assert.That(atGate.Act(RoomAction.Move, Vector2Int.right), Is.False);
+            Assert.That(atGate.AttackCells(Vector2Int.right), Is.Empty);
+            Assert.That(atGate.Act(RoomAction.Attack, Vector2Int.right), Is.True);
+            Assert.That(atGate.BarrierIntact, Is.True);
+
+            var training = new RoomRules(Blocked, pattern, new(1, 2), new(6, 3), new(5, 3), new(4, 3), barrier,
+                new(3, 1), new(10, 3), barrier);
+            Move(training, 0, 1);
+            Assert.That(training.Warning, Does.Contain(training.Player));
+            Assert.That(training.BarrierIntact, Is.True);
+            Assert.That(training.Act(RoomAction.Wait), Is.True);
+            Assert.That(training.BarrierIntact, Is.False);
+            Assert.That(training.Box, Is.EqualTo(new Vector2Int(4, 3)));
+        }
+
+        [Test]
         public void TrapRequiresPickupAndDamagesTheFirstCharacterOnce()
         {
             RoomRules room = Start();

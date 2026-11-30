@@ -6,7 +6,7 @@ namespace Dandelion.Prototype
 {
     public enum RoomAction { Move, Wait, Attack, PickUp, PlaceTrap }
     public enum RoomResult { Exploring, Escaped, Defeated }
-    public enum RoomCue { Move, Attack, Warning, Dash, Box, Switch, Plate, Trap, Damage, PickUp, Exit }
+    public enum RoomCue { Move, Attack, Warning, Dash, Box, Switch, Plate, Trap, Damage, PickUp, Exit, BarrierBroken }
 
     public sealed class RoomRules
     {
@@ -17,16 +17,19 @@ namespace Dandelion.Prototype
         private readonly Vector2Int plate;
         private readonly Vector2Int pickup;
         private readonly List<Vector2Int> warning = new();
+        private Vector2Int? barrier;
         private Vector2Int? lastSeen;
 
         public RoomRules(Func<Vector2Int, bool> blocked, AttackPattern attackPattern, Vector2Int player,
-            Vector2Int cart, Vector2Int box, Vector2Int floorSwitch, Vector2Int plate, Vector2Int pickup, Vector2Int exit)
+            Vector2Int cart, Vector2Int box, Vector2Int floorSwitch, Vector2Int plate, Vector2Int pickup, Vector2Int exit,
+            Vector2Int? barrier = null)
         {
             this.blocked = blocked;
             this.attackPattern = attackPattern;
             this.floorSwitch = floorSwitch;
             this.plate = plate;
             this.pickup = pickup;
+            this.barrier = barrier;
             this.exit = exit;
             Player = player;
             Cart = cart;
@@ -42,6 +45,7 @@ namespace Dandelion.Prototype
         public bool HasPickup { get; private set; } = true;
         public bool HasTrap { get; private set; }
         public bool SwitchPressed { get; private set; }
+        public bool BarrierIntact => barrier.HasValue;
         public Vector2Int? Trap { get; private set; }
         public RoomResult Result { get; private set; }
         public IReadOnlyList<Vector2Int> Warning => warning;
@@ -169,7 +173,7 @@ namespace Dandelion.Prototype
                 if (delta.x == 0 || delta.y == 0)
                 {
                     Vector2Int direction = Direction(delta);
-                    for (int step = 1; step <= 6 && !blocked(Cart + direction * step); step++)
+                    for (int step = 1; step <= 6 && !Blocks(Cart + direction * step); step++)
                         warning.Add(Cart + direction * step);
                     Emit(RoomCue.Warning, Cart, "Cart is winding up");
                     return;
@@ -229,6 +233,11 @@ namespace Dandelion.Prototype
                 Emit(RoomCue.Switch, floorSwitch, "Floor switch pressed");
                 Emit(RoomCue.Plate, plate, "Press dropped");
                 Damage(plate, pushedBox && boxOnSwitch ? 5 : 3, "Drop plate");
+                if (barrier == plate)
+                {
+                    barrier = null;
+                    Emit(RoomCue.BarrierBroken, plate, "The drop plate broke the barrier");
+                }
             }
             else if (wasPressed && !SwitchPressed)
             {
@@ -266,9 +275,11 @@ namespace Dandelion.Prototype
         private bool CanStep(Vector2Int from, Vector2Int to)
         {
             Vector2Int delta = to - from;
-            return !blocked(to) && (delta.x == 0 || delta.y == 0 ||
-                !blocked(from + new Vector2Int(delta.x, 0)) || !blocked(from + new Vector2Int(0, delta.y)));
+            return !Blocks(to) && (delta.x == 0 || delta.y == 0 ||
+                !Blocks(from + new Vector2Int(delta.x, 0)) || !Blocks(from + new Vector2Int(0, delta.y)));
         }
+
+        private bool Blocks(Vector2Int cell) => barrier == cell || blocked(cell);
 
         private bool ClearLine(Vector2Int from, Vector2Int to)
         {

@@ -36,6 +36,8 @@ namespace Dandelion.Prototype
         [SerializeField] private Text resultLabel;
         [SerializeField] private AudioSource feedback;
         [SerializeField] private AudioClip[] cues;
+        [SerializeField] private Transform examBarrier;
+        [SerializeField] private Text examPrompt;
 
         private readonly List<Frame> frames = new();
         private readonly Queue<string> messages = new();
@@ -70,8 +72,9 @@ namespace Dandelion.Prototype
             nextStep = 0;
             frames.Clear();
             messages.Clear();
+            Vector2Int? barrierCell = examBarrier == null ? null : CellAt(examBarrier.position);
             rules = new RoomRules(Blocked, attackPattern, playerStart, cartStart, boxStart,
-                CellAt(floorSwitch.transform.position), CellAt(plate.position), CellAt(pickup.position), CellAt(exit.position));
+                CellAt(floorSwitch.transform.position), CellAt(plate.position), CellAt(pickup.position), CellAt(exit.position), barrierCell);
             rules.Cue += Record;
             resultPanel.SetActive(false);
             history.text = "Reach the evacuation gate.";
@@ -226,7 +229,12 @@ namespace Dandelion.Prototype
             if (rules.Result == RoomResult.Exploring)
                 yield break;
 
-            resultLabel.text = rules.Result == RoomResult.Escaped ? "Evacuation complete" : "Shift ended";
+            resultLabel.text = rules.Result switch
+            {
+                RoomResult.Escaped when examBarrier != null => "Entry test complete",
+                RoomResult.Escaped => "Evacuation complete",
+                _ => "Shift ended"
+            };
             resultPanel.SetActive(true);
         }
 
@@ -244,6 +252,8 @@ namespace Dandelion.Prototype
             trap.gameObject.SetActive(frame.Trap.HasValue);
             if (frame.Trap.HasValue)
                 Place(trap, frame.Trap.Value);
+            if (examBarrier != null)
+                examBarrier.gameObject.SetActive(frame.BarrierIntact);
             floorSwitch.color = frame.SwitchPressed ? new Color(0.7f, 1f, 0.62f) : Color.white;
             plate.localScale = frame.Cue == RoomCue.Plate ? Vector3.one * 1.16f : Vector3.one;
             danger.ClearAllTiles();
@@ -256,6 +266,19 @@ namespace Dandelion.Prototype
                     target.SetTile((Vector3Int)frame.Cell, targetTile);
             }
             status.text = $"HP {frame.PlayerHealth}/10     •     Basic tool     •     Turn {rules.Turn}";
+            if (examPrompt != null)
+                examPrompt.text = ExamHint(frame);
+        }
+
+        private string ExamHint(Frame frame)
+        {
+            if (!frame.BarrierIntact)
+                return "Pass the broken barrier and reach the green evacuation marker.";
+            if (frame.Warning.Length > 0)
+                return "Orange stripes mark the next charge. Press Space and watch what the box hits.";
+            return frame.Player == playerStart
+                ? "Move up into the receiving lane to get the tug's attention."
+                : "Press the cyan floor switch. Its drop plate can break the barrier at the gate.";
         }
 
         private void RefreshHud()
@@ -324,6 +347,7 @@ namespace Dandelion.Prototype
             public readonly int CartHealth;
             public readonly bool HasPickup;
             public readonly bool SwitchPressed;
+            public readonly bool BarrierIntact;
             public readonly Vector2Int[] Warning;
             public readonly RoomCue? Cue;
             public readonly Vector2Int Cell;
@@ -339,6 +363,7 @@ namespace Dandelion.Prototype
                 CartHealth = rules.CartHealth;
                 HasPickup = rules.HasPickup;
                 SwitchPressed = rules.SwitchPressed;
+                BarrierIntact = rules.BarrierIntact;
                 Warning = new List<Vector2Int>(rules.Warning).ToArray();
                 Cue = cue;
                 Cell = cell;
