@@ -1,0 +1,4 @@
+{
+    "name": "Dandelion.Prototype",
+    "references": ["Unity.InputSystem", "UnityEngine.UI"]
+}

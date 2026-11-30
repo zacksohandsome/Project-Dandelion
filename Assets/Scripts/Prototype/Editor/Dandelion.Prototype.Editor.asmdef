@@ -1,0 +1,5 @@
+{
+    "name": "Dandelion.Prototype.Editor",
+    "references": ["Dandelion.Prototype"],
+    "includePlatforms": ["Editor"]
+}

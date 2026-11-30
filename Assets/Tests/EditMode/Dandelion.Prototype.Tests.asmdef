@@ -1,0 +1,6 @@
+{
+    "name": "Dandelion.Prototype.Tests",
+    "references": ["Dandelion.Prototype"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
