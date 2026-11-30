@@ -15,7 +15,7 @@ namespace Dandelion.Expedition
         private readonly AttackPattern thrust;
         private readonly AttackPattern sweep;
         private readonly int easyRecovery;
-        private readonly List<RoomCue> feedback = new();
+        private readonly List<ExpeditionEvent> feedback = new();
 
         public ExpeditionTurns(ExpeditionBoard[] boards, AttackPattern attack, int easyRecovery, ExpeditionBoard[] districtBoards = null,
             AttackPattern thrust = null, AttackPattern sweep = null, ExpeditionBoard[] districtVariants = null, ExpeditionTuning tuning = null)
@@ -35,11 +35,39 @@ namespace Dandelion.Expedition
         public FloorProgress Current => State.floors[State.floor];
         public bool UsesRoomExploration => State.layoutRevision != 0;
         public string Message { get; private set; }
-        public RoomCue[] TakeFeedback()
+        public ExpeditionEvent[] TakeFeedback()
         {
-            RoomCue[] cues = feedback.ToArray();
+            ExpeditionEvent[] cues = feedback.ToArray();
             feedback.Clear();
             return cues;
+        }
+
+        private void Emit(RoomCue cue, Vector2Int cell, string label, int damage = 0, float multiplier = 1f, bool silent = false)
+        {
+            feedback.Add(new ExpeditionEvent
+            {
+                floor = State.floor,
+                cue = cue,
+                cell = cell,
+                label = label,
+                damage = damage,
+                multiplier = multiplier,
+                silent = silent
+            });
+        }
+
+        private void RecordEvents()
+        {
+            State.recentEvents ??= new List<ExpeditionEvent>();
+            foreach (ExpeditionEvent entry in feedback)
+            {
+                entry.turn = State.turn;
+                if (entry.cue != RoomCue.Move)
+                    State.recentEvents.Add(entry);
+            }
+            int excess = State.recentEvents.Count - ExpeditionState.HistoryLimit;
+            if (excess > 0)
+                State.recentEvents.RemoveRange(0, excess);
         }
 
         public Vector2Int? BossReward
@@ -72,6 +100,7 @@ namespace Dandelion.Expedition
                 dispatchId = dispatchId,
                 loadout = loadout,
                 district = district,
+                researchFormula = district == CargoDistrict.Trial ? ResearchFormula.GlideTonic : ResearchSamples.Select(seed),
                 layoutRevision = district != CargoDistrict.Trial && districtVariants.Length != 0 ? 1 : 0,
                 health = loadout?.MaxHealth ?? ExpeditionState.MaximumHealth
             };
@@ -131,7 +160,7 @@ namespace Dandelion.Expedition
             return index < layouts.Length ? layouts[index] : null;
         }
 
-        public bool Act(ExpeditionAction action, Vector2Int direction = default)
+        public bool Act(ExpeditionAction action, Vector2Int direction = default, ExpeditionInteraction? interaction = null)
         {
             if (State.result != ExpeditionResult.Exploring)
                 return false;
@@ -145,7 +174,7 @@ namespace Dandelion.Expedition
                 ExpeditionAction.Move => adjacent && Walk(direction),
                 ExpeditionAction.Wait => Wait(),
                 ExpeditionAction.Attack => adjacent && Strike(direction),
-                ExpeditionAction.Interact => Interact(),
+                ExpeditionAction.Interact => Interact(interaction),
                 ExpeditionAction.UseTrial => DrinkTrial(),
                 ExpeditionAction.PlaceTrap => adjacent && PlaceTrap(State.player + direction),
                 ExpeditionAction.UsePowder => adjacent && UsePowder(State.player + direction),
@@ -205,6 +234,7 @@ namespace Dandelion.Expedition
             if (State.health > 0 && State.player == Board.Exit)
             {
                 AdvanceFloor();
+                RecordEvents();
                 return;
             }
 
@@ -227,17 +257,19 @@ namespace Dandelion.Expedition
                 State.hasTrialDrink = false;
                 State.slideTurns = 0;
             }
+            RecordEvents();
         }
 
         private void EnterFloor()
         {
             State.player = Board.Entry;
             Current.discoveredRooms = Board.DiscoveryMask(State.player);
+            Current.sightedRooms = Board.VisibleRooms(State.player);
         }
 
         private void AdvanceFloor()
         {
-            feedback.Add(RoomCue.Exit);
+            Emit(RoomCue.Exit, State.player, State.floor == 0 ? "Took the freight lift" : "Evacuated");
             State.experience += 2;
             if (State.floor == 0)
             {
@@ -290,9 +322,10 @@ namespace Dandelion.Expedition
                 Message = "The crate cannot move that way.";
                 return false;
             }
-            feedback.Add(RoomCue.Move);
+            Emit(RoomCue.Move, cell, "Moved");
             State.player = cell;
             Current.discoveredRooms |= Board.DiscoveryMask(cell);
+            Current.sightedRooms |= Board.VisibleRooms(cell);
             Current.enteredBossArea |= Board.InBossArea(cell);
             if (Board.Hazard == cell)
                 HurtPlayer("Floor hazard", 4, true);
@@ -320,7 +353,7 @@ namespace Dandelion.Expedition
 
         private bool Strike(Vector2Int direction)
         {
-            feedback.Add(RoomCue.Attack);
+            Emit(RoomCue.Attack, State.player, $"Attacked with {State.loadout?.weapon?.Name ?? "unarmed strike"}");
             var targets = new List<Vector2Int>(AttackCells(direction));
             int damage = State.Attack + ConsumeAttackBonus();
             Message = "The strike hits nothing.";
@@ -331,10 +364,13 @@ namespace Dandelion.Expedition
                 if (enemy.health == 0 || !EnemyFootprint.Hit(enemy, targets))
                     continue;
                 if (EnemyDodged(enemy))
+                {
                     Message = $"{Name(enemy.kind)} dodged.";
+                    Emit(RoomCue.Evade, enemy.position, Message, silent: true);
+                }
                 else
                 {
-                    HurtEnemy(enemy, damage);
+                    HurtEnemy(enemy, ExpeditionDamage.Resolve(damage, EnemyDefense(enemy)));
                     TriggerCharm(CharmTrigger.DirectHit);
                     if (State.loadout != null && State.loadout.weapon == null && enemy.health > 0 &&
                         GridGeometry.CanStep(enemy.position, enemy.position + direction, Board.Blocks))
@@ -355,103 +391,16 @@ namespace Dandelion.Expedition
             return true;
         }
 
-        private bool Interact()
-        {
-            if (Mechanisms != null && MechanismPickupAtPlayer())
-                return CollectMechanismPickup();
-
-            if (BossReward == State.player)
-            {
-                if (State.loadout != null && !State.loadout.AddGear(new Gear
-                { id = State.dispatchId + "-salvage", kind = GearKind.SalvageTool, rarity = GearRarity.Uncommon }))
-                {
-                    Message = "The backpack is full.";
-                    return false;
-                }
-                State.bossToolTaken = true;
-                feedback.Add(RoomCue.PickUp);
-                Message = "Recovered the giant shawarma's salvage tool.";
-                return true;
-            }
-            if (!Current.voucherTaken && Board.Vouchers == State.player)
-            {
-                Current.voucherTaken = true;
-                feedback.Add(RoomCue.PickUp);
-                State.vouchers += 6;
-                Message = "Collected 6 supply vouchers.";
-                if (CollectCloth())
-                    Message += " Packed 3 cloth.";
-                return true;
-            }
-            if (Board.Vouchers == State.player && CollectCloth())
-            {
-                feedback.Add(RoomCue.PickUp);
-                Message = "Packed 3 cloth.";
-                return true;
-            }
-
-            if (Board.Vouchers == State.player && State.district != CargoDistrict.Trial && !Current.specialtyTaken &&
-                State.loadout != null && State.loadout.AddMaterial(CargoDistricts.Specialty(State.district), 1))
-            {
-                Current.specialtyTaken = true;
-                feedback.Add(RoomCue.PickUp);
-                Message = $"Packed {CargoStack.MaterialName(CargoDistricts.Specialty(State.district)).ToLowerInvariant()}.";
-                return true;
-            }
-
-            if (State.loadout != null)
-            {
-                foreach (EnemyProgress enemy in Current.enemies)
-                {
-                    if (enemy.health != 0 || enemy.lootTaken || enemy.position != State.player ||
-                        (Board.Enemies[enemy.placement].hardOnly && State.difficulty != ExpeditionDifficulty.Hard))
-                        continue;
-                    if (!State.loadout.AddMaterial(enemy.kind == EnemyKind.GiantShawarma ? CargoKind.Specimen : CargoKind.Parts, 1))
-                    {
-                        Message = "The backpack is full.";
-                        return false;
-                    }
-                    enemy.lootTaken = true;
-                    feedback.Add(RoomCue.PickUp);
-                    Message = "Packed material from the encounter.";
-                    return true;
-                }
-            }
-
-            if (Near(Board.Shop))
-            {
-                if (State.vouchers < 4 || State.health == State.HealthLimit)
-                {
-                    Message = State.vouchers < 4 ? "A supply pack costs 4 vouchers." : "Health is already full.";
-                    return false;
-                }
-                State.vouchers -= 4;
-                feedback.Add(RoomCue.PickUp);
-                Recover(3);
-                Message = "Bought and used a supply pack. Restored up to 3 HP.";
-                return true;
-            }
-
-            if (!Current.trialTaken && Near(Board.Researcher))
-            {
-                Current.trialTaken = true;
-                feedback.Add(RoomCue.PickUp);
-                State.hasTrialDrink = true;
-                Message = "Trial drink acquired. Press 1 to recover 3 HP and slide on the next two moves.";
-                return true;
-            }
-            Message = "Nothing to collect or trade here.";
-            return false;
-        }
-
         private bool DrinkTrial()
         {
             if (!State.hasTrialDrink)
                 return false;
             State.hasTrialDrink = false;
-            State.slideTurns = 2;
-            Recover(3);
-            Message = "Trial drink used. Your next two moves may slide one extra cell.";
+            var (recovery, slides) = ResearchSamples.Effects(State.researchFormula);
+            State.slideTurns = slides;
+            Recover(recovery);
+            Message = $"Used {TrialOffer}.";
+            Emit(RoomCue.PickUp, State.player, Message);
             return true;
         }
 
@@ -470,8 +419,8 @@ namespace Dandelion.Expedition
 
         private void HeavyPress()
         {
-            feedback.Add(RoomCue.Switch);
-            feedback.Add(RoomCue.Plate);
+            Emit(RoomCue.Switch, State.player, "Heavy switch pressed");
+            Emit(RoomCue.Plate, State.player, "Heavy press released");
             Current.heavyPressUsed = true;
             TriggerCharm(CharmTrigger.SwitchFired);
             float multiplier = State.mechanismsRevision == 0 ? 1f + (State.loadout?.charm?.ChainBonus ?? 0f) : ChainMultiplier(1);
@@ -484,7 +433,7 @@ namespace Dandelion.Expedition
                 if (enemy.kind == EnemyKind.TestRobot)
                     offset = Mathf.Abs(delta.x) > Mathf.Abs(delta.y) ? new Vector2Int(offset.x, 0) : new Vector2Int(0, offset.y);
                 PushEnemy(enemy, offset, true, 1);
-                HurtEnemy(enemy, ExpeditionDamage.Resolve(3, multiplier: multiplier));
+                HurtEnemy(enemy, ExpeditionDamage.Resolve(3, EnemyDefense(enemy), multiplier: multiplier), multiplier, "Heavy press");
             }
             Message = "The heavy press fired.";
         }
@@ -562,14 +511,14 @@ namespace Dandelion.Expedition
             }
             if (enemy.warning.Count == 0)
                 return false;
-            feedback.Add(RoomCue.Warning);
+            Emit(RoomCue.Warning, enemy.position, $"{Name(enemy.kind)} is winding up");
             Message = $"{Name(enemy.kind)} is winding up. Dodge the marked tiles.";
             return true;
         }
 
         private void Charge(EnemyProgress enemy)
         {
-            feedback.Add(RoomCue.Dash);
+            Emit(RoomCue.Dash, enemy.position, $"{Name(enemy.kind)} charged");
             if (enemy.position == enemy.warningOrigin)
             {
                 Vector2Int direction = enemy.warning.Count > 0 ? GridGeometry.Direction(enemy.warning[0] - enemy.position) : Vector2Int.zero;
@@ -618,11 +567,11 @@ namespace Dandelion.Expedition
             return null;
         }
 
-        private void HurtEnemy(EnemyProgress enemy, int damage)
+        private void HurtEnemy(EnemyProgress enemy, int damage, float multiplier = 1f, string source = "Strike")
         {
             if (enemy.health == 0)
                 return;
-            feedback.Add(RoomCue.Damage);
+            Emit(RoomCue.Damage, enemy.position, $"{source} → {Name(enemy.kind)}", damage, multiplier);
             enemy.health = Mathf.Max(0, enemy.health - damage);
             Message = $"{Name(enemy.kind)} loses {damage} HP.";
             if (enemy.health > 0)
@@ -636,8 +585,8 @@ namespace Dandelion.Expedition
 
         private void HurtPlayer(string source, int damage, bool environment = false, float multiplier = 1f)
         {
-            feedback.Add(environment ? RoomCue.Plate : RoomCue.Damage);
             damage = ExpeditionDamage.Resolve(damage, State.Defense, State.loadout?.Mitigation(environment) ?? 0f, multiplier);
+            Emit(RoomCue.Damage, State.player, $"{source} → You", damage, multiplier);
             State.health = Mathf.Max(0, State.health - damage);
             Message = $"{source} hits you for {damage} HP.";
         }

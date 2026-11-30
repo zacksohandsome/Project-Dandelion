@@ -8,6 +8,9 @@ namespace Dandelion.Campaign
         public const int CraftParts = 2;
         public const int RetainCloth = 3;
         public const int RetainCredits = 10;
+        public const int PocketCredits = 10;
+        public const int TrapPocketParts = 2;
+        public const int SupplyPocketCloth = 3;
 
         public static int GrowthCost(int rank) => 8 + rank * 4;
         public static int PackCost(int capacity) => capacity - 3;
@@ -140,6 +143,29 @@ namespace Dandelion.Campaign
             if (progress.HasDispatch || progress.warehouse.Exists(item => item.kind == GearKind.BasicTool))
                 return false;
             progress.warehouse.Add(progress.CreateGear(GearKind.BasicTool));
+            return true;
+        }
+
+        public static bool CanUnlockPocket(CampaignProgress progress, bool trap) =>
+            !progress.HasDispatch && progress.credits >= PocketCredits &&
+            (trap ? !progress.trapPocketUnlocked && progress.parts >= TrapPocketParts :
+                !progress.supplyPocketUnlocked && progress.cloth >= SupplyPocketCloth);
+
+        public static bool UnlockPocket(CampaignProgress progress, bool trap)
+        {
+            if (!CanUnlockPocket(progress, trap))
+                return false;
+            progress.credits -= PocketCredits;
+            if (trap)
+            {
+                progress.parts -= TrapPocketParts;
+                progress.trapPocketUnlocked = true;
+            }
+            else
+            {
+                progress.cloth -= SupplyPocketCloth;
+                progress.supplyPocketUnlocked = true;
+            }
             return true;
         }
 

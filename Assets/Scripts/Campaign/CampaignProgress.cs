@@ -24,6 +24,8 @@ namespace Dandelion.Campaign
         public int healthRank;
         public int packCapacity = 6;
         public bool retainUnlocked;
+        public bool trapPocketUnlocked;
+        public bool supplyPocketUnlocked;
         public bool bossUnlocked;
         public bool evacuatedWithBossTool;
         public int clearedDistricts;
@@ -74,6 +76,8 @@ namespace Dandelion.Campaign
                 charm = Copy(charmId),
                 capacity = packCapacity,
                 retainUnlocked = retainUnlocked,
+                trapPocketUnlocked = trapPocketUnlocked,
+                supplyPocketUnlocked = supplyPocketUnlocked,
                 attackRank = attackRank,
                 healthRank = healthRank
             };

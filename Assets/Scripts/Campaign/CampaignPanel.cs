@@ -9,7 +9,7 @@ namespace Dandelion.Campaign
 {
     public sealed class CampaignPanel : MonoBehaviour
     {
-        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, Training, Confirm }
+        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, Training, Pockets, Confirm }
 
         [SerializeField] private bool title;
         [SerializeField] private Text heading;
@@ -87,6 +87,7 @@ namespace Dandelion.Campaign
                 case Page.Insurance: RenderInsurance(); break;
                 case Page.Workshop: RenderWorkshop(); break;
                 case Page.Training: RenderTraining(); break;
+                case Page.Pockets: RenderPockets(); break;
                 default: RenderDepot(); break;
             }
         }
@@ -301,7 +302,22 @@ namespace Dandelion.Campaign
                     () => Apply(CampaignRules.Expand, "Backpack expanded."), progress.packCapacity < 12 && progress.cloth >= packCost),
                 new Command("Unlock retained · 3 cloth + 10 credits", () => Apply(CampaignRules.UnlockRetain, "Retained slot unlocked."),
                     !progress.retainUnlocked && progress.cloth >= CampaignRules.RetainCloth && progress.credits >= CampaignRules.RetainCredits),
+                new Command("Field pockets", () => Navigate(Page.Pockets)),
                 Back());
+        }
+
+        private void RenderPockets()
+        {
+            string trap = progress.trapPocketUnlocked ? "Trap pocket · unlocked" :
+                $"Unlock trap pocket · {CampaignRules.TrapPocketParts} parts + {CampaignRules.PocketCredits} credits";
+            string supply = progress.supplyPocketUnlocked ? "Supply pocket · unlocked" :
+                $"Unlock supply pocket · {CampaignRules.SupplyPocketCloth} cloth + {CampaignRules.PocketCredits} credits";
+            Show("Field pockets", "Picked-up clip traps and dulling powder fill their own pockets first. Each unlocked pocket holds one stack.",
+                new Command(trap, () => Apply(p => CampaignRules.UnlockPocket(p, true), "Trap pocket unlocked."),
+                    CampaignRules.CanUnlockPocket(progress, true)),
+                new Command(supply, () => Apply(p => CampaignRules.UnlockPocket(p, false), "Supply pocket unlocked."),
+                    CampaignRules.CanUnlockPocket(progress, false)),
+                new Command("Back to training", () => Navigate(Page.Training)), Back());
         }
 
         private Command PreviousGear() => new("Previous gear", () => SelectGear(-1), progress.warehouse.Count > 1);

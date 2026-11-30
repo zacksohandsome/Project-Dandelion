@@ -13,6 +13,7 @@ namespace Dandelion.Expedition
     {
         public const int CurrentVersion = 3;
         public const int MaximumHealth = 10;
+        public const int HistoryLimit = 80;
 
         public int version = CurrentVersion;
         public int seed;
@@ -30,6 +31,7 @@ namespace Dandelion.Expedition
         public int vouchers;
         public int experience;
         public bool hasTrialDrink;
+        public ResearchFormula researchFormula;
         public int slideTurns;
         public bool waitAttackReady;
         public int charmStacks;
@@ -39,6 +41,7 @@ namespace Dandelion.Expedition
         public string dispatchId;
         [SerializeReference] public ExpeditionLoadout loadout;
         public List<FloorProgress> floors = new();
+        public List<ExpeditionEvent> recentEvents = new();
 
         public int HealthLimit => loadout?.MaxHealth ?? MaximumHealth;
         public int Attack => loadout?.Attack ?? 2;
@@ -52,16 +55,21 @@ namespace Dandelion.Expedition
                 floors == null || floors.Count != 2 || turn < 0 || health < 0 || health > HealthLimit ||
                 vouchers < 0 || experience < 0 || randomState == 0 || slideTurns < 0 ||
                 !Enum.IsDefined(typeof(ExpeditionDifficulty), difficulty) || !Enum.IsDefined(typeof(ExpeditionResult), result) ||
-                !Enum.IsDefined(typeof(CargoDistrict), district) || layoutRevision is < 0 or > 1 ||
+                !Enum.IsDefined(typeof(CargoDistrict), district) || !Enum.IsDefined(typeof(ResearchFormula), researchFormula) ||
+                layoutRevision is < 0 or > 1 ||
                 mechanismsRevision is < 0 or > 1 || (mechanismsRevision != 0 && layoutRevision == 0) ||
                 (district == CargoDistrict.Trial && layoutRevision != 0) || charmStacks is < 0 or > 8 || charmExpiryTurn < 0 ||
                 (health == 0) != (result == ExpeditionResult.Defeated) ||
                 (string.IsNullOrEmpty(dispatchId) != (loadout == null)) || (loadout != null && !loadout.IsValid()))
                 return false;
+            if (recentEvents != null && (recentEvents.Count > HistoryLimit || recentEvents.Exists(entry =>
+                entry == null || entry.turn < 1 || entry.turn > turn || entry.floor is < 0 or > 1 || entry.damage < 0 ||
+                !float.IsFinite(entry.multiplier) || entry.multiplier < 1f || !Enum.IsDefined(typeof(Dandelion.Prototype.RoomCue), entry.cue))))
+                return false;
 
             foreach (FloorProgress progress in floors)
             {
-                if (progress == null || progress.enemies == null || progress.discoveredRooms < 0)
+                if (progress == null || progress.enemies == null || progress.discoveredRooms < 0 || progress.sightedRooms < 0)
                     return false;
                 if ((mechanismsRevision == 0 && progress.mechanisms != null) ||
                     (progress.mechanisms != null && !progress.mechanisms.IsValid()))
@@ -81,6 +89,7 @@ namespace Dandelion.Expedition
     {
         public List<EnemyProgress> enemies = new();
         public int discoveredRooms;
+        public int sightedRooms;
         public bool voucherTaken;
         public bool clothTaken;
         public bool specialtyTaken;

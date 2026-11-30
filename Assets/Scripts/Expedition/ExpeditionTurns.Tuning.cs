@@ -11,7 +11,7 @@ namespace Dandelion.Expedition
         private bool Tuned => tuning != null && State.mechanismsRevision != 0;
         private CharmTuning Charm => Tuned && State.loadout?.charm is Gear item ? tuning.ForCharm(item.kind) : null;
         public bool CanUsePowder => Tuned && State.loadout != null &&
-            State.loadout.pack.Exists(item => item.kind == CargoKind.DullingPowder);
+            State.loadout.HasMaterial(CargoKind.DullingPowder);
         public bool HasActiveCharm => State.waitAttackReady || (State.charmStacks > 0 &&
             (State.charmExpiryTurn == 0 || State.turn < State.charmExpiryTurn));
 
@@ -64,28 +64,43 @@ namespace Dandelion.Expedition
             return Mathf.Clamp((tuning.ForEnemy(enemy.kind)?.evasion ?? baseChance) - reduction, 0, 50);
         }
 
+        public int EnemyDefense(EnemyProgress enemy) => Tuned ? Mathf.Max(0, tuning.ForEnemy(enemy.kind)?.defense ?? 0) : 0;
+
+        public EnemyProgress VisibleEnemyAt(Vector2Int cell)
+        {
+            EnemyProgress enemy = EnemyAt(cell);
+            return enemy != null && Board.IsDiscovered(Current, cell) && Board.IsDiscovered(Current, enemy.position) ? enemy : null;
+        }
+
         private bool EnemyDodged(EnemyProgress enemy) =>
             (Tuned || enemy.kind == EnemyKind.Shawarma) && State.Roll(100) < EnemyEvasion(enemy);
 
         private void HurtPlayerDirect(EnemyProgress enemy, int damage)
         {
             if (Tuned && State.Roll(100) < Mathf.Clamp(tuning.playerEvasion, 0, 50))
+            {
                 Message = $"You dodged the {Name(enemy.kind).ToLowerInvariant()}.";
+                Emit(RoomCue.Evade, State.player, Message, silent: true);
+            }
             else
                 HurtPlayer(Name(enemy.kind), damage);
         }
 
+        public bool CanUsePowderAt(Vector2Int target) => CanUsePowder && GridGeometry.Distance(State.player, target) == 1 &&
+            VisibleEnemyAt(target) != null && GridGeometry.ClearLine(State.player, target, cell => Board.Blocks(cell) || HasCrate(cell));
+
         private bool UsePowder(Vector2Int target)
         {
-            EnemyProgress enemy = EnemyAt(target);
-            if (!CanUsePowder || enemy == null || !GridGeometry.ClearLine(State.player, target, cell => Board.Blocks(cell) || HasCrate(cell)))
+            if (!CanUsePowderAt(target))
             {
                 Message = "Choose a visible enemy next to you for dulling powder.";
                 return false;
             }
+            EnemyProgress enemy = EnemyAt(target);
             State.loadout.SpendMaterial(CargoKind.DullingPowder);
             enemy.dazedUntilTurn = State.turn + Mathf.Max(1, tuning.powderTurns) + 1;
             Message = $"{Name(enemy.kind)} has reduced evasion.";
+            Emit(RoomCue.PickUp, target, Message, silent: true);
             return true;
         }
 

@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Dandelion.Prototype;
@@ -9,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Dandelion.Expedition
 {
-    public sealed class ExpeditionController : MonoBehaviour
+    public sealed partial class ExpeditionController : MonoBehaviour
     {
         [SerializeField] private ExpeditionBoard[] boards;
         [SerializeField] private ExpeditionBoard[] districtBoards = Array.Empty<ExpeditionBoard>();
@@ -68,6 +67,9 @@ namespace Dandelion.Expedition
 
         private void Awake()
         {
+            if (worldCamera == null)
+                worldCamera = Camera.main;
+            InitialiseFieldControls();
             foreach (ExpeditionBoard board in AllBoards)
                 board.RememberSpawnCells();
             turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, thrust, sweep, districtVariants, tuning);
@@ -123,7 +125,13 @@ namespace Dandelion.Expedition
                 LeaveBoard();
                 return;
             }
+            if (UpdateFieldPanel(keyboard))
+                return;
             if (turns.State.result != ExpeditionResult.Exploring)
+                return;
+            if (UpdateMapInput(keyboard))
+                return;
+            if (chainCuesPending > 0)
                 return;
             if (turns.State.loadout != null && keyboard.tabKey.wasPressedThisFrame)
             {
@@ -135,6 +143,8 @@ namespace Dandelion.Expedition
                 UpdateCargo(keyboard);
                 return;
             }
+            if (UpdatePointer())
+                return;
 
             Vector2Int movement = GridKeyboard.Direction(keyboard);
             if (movement == Vector2Int.zero)
@@ -169,14 +179,11 @@ namespace Dandelion.Expedition
             }
             if (keyboard.eKey.wasPressedThisFrame)
             {
-                Perform(ExpeditionAction.Interact);
+                ShowInteractions();
                 return;
             }
-            if (keyboard.digit1Key.wasPressedThisFrame)
-            {
-                Perform(ExpeditionAction.UseTrial);
+            if (UpdateQuickSlot(keyboard))
                 return;
-            }
             if (movement == Vector2Int.zero || holdUntilReleased)
                 return;
 
@@ -260,7 +267,9 @@ namespace Dandelion.Expedition
                     index - 3 < loadout.pack.Count ? loadout.pack[index - 3].Label : "Empty backpack slot";
                 text.AppendLine($"{(index == cargoIndex ? "›" : " ")}  {label}");
             }
-            text.Append($"Retained · {(loadout.retainUnlocked ? loadout.retained?.Label ?? "empty" : "locked")}");
+            text.AppendLine($"Retained · {(loadout.retainUnlocked ? loadout.retained?.Label ?? "empty" : "locked")}");
+            text.Append($"Trap pocket · {(loadout.trapPocketUnlocked ? loadout.trapPocket?.Label ?? "empty" : "locked")}  |  " +
+                $"Supply pocket · {(loadout.supplyPocketUnlocked ? loadout.supplyPocket?.Label ?? "empty" : "locked")}");
             menuText.text = text.ToString();
             guidance.text = loadout.retainUnlocked
                 ? "↑ ↓ select  •  E equip  •  P swap with retained  •  Delete discard  •  Tab close"
@@ -279,42 +288,36 @@ namespace Dandelion.Expedition
                 direction = movement;
                 Refresh();
             }
-            bool confirm = aimAction switch
+            bool confirmByAction = aimAction switch
             {
                 ExpeditionAction.PlaceTrap => keyboard.tKey.wasPressedThisFrame,
                 ExpeditionAction.UsePowder => keyboard.gKey.wasPressedThisFrame,
                 _ => keyboard.fKey.wasPressedThisFrame
             };
-            if (confirm)
+            if (confirmByAction || (aimSlot >= 0 && PressedSlot(keyboard) == aimSlot) || keyboard.enterKey.wasPressedThisFrame)
                 Perform(aimAction, direction);
         }
 
-        private void SetAim(bool value, ExpeditionAction action = ExpeditionAction.Attack)
+        private void SetAim(bool value, ExpeditionAction action = ExpeditionAction.Attack, int slot = -1)
         {
             aimed = value;
             aimAction = action;
+            aimSlot = slot;
             holdUntilReleased = true;
             acquiringDirection = false;
             Refresh();
         }
 
-        private IEnumerator PlayFeedback(RoomCue[] events)
+        private void Perform(ExpeditionAction action, Vector2Int offset = default)
         {
-            foreach (RoomCue cue in events)
-            {
-                int index = (int)cue;
-                if (index >= roomClips.Length || roomClips[index] == null)
-                    continue;
-                roomAudio.PlayOneShot(roomClips[index]);
-                yield return new WaitForSecondsRealtime(0.07f);
-            }
+            ApplyPlayerAction(action, offset);
         }
 
-        private void Perform(ExpeditionAction action, Vector2Int offset = default)
+        private void ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null)
         {
             if (pendingSave || inMenu)
                 return;
-            if (!turns.Act(action, offset))
+            if (!turns.Act(action, offset, interaction))
             {
                 if (!string.IsNullOrEmpty(turns.Message))
                     history.text = turns.Message;
@@ -339,13 +342,14 @@ namespace Dandelion.Expedition
                 return;
             }
             Refresh();
-            RoomCue[] cues = turns.TakeFeedback();
-            if (roomAudio != null && cues.Length > 0)
-                StartCoroutine(PlayFeedback(cues));
+            QueueFeedback(turns.TakeFeedback());
         }
 
         private void OpenMenu()
         {
+            CloseMap();
+            CloseFieldPanel();
+            ClearFeedback();
             inMenu = true;
             confirmNew = false;
             checkpointStatus = checkpoint.Read(out saved);
@@ -435,6 +439,9 @@ namespace Dandelion.Expedition
             pendingSave = false;
             aimed = false;
             cargoOpen = false;
+            CloseMap();
+            CloseFieldPanel();
+            cameraBoard = null;
             holdUntilReleased = true;
             acquiringDirection = false;
             menu.SetActive(false);
@@ -463,16 +470,15 @@ namespace Dandelion.Expedition
             foreach (ExpeditionBoard board in AllBoards)
                 board.gameObject.SetActive(board == turns.Board);
             player.position = turns.Board.Center(state.player);
-            IEnumerable<Vector2Int> aimCells = !aimed ? Array.Empty<Vector2Int>() :
-                aimAction == ExpeditionAction.Attack ? turns.AttackCells(direction) : new[] { state.player + direction };
+            IEnumerable<Vector2Int> aimCells = AimCells();
             turns.Board.Redraw(turns.Current, aimCells,
                 state.district != CargoDistrict.Trial, turns.UsesRoomExploration);
             status.text = $"{CargoDistricts.Name(state.district)}  •  F{state.floor + 1}  •  HP {state.health}/{state.HealthLimit}  •  {state.vouchers} vouchers  •  Turn {state.turn}" +
                 (turns.HasActiveCharm ? "  •  Charm active" : "");
             guidance.text = aimed ? AimGuidance() :
                 state.loadout == null ? "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu" :
-                "WASD move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Tab backpack  •  Q depot" +
-                (turns.CanPlaceTrap ? "  •  T trap" : "") + (turns.CanUsePowder ? "  •  G powder" : "");
+                "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Q depot";
+            RefreshFieldStatus();
             history.text = state.result switch
             {
                 ExpeditionResult.Evacuated => $"Evacuated. {state.experience} XP and {state.vouchers / 2} voucher credit.{(state.bossToolTaken ? " Salvage tool recovered." : "")} Press Q.",
@@ -480,13 +486,6 @@ namespace Dandelion.Expedition
                 _ => ExplorationHint(state)
             };
         }
-
-        private string AimGuidance() => aimAction switch
-        {
-            ExpeditionAction.PlaceTrap => "Direction to place  •  T confirm  •  Esc cancel",
-            ExpeditionAction.UsePowder => "Direction to target  •  G confirm  •  Esc cancel",
-            _ => "Direction to aim  •  F strike  •  Esc cancel"
-        };
 
         private string ExplorationHint(ExpeditionState state)
         {
@@ -502,7 +501,7 @@ namespace Dandelion.Expedition
             if (turns.BossReward is Vector2Int reward && GridGeometry.Distance(reward, state.player) <= 1)
                 return "The salvage tool is on the boss's last tile. Stand there and press E to recover it.";
             if (turns.Board.Researcher is Vector2Int researcher && GridGeometry.Distance(researcher, state.player) <= 1)
-                return "Researcher: E takes a free drink. +3 HP, slides one extra cell on your next two moves.";
+                return $"Researcher offers a free drink · {turns.TrialOffer}.";
             if (turns.Board.Shop is Vector2Int shop && GridGeometry.Distance(shop, state.player) <= 1)
                 return $"{CargoDistricts.Attendant(state.district)}: E trades 4 vouchers to recover up to 3 HP.";
             if (state.district != CargoDistrict.Trial && turns.Board.Vouchers == state.player && !turns.Current.specialtyTaken)
@@ -515,7 +514,7 @@ namespace Dandelion.Expedition
             if (turns.Board.HasBossArea && !turns.Current.enteredBossArea)
                 return "The boss gate is one-way. The final exit works while the boss is alive.";
             if (state.hasTrialDrink)
-                return "Trial drink ready. Press 1 to use.";
+                return $"Trial drink ready · {turns.TrialOffer}.";
             return state.floor == 0 ? "E collects vouchers on the yellow marker. The green marker is the lift." :
                 "Use either side of the cargo shelves to reach the evacuation marker.";
         }

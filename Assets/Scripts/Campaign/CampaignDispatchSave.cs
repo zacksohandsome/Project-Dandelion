@@ -71,7 +71,7 @@ namespace Dandelion.Campaign
                 }
                 else if (active.dispatchId != dispatchId || state.turn != active.turn + 1 || state.district != active.district ||
                     state.seed != active.seed || state.configuration != active.configuration || state.layoutRevision != active.layoutRevision ||
-                    state.mechanismsRevision != active.mechanismsRevision)
+                    state.mechanismsRevision != active.mechanismsRevision || state.researchFormula != active.researchFormula)
                 {
                     return false;
                 }

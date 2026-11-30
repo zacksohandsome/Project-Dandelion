@@ -267,6 +267,30 @@ namespace Dandelion.Tests
             }
         }
 
+        [Test]
+        public void SpecializedPocketsUnlockedAtDepotSaveAndSupplyTheNextDispatch()
+        {
+            Change(p => { p.cloth = 3; return true; });
+            Change(p => CampaignRules.UnlockPocket(p, true));
+            Change(p => CampaignRules.UnlockPocket(p, false));
+            Assert.That(Read().credits, Is.EqualTo(40));
+            Assert.That(CampaignRules.CanUnlockPocket(Read(), true), Is.False);
+
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            foreach (CargoKind kind in new[] { CargoKind.Cloth, CargoKind.Parts, CargoKind.Strap, CargoKind.Specimen, CargoKind.Spring, CargoKind.HeatCloth })
+                Assert.That(run.loadout.AddMaterial(kind, 1), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.ClipTrap, 1), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.DullingPowder, 1), Is.True);
+            run.turn++;
+            Assert.That(adapter.Save(run), Is.True);
+            Assert.That(adapter.Read(out ExpeditionState restored), Is.EqualTo(CheckpointStatus.Ready));
+            Assert.That(restored.loadout.pack, Has.Count.EqualTo(6));
+            Assert.That(restored.loadout.trapPocket.kind, Is.EqualTo(CargoKind.ClipTrap));
+            Assert.That(restored.loadout.supplyPocket.kind, Is.EqualTo(CargoKind.DullingPowder));
+            Assert.That(restored.loadout.SpendMaterial(CargoKind.ClipTrap), Is.True);
+            Assert.That(restored.loadout.HasMaterial(CargoKind.ClipTrap), Is.False);
+        }
+
         private ExpeditionState Depart(out CampaignDispatchSave adapter, CargoDistrict district = CargoDistrict.Trial)
         {
             CampaignProgress profile = Read();

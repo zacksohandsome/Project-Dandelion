@@ -57,11 +57,14 @@ namespace Dandelion.Expedition
             decoySupply != null && placedTraps != null && placedTrapTile != null;
         public ExpeditionEnemyPlacement[] Enemies => enemyPlacements;
         public bool HasBossArea => bossArea.width > 0 && bossArea.height > 0;
+        public BoundsInt GroundBounds => ground.cellBounds;
+        public int RoomCount => Math.Min(rooms.Length, roomSigns.Length);
 
         public bool Blocks(Vector2Int cell) => !ground.HasTile((Vector3Int)cell) || obstacles.HasTile((Vector3Int)cell);
         public bool InBossArea(Vector2Int cell) => bossArea.Contains(cell);
         public bool InRefuge(Vector2Int cell) => refuge.Contains(cell);
-        public Vector2Int Cell(Transform marker) => (Vector2Int)GetComponent<Grid>().WorldToCell(marker.position);
+        public Vector2Int Cell(Transform marker) => Cell(marker.position);
+        public Vector2Int Cell(Vector3 world) => (Vector2Int)GetComponent<Grid>().WorldToCell(world);
         public Vector3 Center(Vector2Int cell) => GetComponent<Grid>().GetCellCenterWorld((Vector3Int)cell);
 
         public int DiscoveryMask(Vector2Int cell)
@@ -82,7 +85,7 @@ namespace Dandelion.Expedition
                 Vector2Int adjacent = cell + offset;
                 if (Blocks(adjacent))
                     continue;
-                for (int index = 0; index < Math.Min(rooms.Length, roomSigns.Length); index++)
+                for (int index = 0; index < RoomCount; index++)
                 {
                     int mask = 1 << index;
                     if ((discovered & mask) == 0 && mask != currentRoom && rooms[index].Contains(adjacent))
@@ -90,6 +93,20 @@ namespace Dandelion.Expedition
                 }
             }
             return InRefuge(cell) ? "Safe work station" : null;
+        }
+
+        public string SignName(int roomIndex) => roomSigns[roomIndex];
+
+        public int VisibleRooms(Vector2Int cell)
+        {
+            int seen = DiscoveryMask(cell);
+            foreach (Vector2Int offset in Cardinal)
+            {
+                Vector2Int adjacent = cell + offset;
+                if (!Blocks(adjacent))
+                    seen |= DiscoveryMask(adjacent);
+            }
+            return seen;
         }
 
         public void Redraw(FloorProgress progress, System.Collections.Generic.IEnumerable<Vector2Int> targets,
@@ -124,7 +141,7 @@ namespace Dandelion.Expedition
             }
         }
 
-        private bool IsDiscovered(FloorProgress progress, Vector2Int cell)
+        public bool IsDiscovered(FloorProgress progress, Vector2Int cell)
         {
             int room = DiscoveryMask(cell);
             return room == 0 || (progress.discoveredRooms & room) != 0;

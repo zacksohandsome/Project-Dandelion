@@ -104,7 +104,11 @@ namespace Dandelion.Expedition
         [SerializeReference] public Gear charm;
         public List<CargoStack> pack = new();
         [SerializeReference] public CargoStack retained;
+        [SerializeReference] public CargoStack trapPocket;
+        [SerializeReference] public CargoStack supplyPocket;
         public bool retainUnlocked;
+        public bool trapPocketUnlocked;
+        public bool supplyPocketUnlocked;
         public int capacity = 6;
         public int attackRank;
         public int healthRank;
@@ -118,6 +122,10 @@ namespace Dandelion.Expedition
         {
             if (kind == CargoKind.Gear || count <= 0 || count > CargoStack.MaterialStackLimit)
                 return false;
+            if (kind == CargoKind.ClipTrap && trapPocketUnlocked && AddToPocket(ref trapPocket, kind, count))
+                return true;
+            if (kind == CargoKind.DullingPowder && supplyPocketUnlocked && AddToPocket(ref supplyPocket, kind, count))
+                return true;
             foreach (CargoStack item in pack)
             {
                 if (item.kind != kind || item.quantity + count > CargoStack.MaterialStackLimit)
@@ -131,13 +139,40 @@ namespace Dandelion.Expedition
             return true;
         }
 
+        private static bool AddToPocket(ref CargoStack pocket, CargoKind kind, int count)
+        {
+            if (pocket == null)
+            {
+                pocket = new CargoStack { kind = kind, quantity = count };
+                return true;
+            }
+            if (pocket.quantity + count > CargoStack.MaterialStackLimit)
+                return false;
+            pocket.quantity += count;
+            return true;
+        }
+
+        public bool HasMaterial(CargoKind kind) =>
+            trapPocket?.kind == kind || supplyPocket?.kind == kind || pack.Exists(item => item.kind == kind);
+
         public bool SpendMaterial(CargoKind kind)
         {
+            if (trapPocket?.kind == kind)
+                return SpendFromPocket(ref trapPocket);
+            if (supplyPocket?.kind == kind)
+                return SpendFromPocket(ref supplyPocket);
             int index = pack.FindIndex(item => item.kind == kind);
             if (index < 0)
                 return false;
             if (--pack[index].quantity == 0)
                 pack.RemoveAt(index);
+            return true;
+        }
+
+        private static bool SpendFromPocket(ref CargoStack pocket)
+        {
+            if (--pocket.quantity == 0)
+                pocket = null;
             return true;
         }
 
@@ -224,6 +259,8 @@ namespace Dandelion.Expedition
             if (capacity is < 6 or > 12 || attackRank is < 0 or > 3 || healthRank is < 0 or > 3 ||
                 pack == null || pack.Count > capacity || (!retainUnlocked && retained != null) ||
                 (retained != null && !retained.IsValid()) ||
+                !ValidPocket(trapPocket, trapPocketUnlocked, CargoKind.ClipTrap) ||
+                !ValidPocket(supplyPocket, supplyPocketUnlocked, CargoKind.DullingPowder) ||
                 (weapon != null && weapon.Slot != GearSlot.Weapon) || (armor != null && armor.Slot != GearSlot.Armor) ||
                 (charm != null && charm.Slot != GearSlot.Charm))
                 return false;
@@ -240,6 +277,9 @@ namespace Dandelion.Expedition
             }
             return true;
         }
+
+        private static bool ValidPocket(CargoStack pocket, bool unlocked, CargoKind kind) =>
+            pocket == null || (unlocked && pocket.kind == kind && pocket.IsValid());
 
         public void LimitHealth(ExpeditionState state) => state.health = Mathf.Min(state.health, MaxHealth);
     }

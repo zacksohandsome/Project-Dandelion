@@ -11,7 +11,7 @@ namespace Dandelion.Expedition
 
         private FloorMechanisms Mechanisms => Current.mechanisms;
         public bool CanPlaceTrap => Mechanisms != null && State.loadout != null &&
-            State.loadout.pack.Exists(item => item.kind == CargoKind.ClipTrap);
+            State.loadout.HasMaterial(CargoKind.ClipTrap);
 
         private sealed class ReactionChain
         {
@@ -41,7 +41,7 @@ namespace Dandelion.Expedition
                 return false;
 
             Mechanisms.crate = target;
-            feedback.Add(RoomCue.Box);
+            Emit(RoomCue.Box, target, "Crate moved");
             Message = "Crate moved.";
             React(target, depth);
             return true;
@@ -58,7 +58,7 @@ namespace Dandelion.Expedition
             if (cell == Board.DecoySupply)
             {
                 Mechanisms.decoyTaken = true;
-                feedback.Add(RoomCue.Trap);
+                Emit(RoomCue.Trap, cell, "Decoy triggered");
                 DamageAt(cell, 3, 0, "Decoy supply");
                 return true;
             }
@@ -73,24 +73,29 @@ namespace Dandelion.Expedition
                 Mechanisms.powderTaken = true;
             else
                 Mechanisms.supplyTaken = true;
-            feedback.Add(RoomCue.PickUp);
+            Emit(RoomCue.PickUp, cell, $"Packed {CargoStack.MaterialName(item).ToLowerInvariant()}");
             Message = powder ? "Packed dulling powder. Press G to target a nearby enemy." : "Packed a clip trap. Press T to choose a tile.";
             return true;
         }
 
+        public bool CanPlaceTrapAt(Vector2Int target)
+        {
+            return CanPlaceTrap && GridGeometry.Distance(State.player, target) == 1 && PlayerCanStep(target) &&
+                !Board.InRefuge(target) && target != Board.Exit && !HasCrate(target) && EnemyAt(target) == null &&
+                !Mechanisms.traps.Contains(target) && (target != Board.TrapSupply || Mechanisms.supplyTaken) &&
+                (target != Board.DecoySupply || Mechanisms.decoyTaken) && (target != Board.PowderSupply || Mechanisms.powderTaken);
+        }
+
         private bool PlaceTrap(Vector2Int target)
         {
-            if (!CanPlaceTrap || !PlayerCanStep(target) || Board.InRefuge(target) || target == Board.Exit ||
-                HasCrate(target) || EnemyAt(target) != null || Mechanisms.traps.Contains(target) ||
-                (target == Board.TrapSupply && !Mechanisms.supplyTaken) || (target == Board.DecoySupply && !Mechanisms.decoyTaken) ||
-                (target == Board.PowderSupply && !Mechanisms.powderTaken))
+            if (!CanPlaceTrapAt(target))
             {
                 Message = "A clip trap cannot be placed there.";
                 return false;
             }
             State.loadout.SpendMaterial(CargoKind.ClipTrap);
             Mechanisms.traps.Add(target);
-            feedback.Add(RoomCue.Trap);
+            Emit(RoomCue.Trap, target, "Clip trap placed");
             Message = "Clip trap placed. It can hit either side.";
             return true;
         }
@@ -104,14 +109,14 @@ namespace Dandelion.Expedition
             {
                 chain.firedSwitch = true;
                 TriggerCharm(CharmTrigger.SwitchFired);
-                feedback.Add(RoomCue.Switch);
-                feedback.Add(RoomCue.Plate);
+                Emit(RoomCue.Switch, cell, "Switch pressed");
+                Emit(RoomCue.Plate, plate, "Drop plate released");
                 Message = "Switch pressed. The drop plate fired.";
                 DamageAt(plate, 3, depth + 1, "Drop plate");
             }
             if (Mechanisms.traps.Remove(cell))
             {
-                feedback.Add(RoomCue.Trap);
+                Emit(RoomCue.Trap, cell, "Clip trap triggered");
                 Message = "Clip trap triggered.";
                 DamageAt(cell, 2, depth, "Clip trap");
             }
@@ -123,7 +128,7 @@ namespace Dandelion.Expedition
             if (cell == State.player)
                 HurtPlayer(source, damage, true, multiplier);
             else if (EnemyAt(cell) is EnemyProgress enemy)
-                HurtEnemy(enemy, ExpeditionDamage.Resolve(damage, multiplier: multiplier));
+                HurtEnemy(enemy, ExpeditionDamage.Resolve(damage, EnemyDefense(enemy), multiplier: multiplier), multiplier, source);
         }
 
         private float ChainMultiplier(int depth)
