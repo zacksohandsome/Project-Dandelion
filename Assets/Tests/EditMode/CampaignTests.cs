@@ -1,0 +1,259 @@
+using System;
+using System.IO;
+using System.Linq;
+using Dandelion.Campaign;
+using Dandelion.Expedition;
+using NUnit.Framework;
+
+namespace Dandelion.Tests
+{
+    public sealed class CampaignTests
+    {
+        private string folder;
+        private CampaignStore store;
+        private string profileId;
+
+        [SetUp]
+        public void NewCampaign()
+        {
+            folder = Path.Combine(UnityEngine.Application.temporaryCachePath, $"dandelion-campaign-{Guid.NewGuid():N}");
+            store = new CampaignStore(folder);
+            Assert.That(store.StartNew(4729, false), Is.EqualTo(CampaignChange.Applied));
+            profileId = Read().profileId;
+            Change(progress => { progress.orientationPassed = true; return true; });
+        }
+
+        [TearDown]
+        public void ClearFixture()
+        {
+            if (!Directory.Exists(folder))
+                return;
+            foreach (string file in Directory.EnumerateFiles(folder))
+                File.Delete(file);
+            Directory.Delete(folder);
+        }
+
+        [Test]
+        public void EvacuationRetriedAfterSaveFailureDepositsCargoAndCreditOnce()
+        {
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            Assert.That(run.loadout.AddMaterial(CargoKind.Cloth, 3), Is.True);
+            var tool = new Gear { id = "qa-salvage", kind = GearKind.SalvageTool, rarity = GearRarity.Uncommon };
+            Assert.That(run.loadout.AddGear(tool), Is.True);
+            run.turn = 1;
+            run.result = ExpeditionResult.Evacuated;
+            run.experience = 8;
+            run.vouchers = 7;
+
+            using (LockProfile())
+                Assert.That(adapter.Save(run), Is.False);
+            CampaignProgress before = Read();
+            Assert.That(before.HasDispatch, Is.True);
+            Assert.That(before.experience, Is.Zero);
+            Assert.That(before.cloth, Is.Zero);
+            Assert.That(before.FindGear(tool.id), Is.Null);
+
+            Assert.That(adapter.Save(run), Is.True);
+            CampaignProgress settled = Read();
+            Assert.That(settled.HasDispatch, Is.False);
+            Assert.That(settled.clearCount, Is.EqualTo(1));
+            Assert.That(settled.cloth, Is.EqualTo(3));
+            Assert.That(settled.credits, Is.EqualTo(before.credits + 3));
+            Assert.That(settled.experience, Is.EqualTo(8));
+            Assert.That(settled.FindGear(tool.id), Is.Not.Null);
+            Assert.That(adapter.Save(run), Is.True);
+            Assert.That(Read().revision, Is.EqualTo(settled.revision));
+
+            Change(CampaignRules.Expand);
+            Change(progress => CampaignRules.Train(progress, true));
+            Change(progress => CampaignRules.SelectGear(progress, tool.id, GearSlot.Weapon));
+            ExpeditionState second = Depart(out _);
+            Assert.That(second.loadout.capacity, Is.EqualTo(7));
+            Assert.That(second.loadout.weapon.id, Is.EqualTo(tool.id));
+            Assert.That(second.Attack, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void DeathConsumesClaimButRetainedInsuranceSurvivesAndUninsuredGearIsLost()
+        {
+            Change(progress =>
+            {
+                foreach (GearKind kind in new[] { GearKind.ServiceTool, GearKind.WorkVest, GearKind.CrewBadge })
+                {
+                    Gear item = progress.CreateGear(kind);
+                    progress.warehouse.Add(item);
+                    CampaignRules.SelectGear(progress, item.id, item.Slot);
+                    if (item.Slot != GearSlot.Charm)
+                        CampaignRules.Insure(progress, item.id);
+                }
+                progress.retainUnlocked = true;
+                return true;
+            });
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            string weapon = run.loadout.weapon.id;
+            string armor = run.loadout.armor.id;
+            string charm = run.loadout.charm.id;
+            Assert.That(run.loadout.SwapEquippedWithRetained(GearSlot.Armor), Is.True);
+            run.turn = 1;
+            run.health = 0;
+            run.result = ExpeditionResult.Defeated;
+            run.experience = 3;
+            run.bossDefeated = true;
+
+            using (LockProfile())
+                Assert.That(adapter.Save(run), Is.False);
+            Assert.That(Read().FindGear(weapon).insured, Is.True);
+            Assert.That(adapter.Save(run), Is.True);
+            CampaignProgress settled = Read();
+            Assert.That(settled.FindGear(weapon).insured, Is.False);
+            Assert.That(settled.FindGear(armor).insured, Is.True);
+            Assert.That(settled.FindGear(charm), Is.Null);
+            Assert.That(settled.warehouse.Any(gear => gear.kind == GearKind.BasicTool), Is.True);
+            Assert.That(settled.experience, Is.EqualTo(3));
+            Assert.That(settled.bossUnlocked, Is.True);
+            Assert.That(adapter.Save(run), Is.True);
+            Assert.That(Read().revision, Is.EqualTo(settled.revision));
+        }
+
+        [Test]
+        public void AbandoningReturnsTheEntireRetainedStack()
+        {
+            Change(progress => { progress.retainUnlocked = true; return true; });
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            Assert.That(run.loadout.AddMaterial(CargoKind.Cloth, 3), Is.True);
+            Assert.That(run.loadout.SwapPackWithRetained(0), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.Parts, 2), Is.True);
+            run.turn = 1;
+            Assert.That(adapter.Save(run), Is.True);
+            Change(CampaignDispatchSave.Abandon);
+            Assert.That(Read().cloth, Is.EqualTo(3));
+            Assert.That(Read().parts, Is.EqualTo(4));
+            Assert.That(Read().HasDispatch, Is.False);
+        }
+
+        [Test]
+        public void EvacuationKeepsPolicyActiveAndDepotCanSellOrDismantleNonStarterGear()
+        {
+            Change(progress =>
+            {
+                Gear item = progress.CreateGear(GearKind.WorkVest);
+                progress.warehouse.Add(item);
+                return CampaignRules.SelectGear(progress, item.id, item.Slot) && CampaignRules.Insure(progress, item.id);
+            });
+            ExpeditionState run = Depart(out CampaignDispatchSave save);
+            string armor = run.loadout.armor.id;
+            run.turn = 1;
+            run.result = ExpeditionResult.Evacuated;
+            Assert.That(save.Save(run), Is.True);
+            CampaignProgress returned = Read();
+            Assert.That(returned.FindGear(armor).insured, Is.True);
+
+            string starter = returned.weaponId;
+            Assert.That(store.Update(profileId, p => CampaignRules.Trade(p, starter, true)), Is.EqualTo(CampaignChange.Unavailable));
+            Assert.That(store.Update(profileId, p => CampaignRules.Trade(p, starter, false)), Is.EqualTo(CampaignChange.Unavailable));
+            int sale = returned.FindGear(armor).SalePrice;
+            Change(progress => CampaignRules.Trade(progress, armor, false));
+            Assert.That(Read().armorId, Is.Empty.Or.Null);
+            Assert.That(Read().credits, Is.EqualTo(returned.credits + sale));
+            Change(progress => CampaignRules.Craft(progress, GearKind.CrewBadge, false));
+            CampaignProgress crafted = Read();
+            Gear badge = crafted.warehouse.Last();
+            Change(progress => CampaignRules.Trade(progress, badge.id, true));
+            Assert.That(Read().parts, Is.EqualTo(crafted.parts + 1 + (int)badge.rarity));
+            Assert.That(Read().FindGear(badge.id), Is.Null);
+        }
+
+        [Test]
+        public void RecoveringACorruptCampaignRetainsTheRejectedFile()
+        {
+            Change(progress => { progress.experience = 8; return true; });
+            Change(progress => CampaignRules.Train(progress, true));
+            string current = Path.Combine(folder, "campaign.json");
+            File.WriteAllText(current, "{broken");
+            Assert.That(store.Read(out _), Is.EqualTo(CheckpointStatus.Unreadable));
+            Assert.That(store.ReadPrevious(out CampaignProgress backup), Is.EqualTo(CheckpointStatus.Ready));
+            Assert.That(backup.experience, Is.EqualTo(8));
+            Assert.That(store.RestorePrevious(), Is.True);
+            Assert.That(Read().experience, Is.EqualTo(8));
+            string archive = Directory.GetFiles(folder, "campaign.json.rejected-*").Single();
+            Assert.That(File.ReadAllText(archive), Is.EqualTo("{broken"));
+        }
+
+        [Test]
+        public void UpgradingAnInsuredItemChargesOnlyTheAdditionalPremium()
+        {
+            Change(progress =>
+            {
+                Gear item = progress.CreateGear(GearKind.WorkVest, GearRarity.Uncommon);
+                progress.warehouse.Add(item);
+                return CampaignRules.Insure(progress, item.id);
+            });
+            CampaignProgress before = Read();
+            Gear vest = before.warehouse.Last();
+            int delta = vest.PremiumAt(1) - vest.Premium;
+            Assert.That(delta, Is.GreaterThan(0));
+
+            Change(progress => CampaignRules.Upgrade(progress, vest.id));
+            CampaignProgress after = Read();
+            Assert.That(after.credits, Is.EqualTo(before.credits - delta));
+            Assert.That(after.parts, Is.EqualTo(before.parts - 1));
+            Assert.That(after.FindGear(vest.id).level, Is.EqualTo(1));
+            Assert.That(after.FindGear(vest.id).insured, Is.True);
+        }
+
+        [TestCase(false, 60, 30, 10)]
+        [TestCase(true, 45, 35, 20)]
+        public void CraftingDisplaysAndUsesTheExpectedOdds(bool boosted, int common, int uncommon, int rare)
+        {
+            var counts = Enumerable.Range(0, 100).Select(value => CampaignRules.ResolveRarity(value, boosted)).ToArray();
+            Assert.That(counts.Count(x => x == GearRarity.Common), Is.EqualTo(common));
+            Assert.That(counts.Count(x => x == GearRarity.Uncommon), Is.EqualTo(uncommon));
+            Assert.That(counts.Count(x => x == GearRarity.Rare), Is.EqualTo(rare));
+            string odds = CampaignRules.Odds(boosted);
+            Assert.That(odds, Does.Contain($"{common}% common").And.Contain($"{uncommon}% uncommon").And.Contain($"{rare}% rare"));
+            int random = Read().craftRandom;
+            GearRarity expected = CampaignRules.ResolveRarity(DeterministicRoll.Next(ref random, 100), boosted);
+
+            using (LockProfile())
+                Assert.That(store.Update(profileId, p => CampaignRules.Craft(p, GearKind.ServiceTool, boosted)), Is.EqualTo(CampaignChange.SaveFailed));
+            Assert.That(Read().warehouse.Count, Is.EqualTo(1));
+            Change(progress => CampaignRules.Craft(progress, GearKind.ServiceTool, boosted));
+            CampaignProgress crafted = Read();
+            Assert.That(crafted.warehouse.Last().rarity, Is.EqualTo(expected));
+            Assert.That(crafted.craftRandom, Is.EqualTo(random));
+            Assert.That(crafted.parts, Is.EqualTo(2));
+            Assert.That(crafted.specimens, Is.EqualTo(boosted ? 0 : 1));
+        }
+
+        private ExpeditionState Depart(out CampaignDispatchSave adapter)
+        {
+            CampaignProgress profile = Read();
+            var run = new ExpeditionState
+            {
+                dispatchId = Guid.NewGuid().ToString("N"),
+                loadout = profile.PrepareLoadout(),
+                seed = 341,
+                randomState = 341,
+                floors = new() { new FloorProgress(), new FloorProgress() }
+            };
+            run.health = run.HealthLimit;
+            adapter = new CampaignDispatchSave(store, profileId, run.dispatchId, profile.revision);
+            Assert.That(adapter.Save(run), Is.True);
+            Assert.That(adapter.Read(out ExpeditionState resumed), Is.EqualTo(CheckpointStatus.Ready));
+            Assert.That(resumed.loadout.IsValid(), Is.True);
+            Assert.That(resumed.loadout.armor?.id, Is.EqualTo(run.loadout.armor?.id));
+            return run;
+        }
+
+        private CampaignProgress Read()
+        {
+            Assert.That(store.Read(out CampaignProgress profile), Is.EqualTo(CheckpointStatus.Ready));
+            return profile;
+        }
+
+        private void Change(Func<CampaignProgress, bool> change) =>
+            Assert.That(store.Update(profileId, change), Is.EqualTo(CampaignChange.Applied));
+
+        private FileStream LockProfile() => File.Open(Path.Combine(folder, "campaign.lock"), FileMode.Open, FileAccess.Write, FileShare.None);
+    }
+}

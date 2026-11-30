@@ -19,7 +19,11 @@ namespace Dandelion.Expedition
         [SerializeField, Range(0, ExpeditionState.MaximumHealth)] private int easyRecovery = 3;
 
         private ExpeditionTurns turns;
-        private ExpeditionCheckpoint checkpoint;
+        private IExpeditionSave checkpoint;
+        private Action returnToDepot;
+        private string dispatchId;
+        private ExpeditionLoadout departureLoadout;
+        private int departureSeed;
         private ExpeditionDifficulty difficulty = ExpeditionDifficulty.Standard;
         private CheckpointStatus checkpointStatus;
         private ExpeditionState saved;
@@ -33,14 +37,47 @@ namespace Dandelion.Expedition
         private Vector2Int direction = Vector2Int.right;
         private float nextMove;
         private bool acquiringDirection;
+        private bool cargoOpen;
+        private int cargoIndex;
+
+        public void PrepareDispatch(IExpeditionSave save, string id, ExpeditionLoadout loadout, int layout,
+            ExpeditionDifficulty challenge, int seed, Action leave)
+        {
+            checkpoint = save;
+            dispatchId = id;
+            departureLoadout = loadout;
+            configuration = layout;
+            difficulty = challenge;
+            departureSeed = seed;
+            returnToDepot = leave;
+        }
 
         private void Awake()
         {
             foreach (ExpeditionBoard board in boards)
                 board.RememberSpawnCells();
             turns = new ExpeditionTurns(boards, attack, easyRecovery);
-            checkpoint = ExpeditionCheckpoint.OpenProfile();
+            checkpoint ??= ExpeditionCheckpoint.OpenProfile();
+            if (returnToDepot == null)
+            {
+                OpenMenu();
+                return;
+            }
+            if (departureLoadout != null)
+            {
+                turns.Start(configuration, difficulty, departureSeed, dispatchId, departureLoadout);
+                EnterBoard();
+                SaveTurn();
+                return;
+            }
+            if (checkpoint.Read(out ExpeditionState resume) == CheckpointStatus.Ready && turns.TryRestore(resume))
+            {
+                EnterBoard();
+                return;
+            }
             OpenMenu();
+            menuText.text = "The dispatch checkpoint could not be loaded. Press Q to return to the depot.";
+            guidance.text = "Q depot";
         }
 
         private void Update()
@@ -50,6 +87,12 @@ namespace Dandelion.Expedition
                 return;
             if (inMenu)
             {
+                if (returnToDepot != null)
+                {
+                    if (keyboard.qKey.wasPressedThisFrame)
+                        LeaveBoard();
+                    return;
+                }
                 UpdateMenu(keyboard);
                 return;
             }
@@ -58,16 +101,26 @@ namespace Dandelion.Expedition
                 if (keyboard.rKey.wasPressedThisFrame)
                     SaveTurn();
                 if (keyboard.qKey.wasPressedThisFrame)
-                    OpenMenu();
+                    LeaveBoard();
                 return;
             }
             if (keyboard.qKey.wasPressedThisFrame)
             {
-                OpenMenu();
+                LeaveBoard();
                 return;
             }
             if (turns.State.result != ExpeditionResult.Exploring)
                 return;
+            if (turns.State.loadout != null && keyboard.tabKey.wasPressedThisFrame)
+            {
+                SetCargo(!cargoOpen);
+                return;
+            }
+            if (cargoOpen)
+            {
+                UpdateCargo(keyboard);
+                return;
+            }
 
             Vector2Int movement = GridKeyboard.Direction(keyboard);
             if (movement == Vector2Int.zero)
@@ -119,6 +172,75 @@ namespace Dandelion.Expedition
             }
             nextMove = Time.unscaledTime + 0.13f;
             Perform(ExpeditionAction.Move, movement);
+        }
+
+        private void LeaveBoard()
+        {
+            if (returnToDepot == null)
+                OpenMenu();
+            else
+                returnToDepot();
+        }
+
+        private void SetCargo(bool visible)
+        {
+            cargoOpen = visible;
+            aimed = false;
+            holdUntilReleased = true;
+            acquiringDirection = false;
+            menu.SetActive(visible);
+            if (visible)
+                RenderCargo();
+            else
+                Refresh();
+        }
+
+        private void UpdateCargo(Keyboard keyboard)
+        {
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                SetCargo(false);
+                return;
+            }
+            ExpeditionLoadout loadout = turns.State.loadout;
+            int last = 2 + loadout.pack.Count;
+            if (loadout.retained != null && loadout.pack.Count < loadout.capacity)
+                last++;
+            if (keyboard.upArrowKey.wasPressedThisFrame) cargoIndex = (cargoIndex + last) % (last + 1);
+            if (keyboard.downArrowKey.wasPressedThisFrame) cargoIndex = (cargoIndex + 1) % (last + 1);
+            RenderCargo();
+            bool retain = keyboard.pKey.wasPressedThisFrame;
+            bool discard = keyboard.deleteKey.wasPressedThisFrame;
+            if (!retain && !discard && !keyboard.eKey.wasPressedThisFrame)
+                return;
+            if (!turns.RearrangeGear(cargoIndex, retain, discard))
+            {
+                history.text = "That cargo action is unavailable.";
+                return;
+            }
+            cargoOpen = false;
+            menu.SetActive(false);
+            SaveTurn();
+        }
+
+        private void RenderCargo()
+        {
+            ExpeditionLoadout loadout = turns.State.loadout;
+            int count = 3 + loadout.pack.Count + (loadout.retained != null && loadout.pack.Count < loadout.capacity ? 1 : 0);
+            cargoIndex = Mathf.Clamp(cargoIndex, 0, count - 1);
+            int top = Mathf.Clamp(cargoIndex - 1, 0, Mathf.Max(0, count - 4));
+            var text = new System.Text.StringBuilder($"Backpack {loadout.pack.Count}/{loadout.capacity}\n");
+            for (int index = top; index < Mathf.Min(count, top + 4); index++)
+            {
+                string label = index < 3 ? $"{(GearSlot)index} · {loadout.Equipped((GearSlot)index)?.Label ?? "empty"}" :
+                    index - 3 < loadout.pack.Count ? loadout.pack[index - 3].Label : "Empty backpack slot";
+                text.AppendLine($"{(index == cargoIndex ? "›" : " ")}  {label}");
+            }
+            text.Append($"Retained · {(loadout.retainUnlocked ? loadout.retained?.Label ?? "empty" : "locked")}");
+            menuText.text = text.ToString();
+            guidance.text = loadout.retainUnlocked
+                ? "↑ ↓ select  •  E equip  •  P swap with retained  •  Delete discard  •  Tab close"
+                : "↑ ↓ select  •  E equip  •  Delete discard  •  Tab close";
         }
 
         private void UpdateAim(Keyboard keyboard, Vector2Int movement)
@@ -266,6 +388,7 @@ namespace Dandelion.Expedition
             inMenu = false;
             pendingSave = false;
             aimed = false;
+            cargoOpen = false;
             holdUntilReleased = true;
             acquiringDirection = false;
             menu.SetActive(false);
@@ -295,9 +418,10 @@ namespace Dandelion.Expedition
                 board.gameObject.SetActive(board == turns.Board);
             player.position = turns.Board.Center(state.player);
             turns.Board.Redraw(turns.Current, aimed ? turns.AttackCells(direction) : Array.Empty<Vector2Int>());
-            status.text = $"F{state.floor + 1}  •  HP {state.health}/{ExpeditionState.MaximumHealth}  •  {state.vouchers} vouchers  •  Turn {state.turn}";
+            status.text = $"F{state.floor + 1}  •  HP {state.health}/{state.HealthLimit}  •  {state.vouchers} vouchers  •  Turn {state.turn}";
             guidance.text = aimed ? "Direction to aim  •  F strike  •  Esc cancel" :
-                "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu";
+                state.loadout == null ? "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu" :
+                "WASD move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Tab backpack  •  Q depot";
             history.text = state.result switch
             {
                 ExpeditionResult.Evacuated => $"Evacuated. {state.experience} XP and {state.vouchers / 2} voucher credit.{(state.bossToolTaken ? " Salvage tool recovered." : "")} Press Q.",

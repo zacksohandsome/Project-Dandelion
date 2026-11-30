@@ -39,6 +39,8 @@ namespace Dandelion.Prototype
         [SerializeField] private Transform examBarrier;
         [SerializeField] private Text examPrompt;
 
+        public event System.Action<RoomResult> Finished;
+
         private readonly List<Frame> frames = new();
         private readonly Queue<string> messages = new();
         private RoomRules rules;
@@ -236,6 +238,7 @@ namespace Dandelion.Prototype
                 _ => "Shift ended"
             };
             resultPanel.SetActive(true);
+            Finished?.Invoke(rules.Result);
         }
 
         private void Record(RoomCue cue, Vector2Int cell, string message) => frames.Add(new Frame(rules, cue, cell, message));

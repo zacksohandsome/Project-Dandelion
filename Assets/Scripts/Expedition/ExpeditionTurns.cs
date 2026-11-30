@@ -39,11 +39,20 @@ namespace Dandelion.Expedition
             }
         }
 
-        public void Start(int configuration, ExpeditionDifficulty difficulty, int seed)
+        public void Start(int configuration, ExpeditionDifficulty difficulty, int seed, string dispatchId = null, ExpeditionLoadout loadout = null)
         {
             if (seed == 0)
                 seed = 1;
-            State = new ExpeditionState { configuration = configuration, difficulty = difficulty, seed = seed, randomState = seed };
+            State = new ExpeditionState
+            {
+                configuration = configuration,
+                difficulty = difficulty,
+                seed = seed,
+                randomState = seed,
+                dispatchId = dispatchId,
+                loadout = loadout,
+                health = loadout?.MaxHealth ?? ExpeditionState.MaximumHealth
+            };
             for (int floor = 0; floor < 2; floor++)
                 State.floors.Add(boards[configuration * 2 + floor].NewProgress(difficulty));
             EnterFloor();
@@ -95,11 +104,49 @@ namespace Dandelion.Expedition
             if (!spent)
                 return false;
 
+            EndTurn();
+            return true;
+        }
+
+        public bool RearrangeGear(int index, bool retain, bool discard)
+        {
+            ExpeditionLoadout loadout = State.loadout;
+            if (loadout == null || State.result != ExpeditionResult.Exploring || index < 0)
+                return false;
+
+            int packIndex = index - 3;
+            bool changed;
+            if (discard)
+            {
+                if (packIndex < 0 || packIndex >= loadout.pack.Count)
+                    return false;
+                loadout.pack.RemoveAt(packIndex);
+                changed = true;
+            }
+            else if (retain)
+            {
+                changed = packIndex < 0 ? loadout.SwapEquippedWithRetained((GearSlot)index) : loadout.SwapPackWithRetained(packIndex);
+            }
+            else
+            {
+                changed = loadout.EquipFromPack(packIndex);
+            }
+
+            if (!changed)
+                return false;
+            loadout.LimitHealth(State);
+            Message = discard ? "Cargo discarded." : retain ? "Retained stack updated." : "Equipment changed.";
+            EndTurn();
+            return true;
+        }
+
+        private void EndTurn()
+        {
             State.turn++;
             if (State.player == Board.Exit)
             {
                 AdvanceFloor();
-                return true;
+                return;
             }
 
             foreach (EnemyProgress enemy in Current.enemies)
@@ -116,7 +163,6 @@ namespace Dandelion.Expedition
                 State.hasTrialDrink = false;
                 State.slideTurns = 0;
             }
-            return true;
         }
 
         private void EnterFloor()
@@ -199,7 +245,7 @@ namespace Dandelion.Expedition
                 if (enemy.kind == EnemyKind.Shawarma && State.Roll(100) < 40)
                     Message = "The live shawarma dodged.";
                 else
-                    HurtEnemy(enemy, 2);
+                    HurtEnemy(enemy, State.Attack);
             }
             return true;
         }
@@ -208,6 +254,12 @@ namespace Dandelion.Expedition
         {
             if (BossReward == State.player)
             {
+                if (State.loadout != null && !State.loadout.AddGear(new Gear
+                { id = State.dispatchId + "-salvage", kind = GearKind.SalvageTool, rarity = GearRarity.Uncommon }))
+                {
+                    Message = "The backpack is full.";
+                    return false;
+                }
                 State.bossToolTaken = true;
                 Message = "Recovered the giant shawarma's salvage tool.";
                 return true;
@@ -217,12 +269,37 @@ namespace Dandelion.Expedition
                 Current.voucherTaken = true;
                 State.vouchers += 6;
                 Message = "Collected 6 supply vouchers.";
+                if (CollectCloth())
+                    Message += " Packed 3 cloth.";
                 return true;
+            }
+            if (Board.Vouchers == State.player && CollectCloth())
+            {
+                Message = "Packed 3 cloth.";
+                return true;
+            }
+
+            if (State.loadout != null)
+            {
+                foreach (EnemyProgress enemy in Current.enemies)
+                {
+                    if (enemy.health != 0 || enemy.lootTaken || enemy.position != State.player ||
+                        (Board.Enemies[enemy.placement].hardOnly && State.difficulty != ExpeditionDifficulty.Hard))
+                        continue;
+                    if (!State.loadout.AddMaterial(enemy.kind == EnemyKind.GiantShawarma ? CargoKind.Specimen : CargoKind.Parts, 1))
+                    {
+                        Message = "The backpack is full.";
+                        return false;
+                    }
+                    enemy.lootTaken = true;
+                    Message = "Packed material from the encounter.";
+                    return true;
+                }
             }
 
             if (Near(Board.Shop))
             {
-                if (State.vouchers < 4 || State.health == ExpeditionState.MaximumHealth)
+                if (State.vouchers < 4 || State.health == State.HealthLimit)
                 {
                     Message = State.vouchers < 4 ? "A supply pack costs 4 vouchers." : "Health is already full.";
                     return false;
@@ -258,7 +335,15 @@ namespace Dandelion.Expedition
         private bool Near(Vector2Int? cell) => cell.HasValue && GridGeometry.Distance(State.player, cell.Value) <= 1 &&
             GridGeometry.ClearLine(State.player, cell.Value, Board.Blocks);
 
-        private void Recover(int amount) => State.health = Mathf.Min(ExpeditionState.MaximumHealth, State.health + amount);
+        private bool CollectCloth()
+        {
+            if (Current.clothTaken || State.loadout == null || !State.loadout.AddMaterial(CargoKind.Cloth, 3))
+                return false;
+            Current.clothTaken = true;
+            return true;
+        }
+
+        private void Recover(int amount) => State.health = Mathf.Min(State.HealthLimit, State.health + amount);
 
         private void HeavyPress()
         {
@@ -403,6 +488,7 @@ namespace Dandelion.Expedition
 
         private void HurtPlayer(EnemyProgress enemy, int damage)
         {
+            damage = Mathf.Max(1, damage - State.Defense);
             State.health = Mathf.Max(0, State.health - damage);
             Message = $"{Name(enemy.kind)} hits you for {damage} HP.";
         }

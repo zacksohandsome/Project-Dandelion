@@ -1,13 +1,20 @@
 using System;
 using System.IO;
-using System.Text;
 using UnityEngine;
 
 namespace Dandelion.Expedition
 {
     public enum CheckpointStatus { Missing, Ready, Unreadable, Incompatible }
 
-    public sealed class ExpeditionCheckpoint
+    public interface IExpeditionSave
+    {
+        CheckpointStatus Read(out ExpeditionState state);
+        CheckpointStatus ReadPrevious(out ExpeditionState state);
+        bool Save(ExpeditionState state);
+        bool RestorePrevious(out ExpeditionState state);
+    }
+
+    public sealed class ExpeditionCheckpoint : IExpeditionSave
     {
         private readonly string folder;
         private readonly string current;
@@ -48,36 +55,8 @@ namespace Dandelion.Expedition
             if (state == null || !state.IsValid())
                 return false;
 
-            string pending = Path.Combine(folder, $"expedition.pending-{Guid.NewGuid():N}.json");
-            try
-            {
-                Directory.CreateDirectory(folder);
-                using var writeLease = new FileStream(lease, FileMode.OpenOrCreate, FileAccess.Write, FileShare.None);
-                using (var output = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                {
-                    byte[] json = Encoding.UTF8.GetBytes(JsonUtility.ToJson(state));
-                    output.Write(json, 0, json.Length);
-                    output.Flush(true);
-                }
-
-                if (File.Exists(current))
-                {
-                    string retained = restoring
-                        ? Path.Combine(folder, $"expedition.rejected-{Guid.NewGuid():N}.json")
-                        : previous;
-                    File.Replace(pending, current, retained);
-                }
-                else
-                {
-                    File.Move(pending, current);
-                }
-                return true;
-            }
-            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
-            {
-                TryDelete(pending);
-                return false;
-            }
+            string retained = restoring ? Path.Combine(folder, $"expedition.rejected-{Guid.NewGuid():N}.json") : previous;
+            return AtomicSaveFile.TryWrite(current, retained, lease, JsonUtility.ToJson(state));
         }
 
         private static CheckpointStatus ReadFile(string path, out ExpeditionState state)
@@ -89,11 +68,11 @@ namespace Dandelion.Expedition
                 var header = JsonUtility.FromJson<VersionHeader>(content);
                 if (header == null || header.version == 0)
                     return CheckpointStatus.Unreadable;
-                if (header.version != 1 && header.version != ExpeditionState.CurrentVersion)
+                if (header.version < 1 || header.version > ExpeditionState.CurrentVersion)
                     return CheckpointStatus.Incompatible;
 
                 ExpeditionState candidate = JsonUtility.FromJson<ExpeditionState>(content);
-                if (candidate is { version: 1 })
+                if (candidate != null)
                     candidate.version = ExpeditionState.CurrentVersion;
                 if (candidate == null || !candidate.IsValid())
                     return CheckpointStatus.Unreadable;
@@ -107,18 +86,6 @@ namespace Dandelion.Expedition
             catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException)
             {
                 return CheckpointStatus.Unreadable;
-            }
-        }
-
-        private static void TryDelete(string pending)
-        {
-            try
-            {
-                File.Delete(pending);
-            }
-            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException)
-            {
-                // A failed temporary cleanup does not make a checkpoint eligible to load.
             }
         }
 

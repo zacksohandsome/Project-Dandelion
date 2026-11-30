@@ -1,0 +1,55 @@
+using Dandelion.Prototype;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Dandelion.Campaign
+{
+    public sealed class CampaignOrientation : MonoBehaviour
+    {
+        [SerializeField] private PrototypeRoom exam;
+        [SerializeField] private Button continueButton;
+        [SerializeField] private Text outcome;
+
+        private CampaignFlow.OrientationVisit visit;
+
+        private void Awake()
+        {
+            visit = CampaignFlow.TakeOrientation();
+            if (visit == null)
+                return;
+            continueButton.onClick.AddListener(ReturnToDepot);
+            exam.Finished += ShowResult;
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (visit == null || keyboard == null || !Application.isFocused)
+                return;
+            if (keyboard.enterKey.wasPressedThisFrame && continueButton.gameObject.activeInHierarchy)
+                ReturnToDepot();
+            else if (keyboard.qKey.wasPressedThisFrame)
+                SceneManager.LoadScene(visit.Review ? CampaignFlow.DepotScene : CampaignFlow.TitleScene);
+        }
+
+        private void ShowResult(RoomResult result) => continueButton.gameObject.SetActive(result == RoomResult.Escaped);
+
+        private void ReturnToDepot()
+        {
+            if (!visit.Review && CampaignFlow.Store.Update(visit.ProfileId, CompleteOrientation) != CampaignChange.Applied)
+            {
+                outcome.text = "Save failed · select Continue again";
+                return;
+            }
+            SceneManager.LoadScene(CampaignFlow.DepotScene);
+        }
+
+        private static bool CompleteOrientation(CampaignProgress progress)
+        {
+            progress.orientationPassed = true;
+            return true;
+        }
+    }
+}

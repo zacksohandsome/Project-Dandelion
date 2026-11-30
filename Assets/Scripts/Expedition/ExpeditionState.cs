@@ -11,7 +11,7 @@ namespace Dandelion.Expedition
     [Serializable]
     public sealed class ExpeditionState
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
         public const int MaximumHealth = 10;
 
         public int version = CurrentVersion;
@@ -30,29 +30,24 @@ namespace Dandelion.Expedition
         public int slideTurns;
         public bool bossDefeated;
         public bool bossToolTaken;
+        public string dispatchId;
+        [SerializeReference] public ExpeditionLoadout loadout;
         public List<FloorProgress> floors = new();
 
-        public int Roll(int exclusiveMaximum)
-        {
-            // The random state belongs to this expedition and is saved after every complete turn.
-            unchecked
-            {
-                uint next = (uint)randomState;
-                next ^= next << 13;
-                next ^= next >> 17;
-                next ^= next << 5;
-                randomState = (int)next;
-                return (int)(next % (uint)exclusiveMaximum);
-            }
-        }
+        public int HealthLimit => loadout?.MaxHealth ?? MaximumHealth;
+        public int Attack => loadout?.Attack ?? 2;
+        public int Defense => loadout?.Defense ?? 0;
+
+        public int Roll(int exclusiveMaximum) => DeterministicRoll.Next(ref randomState, exclusiveMaximum);
 
         public bool IsValid()
         {
             if (version != CurrentVersion || configuration is < 0 or > 1 || floor is < 0 or > 1 ||
-                floors == null || floors.Count != 2 || turn < 0 || health is < 0 or > MaximumHealth ||
+                floors == null || floors.Count != 2 || turn < 0 || health < 0 || health > HealthLimit ||
                 vouchers < 0 || experience < 0 || randomState == 0 || slideTurns < 0 ||
                 !Enum.IsDefined(typeof(ExpeditionDifficulty), difficulty) || !Enum.IsDefined(typeof(ExpeditionResult), result) ||
-                (health == 0) != (result == ExpeditionResult.Defeated))
+                (health == 0) != (result == ExpeditionResult.Defeated) ||
+                (string.IsNullOrEmpty(dispatchId) != (loadout == null)) || (loadout != null && !loadout.IsValid()))
                 return false;
 
             foreach (FloorProgress progress in floors)
@@ -75,6 +70,7 @@ namespace Dandelion.Expedition
         public List<EnemyProgress> enemies = new();
         public int discoveredRooms;
         public bool voucherTaken;
+        public bool clothTaken;
         public bool trialTaken;
         public bool heavyPressUsed;
         public bool enteredBossArea;
@@ -91,6 +87,7 @@ namespace Dandelion.Expedition
         public bool chasing;
         public Vector2Int lastSeen;
         public bool recovering;
+        public bool lootTaken;
         public Vector2Int warningOrigin;
         public List<Vector2Int> warning = new();
     }

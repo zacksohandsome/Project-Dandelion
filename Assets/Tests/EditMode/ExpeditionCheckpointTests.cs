@@ -84,13 +84,16 @@ namespace Dandelion.Tests
             Assert.That(File.ReadAllText(archive), Is.EqualTo(rejected));
         }
 
-        [Test]
-        public void VersionOneSaveMigratesWithoutChangingTheRandomState()
+        [TestCase(1)]
+        [TestCase(2)]
+        public void LegacySaveMigratesWithoutChangingTheRandomState(int version)
         {
             Directory.CreateDirectory(path);
             ExpeditionState old = State(19);
-            old.version = 1;
-            string content = JsonUtility.ToJson(old).Replace(",\"bossToolTaken\":false", "");
+            old.version = version;
+            string content = JsonUtility.ToJson(old);
+            if (version == 1)
+                content = content.Replace(",\"bossToolTaken\":false", "");
             string current = Path.Combine(path, "expedition.json");
             File.WriteAllText(current, content);
 

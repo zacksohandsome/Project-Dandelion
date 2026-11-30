@@ -1,0 +1,4 @@
+{
+    "name": "Dandelion.Campaign",
+    "references": ["Dandelion.Expedition", "Dandelion.Prototype", "UnityEngine.UI", "Unity.InputSystem"]
+}
