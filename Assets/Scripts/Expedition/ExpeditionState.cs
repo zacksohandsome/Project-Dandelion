@@ -94,6 +94,7 @@ namespace Dandelion.Expedition
         public bool clothTaken;
         public bool specialtyTaken;
         public bool trialTaken;
+        public bool tradedSupplies;
         public bool heavyPressUsed;
         public bool enteredBossArea;
         [SerializeReference] public FloorMechanisms mechanisms;

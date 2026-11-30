@@ -42,8 +42,9 @@ namespace Dandelion.Expedition
                     roomAudio.PlayOneShot(roomClips[index]);
                 bool isChain = IsChainCue(entry);
                 bool pulse = (isChain || entry.damage > 0 || entry.cue == RoomCue.Evade) && ShowPulse(entry);
+                float motionSeconds = PresentActorMotion(entry);
                 float duration = pulse ? CueSeconds : (fastFeedback ? .018f : .055f);
-                yield return new WaitForSecondsRealtime(duration);
+                yield return new WaitForSecondsRealtime(Mathf.Max(duration, motionSeconds));
                 RemovePulse();
                 if (isChain)
                     chainCuesPending--;
@@ -53,6 +54,17 @@ namespace Dandelion.Expedition
 
         private static bool IsChainCue(ExpeditionEvent entry) =>
             entry.cue is RoomCue.Box or RoomCue.Switch or RoomCue.Plate or RoomCue.Trap || entry.multiplier > 1f;
+
+        private float PresentActorMotion(ExpeditionEvent entry)
+        {
+            if (entry.motion == ActorMotion.None || entry.floor != turns.State.floor)
+                return 0f;
+            if (entry.actorIndex >= turns.Board.Enemies.Length)
+                return 0f;
+            ExpeditionActorMotion actor = entry.actorIndex < 0 ? player.GetComponentInChildren<ExpeditionActorMotion>() :
+                turns.Board.Enemies[entry.actorIndex].actor.GetComponentInChildren<ExpeditionActorMotion>();
+            return actor == null ? 0f : actor.Present(entry.motion, entry.direction, fastFeedback);
+        }
 
         private bool ShowPulse(ExpeditionEvent entry)
         {

@@ -12,6 +12,7 @@ namespace Dandelion.Campaign
         public string profileId;
         public int revision;
         public bool orientationPassed;
+        public int briefedServices;
         public int credits = 60;
         public int experience;
         public int cloth;
@@ -91,7 +92,7 @@ namespace Dandelion.Campaign
         {
             if (version != 1 || string.IsNullOrEmpty(profileId) || credits < 0 || experience < 0 || cloth < 0 || parts < 0 ||
                 specimens < 0 || straps < 0 || heatCloth < 0 || springs < 0 ||
-                clearCount < 0 || (clearedDistricts & ~((2 << CargoDistricts.Count) - 2)) != 0 ||
+                clearCount < 0 || briefedServices is < 0 or > 63 || (clearedDistricts & ~((2 << CargoDistricts.Count) - 2)) != 0 ||
                 revision < 0 || craftRandom == 0 || warehouse == null || dispatchedGear == null)
                 return false;
             var ids = new HashSet<string>();

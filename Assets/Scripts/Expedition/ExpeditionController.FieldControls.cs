@@ -14,6 +14,7 @@ namespace Dandelion.Expedition
         private enum FieldPanel { None, Interactions, Controls, Log }
 
         [SerializeField] private Text fieldHeader;
+        [SerializeField] private ServiceRoster serviceRoster;
         private const string QuickPreference = "Dandelion.Expedition.QuickSlot.";
         private static readonly ExpeditionAction[] QuickActions =
             { ExpeditionAction.UseTrial, ExpeditionAction.PlaceTrap, ExpeditionAction.UsePowder };
@@ -26,6 +27,7 @@ namespace Dandelion.Expedition
         private Text inspect;
         private Vector2 lastPointer = new(-1f, -1f);
         private Vector2Int pointerCell;
+        private ServicePortraitPanel fieldNpc;
 
         private void InitialiseFieldControls()
         {
@@ -179,7 +181,8 @@ namespace Dandelion.Expedition
         private void ShowInteractions()
         {
             ExpeditionInteraction[] choices = turns.AvailableInteractions().ToArray();
-            if (choices.Length <= 1 || turns.State.loadout == null)
+            bool npc = choices.Contains(ExpeditionInteraction.Researcher) || choices.Contains(ExpeditionInteraction.Trade);
+            if ((!npc && choices.Length <= 1) || turns.State.loadout == null)
             {
                 Perform(ExpeditionAction.Interact);
                 return;
@@ -197,6 +200,41 @@ namespace Dandelion.Expedition
                 text.AppendLine($"{(index == selectedInteraction ? "›" : " ")}  {turns.InteractionLabel(interactionChoices[index])}");
             menuText.text = text.ToString().TrimEnd();
             guidance.text = "↑ ↓ select  •  Enter / E confirm  •  Esc cancel";
+            UpdateFieldPortrait(interactionChoices[selectedInteraction]);
+        }
+
+        private void UpdateFieldPortrait(ExpeditionInteraction choice)
+        {
+            if (serviceRoster == null)
+                return;
+            ServiceRole? role = choice switch
+            {
+                ExpeditionInteraction.Researcher => ServiceRole.Research,
+                ExpeditionInteraction.Trade when turns.State.district == CargoDistrict.Equipment => ServiceRole.Training,
+                ExpeditionInteraction.Trade when turns.State.district == CargoDistrict.AfterHours => ServiceRole.Insurance,
+                ExpeditionInteraction.Trade => ServiceRole.Warehouse,
+                _ => null
+            };
+            if (fieldNpc == null && role.HasValue)
+            {
+                Canvas canvas = guidance.GetComponentInParent<Canvas>();
+                fieldNpc = ServicePortraitPanel.Create(canvas.transform, guidance.font, new Vector2(.235f, .145f), new Vector2(.765f, .32f));
+            }
+            if (fieldNpc != null)
+            {
+                var dialogue = role.HasValue ? serviceRoster.Find(role.Value) : null;
+                if (dialogue != null && choice == ExpeditionInteraction.Trade)
+                {
+                    dialogue = new ServiceDialogue
+                    {
+                        portrait = dialogue.portrait,
+                        speaker = CargoDistricts.Attendant(turns.State.district),
+                        introduction = "The cyan threshold holds. Spend four vouchers here for a supply pack and catch your breath.",
+                        greeting = "The cyan threshold holds. Four vouchers for a supply pack."
+                    };
+                }
+                fieldNpc.Present(dialogue, choice == ExpeditionInteraction.Researcher || !turns.Current.tradedSupplies);
+            }
         }
 
         private bool UpdateFieldPanel(Keyboard keyboard)
@@ -211,11 +249,13 @@ namespace Dandelion.Expedition
             if (fieldPanel == FieldPanel.Interactions)
             {
                 int count = interactionChoices.Length;
+                int previous = selectedInteraction;
                 if (keyboard.upArrowKey.wasPressedThisFrame)
                     selectedInteraction = (selectedInteraction + count - 1) % count;
                 if (keyboard.downArrowKey.wasPressedThisFrame)
                     selectedInteraction = (selectedInteraction + 1) % count;
-                RenderInteractions();
+                if (selectedInteraction != previous)
+                    RenderInteractions();
                 if (keyboard.enterKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame)
                     ConfirmInteraction();
                 return true;
@@ -263,6 +303,8 @@ namespace Dandelion.Expedition
             menu.SetActive(false);
             menuText.resizeTextForBestFit = false;
             interactionChoices = null;
+            if (fieldNpc != null)
+                fieldNpc.Present(null, false);
         }
 
         private void RenderControls()

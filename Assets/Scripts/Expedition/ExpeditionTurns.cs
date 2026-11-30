@@ -42,7 +42,8 @@ namespace Dandelion.Expedition
             return cues;
         }
 
-        private void Emit(RoomCue cue, Vector2Int cell, string label, int damage = 0, float multiplier = 1f, bool silent = false)
+        private void Emit(RoomCue cue, Vector2Int cell, string label, int damage = 0, float multiplier = 1f, bool silent = false,
+            ActorMotion motion = ActorMotion.None, int actorIndex = -1, Vector2Int direction = default)
         {
             feedback.Add(new ExpeditionEvent
             {
@@ -52,7 +53,10 @@ namespace Dandelion.Expedition
                 label = label,
                 damage = damage,
                 multiplier = multiplier,
-                silent = silent
+                silent = silent,
+                motion = motion,
+                actorIndex = actorIndex,
+                direction = direction
             });
         }
 
@@ -322,7 +326,7 @@ namespace Dandelion.Expedition
                 Message = "The crate cannot move that way.";
                 return false;
             }
-            Emit(RoomCue.Move, cell, "Moved");
+            Emit(RoomCue.Move, cell, "Moved", motion: ActorMotion.Step, direction: direction);
             State.player = cell;
             Current.discoveredRooms |= Board.DiscoveryMask(cell);
             Current.sightedRooms |= Board.VisibleRooms(cell);
@@ -353,7 +357,8 @@ namespace Dandelion.Expedition
 
         private bool Strike(Vector2Int direction)
         {
-            Emit(RoomCue.Attack, State.player, $"Attacked with {State.loadout?.weapon?.Name ?? "unarmed strike"}");
+            Emit(RoomCue.Attack, State.player, $"Attacked with {State.loadout?.weapon?.Name ?? "unarmed strike"}",
+                motion: ActorMotion.Strike, direction: direction);
             var targets = new List<Vector2Int>(AttackCells(direction));
             int damage = State.Attack + ConsumeAttackBonus();
             Message = "The strike hits nothing.";
@@ -511,7 +516,9 @@ namespace Dandelion.Expedition
             }
             if (enemy.warning.Count == 0)
                 return false;
-            Emit(RoomCue.Warning, enemy.position, $"{Name(enemy.kind)} is winding up");
+            Emit(RoomCue.Warning, enemy.position, $"{Name(enemy.kind)} is winding up",
+                motion: enemy.kind == EnemyKind.GiantShawarma ? ActorMotion.Windup : ActorMotion.None,
+                actorIndex: enemy.placement, direction: direction);
             Message = $"{Name(enemy.kind)} is winding up. Dodge the marked tiles.";
             return true;
         }
@@ -540,6 +547,9 @@ namespace Dandelion.Expedition
             }
             enemy.warning.Clear();
             enemy.recovering = enemy.kind == EnemyKind.GiantShawarma;
+            if (enemy.recovering && enemy.health > 0)
+                Emit(RoomCue.Recover, enemy.position, $"{Name(enemy.kind)} is recovering", silent: true,
+                    motion: ActorMotion.Recover, actorIndex: enemy.placement);
         }
 
         private bool TryMoveEnemy(EnemyProgress enemy, Vector2Int offset)
@@ -586,7 +596,7 @@ namespace Dandelion.Expedition
         private void HurtPlayer(string source, int damage, bool environment = false, float multiplier = 1f)
         {
             damage = ExpeditionDamage.Resolve(damage, State.Defense, State.loadout?.Mitigation(environment) ?? 0f, multiplier);
-            Emit(RoomCue.Damage, State.player, $"{source} → You", damage, multiplier);
+            Emit(RoomCue.Damage, State.player, $"{source} → You", damage, multiplier, motion: ActorMotion.Hurt);
             State.health = Mathf.Max(0, State.health - damage);
             Message = $"{source} hits you for {damage} HP.";
         }

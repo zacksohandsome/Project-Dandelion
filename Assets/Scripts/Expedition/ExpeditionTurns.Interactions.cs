@@ -137,6 +137,7 @@ namespace Dandelion.Expedition
                 return false;
             }
             State.vouchers -= 4;
+            Current.tradedSupplies = true;
             Recover(3);
             return PickedUp("Bought and used a supply pack. Restored up to 3 HP.");
         }

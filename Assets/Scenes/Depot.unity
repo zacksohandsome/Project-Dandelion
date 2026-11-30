@@ -2148,6 +2148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24199858e1be9d3438903db0653d6d84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Dandelion.Campaign::Dandelion.Campaign.CampaignPanel
+  serviceRoster: {fileID: 11400000, guid: 41d28a9aef4f29d4d8bd6a70478b7a20, type: 2}
   title: 0
   heading: {fileID: 840761393}
   ledger: {fileID: 1227325795}

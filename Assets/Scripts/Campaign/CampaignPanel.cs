@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Dandelion.Campaign
 {
-    public sealed class CampaignPanel : MonoBehaviour
+    public sealed partial class CampaignPanel : MonoBehaviour
     {
         private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, Training, Pockets, Confirm }
 
@@ -65,6 +65,7 @@ namespace Dandelion.Campaign
         {
             ledger.text = progress == null ? "" : $"{progress.credits} credits   •   {progress.experience} XP   •   " +
                 $"{progress.cloth} cloth   •   {progress.parts} parts   •   {progress.specimens} specimens";
+            RenderServiceDialogue();
             if (page == Page.Confirm)
             {
                 Show("Confirm", confirmationText, new Command("Confirm", confirmation), new Command("Cancel", () => Navigate(confirmFrom)));
