@@ -143,6 +143,18 @@ namespace Dandelion.Campaign
             return true;
         }
 
+        public static string DistrictRequirement(CampaignProgress progress, CargoDistrict district) => district switch
+        {
+            CargoDistrict.Trial or CargoDistrict.Receiving => null,
+            CargoDistrict.LiveHolding when progress.HasCleared(CargoDistrict.Receiving) => null,
+            CargoDistrict.Equipment when progress.HasCleared(CargoDistrict.LiveHolding) => null,
+            CargoDistrict.AfterHours when progress.evacuatedWithBossTool => null,
+            CargoDistrict.LiveHolding => "Evacuate from General receiving.",
+            CargoDistrict.Equipment => "Evacuate from Live holding.",
+            CargoDistrict.AfterHours => "Evacuate from Live holding with the giant shawarma's salvage tool.",
+            _ => "Unavailable district."
+        };
+
         public static void Settle(CampaignProgress progress, ExpeditionState state)
         {
             var returned = new HashSet<string>();
@@ -157,6 +169,10 @@ namespace Dandelion.Campaign
                     DepositMaterial(progress, stack);
                 progress.credits += state.vouchers / 2;
                 progress.clearCount++;
+                if (state.district != CargoDistrict.Trial)
+                    progress.clearedDistricts |= 1 << (int)state.district;
+                progress.evacuatedWithBossTool |= state.district == CargoDistrict.LiveHolding && state.bossToolTaken &&
+                    returned.Contains(state.dispatchId + "-salvage");
             }
             if (retained != null)
             {

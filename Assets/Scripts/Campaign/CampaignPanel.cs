@@ -191,15 +191,18 @@ namespace Dandelion.Campaign
         private void RenderDeparture()
         {
             ExpeditionLoadout loadout = progress.PrepareLoadout();
+            string requirement = CampaignRules.DistrictRequirement(progress, district);
+            string availability = requirement != null ? $"Locked · {requirement}" :
+                progress.HasCleared(district) ? "Cleared · available for another dispatch" : "Available";
             string summary = $"{CargoDistricts.Name(district)} · {difficulty}\n" +
                 $"Weapon  {loadout.weapon?.Label ?? "Unarmed"}\n" +
                 $"Armor  {loadout.armor?.Label ?? "Empty"}   /   Charm  {loadout.charm?.Label ?? "Empty"}\n" +
                 $"Spare  {progress.FindGear(progress.spareId)?.Label ?? "Empty"}\n" +
                 $"HP {loadout.MaxHealth}   •   ATK {loadout.Attack}   •   DEF {loadout.Defense}   •   Pack {loadout.capacity}\n" +
-                $"Regional cargo: {CargoStack.MaterialName(CargoDistricts.Specialty(district))}.";
+                $"Regional cargo: {CargoStack.MaterialName(CargoDistricts.Specialty(district))}.\n{availability}";
             Show("Dispatcher", summary, new Command("Switch district", () => { district = (CargoDistrict)((int)district % CargoDistricts.Count + 1); Render(); }),
                 new Command("Switch difficulty", () => { difficulty = (ExpeditionDifficulty)(((int)difficulty + 1) % 3); Render(); }),
-                new Command("Depart", () => CampaignFlow.Depart(progress, district, difficulty)),
+                new Command("Depart", () => CampaignFlow.Depart(progress, district, difficulty), requirement == null),
                 new Command("Change loadout", () => Navigate(Page.Warehouse)), Back());
         }
 

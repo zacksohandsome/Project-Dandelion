@@ -225,7 +225,49 @@ namespace Dandelion.Tests
             Assert.That(crafted.specimens, Is.EqualTo(boosted ? 0 : 1));
         }
 
-        private ExpeditionState Depart(out CampaignDispatchSave adapter)
+        [Test]
+        public void DistrictFirstClearsUnlockTheMainRouteAndTheBonusRequiresTheActualBossTool()
+        {
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.LiveHolding), Is.Not.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Not.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AfterHours), Is.Not.Null);
+
+            Finish(Depart(out CampaignDispatchSave receiving, CargoDistrict.Receiving), receiving);
+            Assert.That(Read().HasCleared(CargoDistrict.Receiving), Is.True);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Receiving), Is.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.LiveHolding), Is.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Not.Null);
+
+            ExpeditionState lostTool = Depart(out CampaignDispatchSave holding, CargoDistrict.LiveHolding);
+            lostTool.bossDefeated = true;
+            lostTool.bossToolTaken = true;
+            Finish(lostTool, holding);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AfterHours), Is.Not.Null);
+
+            ExpeditionState keptTool = Depart(out holding, CargoDistrict.LiveHolding);
+            keptTool.bossDefeated = true;
+            keptTool.bossToolTaken = true;
+            Assert.That(keptTool.loadout.AddGear(new Gear
+            {
+                id = keptTool.dispatchId + "-salvage",
+                kind = GearKind.SalvageTool,
+                rarity = GearRarity.Uncommon
+            }), Is.True);
+            Finish(keptTool, holding);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AfterHours), Is.Null);
+            Finish(Depart(out CampaignDispatchSave inspection, CargoDistrict.AfterHours), inspection);
+            Assert.That(Read().HasCleared(CargoDistrict.AfterHours), Is.True);
+
+            static void Finish(ExpeditionState run, CampaignDispatchSave save)
+            {
+                run.turn++;
+                run.result = ExpeditionResult.Evacuated;
+                Assert.That(save.Save(run), Is.True);
+            }
+        }
+
+        private ExpeditionState Depart(out CampaignDispatchSave adapter, CargoDistrict district = CargoDistrict.Trial)
         {
             CampaignProgress profile = Read();
             var run = new ExpeditionState
@@ -234,6 +276,7 @@ namespace Dandelion.Tests
                 loadout = profile.PrepareLoadout(),
                 seed = 341,
                 randomState = 341,
+                district = district,
                 floors = new() { new FloorProgress(), new FloorProgress() }
             };
             run.health = run.HealthLimit;

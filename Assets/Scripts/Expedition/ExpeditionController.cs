@@ -13,6 +13,7 @@ namespace Dandelion.Expedition
     {
         [SerializeField] private ExpeditionBoard[] boards;
         [SerializeField] private ExpeditionBoard[] districtBoards = Array.Empty<ExpeditionBoard>();
+        [SerializeField] private ExpeditionBoard[] districtVariants = Array.Empty<ExpeditionBoard>();
         [SerializeField] private AttackPattern attack;
         [SerializeField] private AttackPattern thrust;
         [SerializeField] private AttackPattern sweep;
@@ -48,7 +49,7 @@ namespace Dandelion.Expedition
         private bool acquiringDirection;
         private bool cargoOpen;
         private int cargoIndex;
-        private IEnumerable<ExpeditionBoard> AllBoards => boards.Concat(districtBoards);
+        private IEnumerable<ExpeditionBoard> AllBoards => boards.Concat(districtBoards).Concat(districtVariants);
 
         public void PrepareDispatch(IExpeditionSave save, string id, ExpeditionLoadout loadout, int layout,
             ExpeditionDifficulty challenge, int seed, Action leave, CargoDistrict cargoDistrict = CargoDistrict.Trial)
@@ -67,7 +68,7 @@ namespace Dandelion.Expedition
         {
             foreach (ExpeditionBoard board in AllBoards)
                 board.RememberSpawnCells();
-            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, thrust, sweep);
+            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, thrust, sweep, districtVariants);
             checkpoint ??= ExpeditionCheckpoint.OpenProfile();
             if (returnToDepot == null)
             {
@@ -443,7 +444,8 @@ namespace Dandelion.Expedition
             foreach (ExpeditionBoard board in AllBoards)
                 board.gameObject.SetActive(board == turns.Board);
             player.position = turns.Board.Center(state.player);
-            turns.Board.Redraw(turns.Current, aimed ? turns.AttackCells(direction) : Array.Empty<Vector2Int>(), state.district != CargoDistrict.Trial);
+            turns.Board.Redraw(turns.Current, aimed ? turns.AttackCells(direction) : Array.Empty<Vector2Int>(),
+                state.district != CargoDistrict.Trial, turns.UsesRoomExploration);
             status.text = $"{CargoDistricts.Name(state.district)}  •  F{state.floor + 1}  •  HP {state.health}/{state.HealthLimit}  •  {state.vouchers} vouchers  •  Turn {state.turn}" +
                 (state.waitAttackReady ? "  •  Charged" : "");
             guidance.text = aimed ? "Direction to aim  •  F strike  •  Esc cancel" :
@@ -453,8 +455,15 @@ namespace Dandelion.Expedition
             {
                 ExpeditionResult.Evacuated => $"Evacuated. {state.experience} XP and {state.vouchers / 2} voucher credit.{(state.bossToolTaken ? " Salvage tool recovered." : "")} Press Q.",
                 ExpeditionResult.Defeated => $"Defeated. {state.experience} XP earned. Press Q.",
-                _ => ContextHint(state)
+                _ => ExplorationHint(state)
             };
+        }
+
+        private string ExplorationHint(ExpeditionState state)
+        {
+            string context = ContextHint(state);
+            string sign = turns.UsesRoomExploration ? turns.Board.RoomSign(state.player, turns.Current.discoveredRooms) : null;
+            return sign == null ? context : $"{sign}  •  {context}";
         }
 
         private string ContextHint(ExpeditionState state)
@@ -467,6 +476,8 @@ namespace Dandelion.Expedition
                 return "Researcher: E takes a free drink. +3 HP, slides one extra cell on your next two moves.";
             if (turns.Board.Shop is Vector2Int shop && GridGeometry.Distance(shop, state.player) <= 1)
                 return $"{CargoDistricts.Attendant(state.district)}: E trades 4 vouchers to recover up to 3 HP.";
+            if (state.district != CargoDistrict.Trial && turns.Board.Vouchers == state.player && !turns.Current.specialtyTaken)
+                return $"E packs {CargoStack.MaterialName(CargoDistricts.Specialty(state.district)).ToLowerInvariant()} from this marker.";
             if (turns.Board.HasBossArea && !turns.Current.enteredBossArea)
                 return "The boss gate is one-way. The final exit works while the boss is alive.";
             if (state.hasTrialDrink)

@@ -10,6 +10,7 @@ namespace Dandelion.Expedition
     {
         private readonly ExpeditionBoard[] boards;
         private readonly ExpeditionBoard[] districtBoards;
+        private readonly ExpeditionBoard[] districtVariants;
         private readonly AttackPattern attack;
         private readonly AttackPattern thrust;
         private readonly AttackPattern sweep;
@@ -17,10 +18,11 @@ namespace Dandelion.Expedition
         private readonly List<RoomCue> feedback = new();
 
         public ExpeditionTurns(ExpeditionBoard[] boards, AttackPattern attack, int easyRecovery, ExpeditionBoard[] districtBoards = null,
-            AttackPattern thrust = null, AttackPattern sweep = null)
+            AttackPattern thrust = null, AttackPattern sweep = null, ExpeditionBoard[] districtVariants = null)
         {
             this.boards = boards;
             this.districtBoards = districtBoards ?? System.Array.Empty<ExpeditionBoard>();
+            this.districtVariants = districtVariants ?? System.Array.Empty<ExpeditionBoard>();
             this.attack = attack;
             this.thrust = thrust;
             this.sweep = sweep;
@@ -30,6 +32,7 @@ namespace Dandelion.Expedition
         public ExpeditionState State { get; private set; }
         public ExpeditionBoard Board => BoardFor(State, State.floor);
         public FloorProgress Current => State.floors[State.floor];
+        public bool UsesRoomExploration => State.layoutRevision != 0;
         public string Message { get; private set; }
         public RoomCue[] TakeFeedback()
         {
@@ -68,6 +71,7 @@ namespace Dandelion.Expedition
                 dispatchId = dispatchId,
                 loadout = loadout,
                 district = district,
+                layoutRevision = district != CargoDistrict.Trial && districtVariants.Length != 0 ? 1 : 0,
                 health = loadout?.MaxHealth ?? ExpeditionState.MaximumHealth
             };
             for (int floor = 0; floor < 2; floor++)
@@ -93,7 +97,8 @@ namespace Dandelion.Expedition
                 {
                     EnemyProgress enemy = enemies[index];
                     if (enemy.placement != index || enemy.kind != board.Enemies[index].kind ||
-                        !EnemyFootprint.Fits(enemy, enemy.position, board.Blocks))
+                        !EnemyFootprint.Fits(enemy, enemy.position, cell =>
+                            board.Blocks(cell) || (candidate.layoutRevision != 0 && board.InRefuge(cell))))
                         return false;
                 }
             }
@@ -112,7 +117,9 @@ namespace Dandelion.Expedition
                 return boards[state.configuration * CargoDistricts.Floors + floor];
 
             int index = ((int)state.district - 1) * CargoDistricts.Floors + floor;
-            return index < districtBoards.Length ? districtBoards[index] : null;
+            bool useVariant = state.layoutRevision == 1 && DistrictLayout.UsesAlternate(state.seed, state.district, floor);
+            ExpeditionBoard[] layouts = useVariant ? districtVariants : districtBoards;
+            return index < layouts.Length ? layouts[index] : null;
         }
 
         public bool Act(ExpeditionAction action, Vector2Int direction = default)
@@ -445,6 +452,12 @@ namespace Dandelion.Expedition
 
         private void ActEnemy(EnemyProgress enemy)
         {
+            if (UsesRoomExploration && Board.InRefuge(State.player))
+            {
+                enemy.warning.Clear();
+                enemy.chasing = false;
+                return;
+            }
             if (enemy.kind == EnemyKind.GiantShawarma && !Current.enteredBossArea)
                 return;
             if (enemy.recovering)
@@ -460,7 +473,7 @@ namespace Dandelion.Expedition
 
             Vector2Int nearest = EnemyFootprint.ClosestCell(enemy, State.player);
             int range = GridGeometry.Distance(nearest, State.player);
-            bool seesPlayer = range <= 6 && GridGeometry.ClearLine(nearest, State.player, Board.Blocks);
+            bool seesPlayer = range <= 6 && GridGeometry.ClearLine(nearest, State.player, BlocksPursuit);
             if (seesPlayer)
             {
                 enemy.chasing = true;
@@ -505,7 +518,7 @@ namespace Dandelion.Expedition
             for (int step = 1; step <= 6; step++)
             {
                 Vector2Int cell = enemy.position + direction * step;
-                if (Board.Blocks(cell) || (enemy.kind == EnemyKind.GiantShawarma && !Board.InBossArea(cell)))
+                if (BlocksPursuit(cell) || (enemy.kind == EnemyKind.GiantShawarma && !Board.InBossArea(cell)))
                     break;
                 enemy.warning.Add(cell);
             }
@@ -540,14 +553,16 @@ namespace Dandelion.Expedition
         private bool TryMoveEnemy(EnemyProgress enemy, Vector2Int offset)
         {
             Vector2Int target = enemy.position + offset;
-            if (offset == Vector2Int.zero || !GridGeometry.CanStep(enemy.position, target, Board.Blocks) ||
+            if (offset == Vector2Int.zero || !GridGeometry.CanStep(enemy.position, target, BlocksPursuit) ||
                 !EnemyFootprint.Fits(enemy, target, cell => BlocksEnemy(enemy, cell)))
                 return false;
             enemy.position = target;
             return true;
         }
 
-        private bool BlocksEnemy(EnemyProgress enemy, Vector2Int cell) => Board.Blocks(cell) || cell == State.player ||
+        private bool BlocksPursuit(Vector2Int cell) => Board.Blocks(cell) || (UsesRoomExploration && Board.InRefuge(cell));
+
+        private bool BlocksEnemy(EnemyProgress enemy, Vector2Int cell) => BlocksPursuit(cell) || cell == State.player ||
             (enemy.kind == EnemyKind.GiantShawarma && !Board.InBossArea(cell)) || EnemyAt(cell, enemy) != null;
 
         private EnemyProgress EnemyAt(Vector2Int cell, EnemyProgress except = null)

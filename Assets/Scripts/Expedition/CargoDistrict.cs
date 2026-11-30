@@ -1,10 +1,10 @@
 namespace Dandelion.Expedition
 {
-    public enum CargoDistrict { Trial, Receiving, LiveHolding, Equipment }
+    public enum CargoDistrict { Trial, Receiving, LiveHolding, Equipment, AfterHours }
 
     public static class CargoDistricts
     {
-        public const int Count = 3;
+        public const int Count = 4;
         public const int Floors = 2;
 
         public static string Name(CargoDistrict district) => district switch
@@ -12,6 +12,7 @@ namespace Dandelion.Expedition
             CargoDistrict.Receiving => "General receiving",
             CargoDistrict.LiveHolding => "Live holding",
             CargoDistrict.Equipment => "Faulty equipment",
+            CargoDistrict.AfterHours => "After-hours inspection",
             _ => "Receiving trial"
         };
 
@@ -20,6 +21,7 @@ namespace Dandelion.Expedition
             CargoDistrict.Receiving => CargoKind.Strap,
             CargoDistrict.LiveHolding => CargoKind.HeatCloth,
             CargoDistrict.Equipment => CargoKind.Spring,
+            CargoDistrict.AfterHours => CargoKind.Specimen,
             _ => CargoKind.Cloth
         };
 
@@ -28,6 +30,7 @@ namespace Dandelion.Expedition
             CargoDistrict.Receiving => "Receiving clerk",
             CargoDistrict.LiveHolding => "Animal handler",
             CargoDistrict.Equipment => "Maintenance technician",
+            CargoDistrict.AfterHours => "Night inspector",
             _ => "Supply attendant"
         };
     }

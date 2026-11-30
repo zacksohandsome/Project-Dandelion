@@ -7,6 +7,8 @@ namespace Dandelion.Expedition
     [RequireComponent(typeof(Grid))]
     public sealed class ExpeditionBoard : MonoBehaviour
     {
+        private static readonly Vector2Int[] Cardinal = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
         [SerializeField] private Tilemap ground;
         [SerializeField] private Tilemap obstacles;
         [SerializeField] private Tilemap warning;
@@ -23,6 +25,9 @@ namespace Dandelion.Expedition
         [SerializeField] private Transform heavySwitch;
         [SerializeField] private Transform hazard;
         [SerializeField] private RectInt[] rooms;
+        [SerializeField] private string[] roomSigns = Array.Empty<string>();
+        [SerializeField] private RectInt refuge;
+        [SerializeField] private Tilemap refugeDoors;
         [SerializeField] private RectInt bossArea;
         [SerializeField] private ExpeditionEnemyPlacement[] enemyPlacements;
         private Vector2Int[] spawnCells;
@@ -39,6 +44,7 @@ namespace Dandelion.Expedition
 
         public bool Blocks(Vector2Int cell) => !ground.HasTile((Vector3Int)cell) || obstacles.HasTile((Vector3Int)cell);
         public bool InBossArea(Vector2Int cell) => bossArea.Contains(cell);
+        public bool InRefuge(Vector2Int cell) => refuge.Contains(cell);
         public Vector2Int Cell(Transform marker) => (Vector2Int)GetComponent<Grid>().WorldToCell(marker.position);
         public Vector3 Center(Vector2Int cell) => GetComponent<Grid>().GetCellCenterWorld((Vector3Int)cell);
 
@@ -52,10 +58,31 @@ namespace Dandelion.Expedition
             return 0;
         }
 
-        public void Redraw(FloorProgress progress, System.Collections.Generic.IEnumerable<Vector2Int> targets, bool hasSpecialty = false)
+        public string RoomSign(Vector2Int cell, int discovered)
         {
+            int currentRoom = DiscoveryMask(cell);
+            foreach (Vector2Int offset in Cardinal)
+            {
+                Vector2Int adjacent = cell + offset;
+                if (Blocks(adjacent))
+                    continue;
+                for (int index = 0; index < Math.Min(rooms.Length, roomSigns.Length); index++)
+                {
+                    int mask = 1 << index;
+                    if ((discovered & mask) == 0 && mask != currentRoom && rooms[index].Contains(adjacent))
+                        return $"Door sign: {roomSigns[index]}";
+                }
+            }
+            return InRefuge(cell) ? "Safe work station" : null;
+        }
+
+        public void Redraw(FloorProgress progress, System.Collections.Generic.IEnumerable<Vector2Int> targets,
+            bool hasSpecialty = false, bool exploration = false)
+        {
+            if (refugeDoors != null)
+                refugeDoors.gameObject.SetActive(exploration);
             if (vouchers != null)
-                vouchers.gameObject.SetActive(!progress.voucherTaken || (hasSpecialty && !progress.specialtyTaken));
+                vouchers.gameObject.SetActive(!progress.voucherTaken || (hasSpecialty && (!progress.specialtyTaken || !progress.clothTaken)));
             warning.ClearAllTiles();
             foreach (EnemyProgress enemy in progress.enemies)
             {
@@ -64,7 +91,8 @@ namespace Dandelion.Expedition
                     actor.position = Center(enemy.position) + (enemy.kind == EnemyKind.TestRobot ? new Vector3(0.5f, 0.5f) : Vector3.zero);
                 actor.gameObject.SetActive(enemy.health > 0 && (progress.discoveredRooms & DiscoveryMask(enemy.position)) != 0);
                 foreach (Vector2Int cell in enemy.warning)
-                    warning.SetTile((Vector3Int)cell, warningTile);
+                    if (!exploration || IsDiscovered(progress, cell))
+                        warning.SetTile((Vector3Int)cell, warningTile);
             }
             aim.ClearAllTiles();
             foreach (Vector2Int target in targets)
@@ -77,6 +105,12 @@ namespace Dandelion.Expedition
                 if (room != 0 && (progress.discoveredRooms & room) == 0 && ground.HasTile(cell))
                     fog.SetTile(cell, fogTile);
             }
+        }
+
+        private bool IsDiscovered(FloorProgress progress, Vector2Int cell)
+        {
+            int room = DiscoveryMask(cell);
+            return room == 0 || (progress.discoveredRooms & room) != 0;
         }
 
         public void RememberSpawnCells()

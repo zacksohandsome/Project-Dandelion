@@ -29,6 +29,8 @@ namespace Dandelion.Campaign
 
         internal static void Depart(CampaignProgress progress, CargoDistrict district, ExpeditionDifficulty difficulty)
         {
+            if (CampaignRules.DistrictRequirement(progress, district) != null)
+                return;
             Dispatch = new DispatchVisit(progress.profileId, Guid.NewGuid().ToString("N"), progress.revision,
                 progress.PrepareLoadout(), 0, difficulty, Environment.TickCount, district);
             SceneManager.LoadScene("ExpeditionTrial");

@@ -64,11 +64,13 @@ namespace Dandelion.Campaign
 
                 if (active == null)
                 {
-                    if (state.turn != 0 || state.result != ExpeditionResult.Exploring || progress.revision != departureRevision)
+                    if (state.turn != 0 || state.result != ExpeditionResult.Exploring || progress.revision != departureRevision ||
+                        CampaignRules.DistrictRequirement(progress, state.district) != null)
                         return false;
                     progress.dispatchedGear = state.loadout.AllGear().Select(gear => gear.id).ToList();
                 }
-                else if (active.dispatchId != dispatchId || state.turn != active.turn + 1)
+                else if (active.dispatchId != dispatchId || state.turn != active.turn + 1 || state.district != active.district ||
+                    state.seed != active.seed || state.configuration != active.configuration || state.layoutRevision != active.layoutRevision)
                 {
                     return false;
                 }

@@ -25,6 +25,8 @@ namespace Dandelion.Campaign
         public int packCapacity = 6;
         public bool retainUnlocked;
         public bool bossUnlocked;
+        public bool evacuatedWithBossTool;
+        public int clearedDistricts;
         public int clearCount;
         public int craftRandom;
         public List<Gear> warehouse = new();
@@ -38,6 +40,8 @@ namespace Dandelion.Campaign
         public string settlementSummary;
 
         public bool HasDispatch => !string.IsNullOrEmpty(activeCheckpoint);
+
+        public bool HasCleared(CargoDistrict district) => (clearedDistricts & (1 << (int)district)) != 0;
 
         public ExpeditionState ActiveRun() => HasDispatch ? JsonUtility.FromJson<ExpeditionState>(activeCheckpoint) : null;
 
@@ -83,7 +87,8 @@ namespace Dandelion.Campaign
         {
             if (version != 1 || string.IsNullOrEmpty(profileId) || credits < 0 || experience < 0 || cloth < 0 || parts < 0 ||
                 specimens < 0 || straps < 0 || heatCloth < 0 || springs < 0 ||
-                clearCount < 0 || revision < 0 || craftRandom == 0 || warehouse == null || dispatchedGear == null)
+                clearCount < 0 || (clearedDistricts & ~((2 << CargoDistricts.Count) - 2)) != 0 ||
+                revision < 0 || craftRandom == 0 || warehouse == null || dispatchedGear == null)
                 return false;
             var ids = new HashSet<string>();
             foreach (Gear item in warehouse)

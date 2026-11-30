@@ -21,6 +21,7 @@ namespace Dandelion.Expedition
         public ExpeditionResult result;
         public int configuration;
         public CargoDistrict district;
+        public int layoutRevision;
         public int floor;
         public int turn;
         public Vector2Int player;
@@ -48,7 +49,8 @@ namespace Dandelion.Expedition
                 floors == null || floors.Count != 2 || turn < 0 || health < 0 || health > HealthLimit ||
                 vouchers < 0 || experience < 0 || randomState == 0 || slideTurns < 0 ||
                 !Enum.IsDefined(typeof(ExpeditionDifficulty), difficulty) || !Enum.IsDefined(typeof(ExpeditionResult), result) ||
-                !Enum.IsDefined(typeof(CargoDistrict), district) ||
+                !Enum.IsDefined(typeof(CargoDistrict), district) || layoutRevision is < 0 or > 1 ||
+                (district == CargoDistrict.Trial && layoutRevision != 0) ||
                 (health == 0) != (result == ExpeditionResult.Defeated) ||
                 (string.IsNullOrEmpty(dispatchId) != (loadout == null)) || (loadout != null && !loadout.IsValid()))
                 return false;
