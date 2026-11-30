@@ -5,9 +5,9 @@ using UnityEngine;
 namespace Dandelion.Expedition
 {
     public enum GearSlot { Weapon, Armor, Charm }
-    public enum GearKind { BasicTool, ServiceTool, SalvageTool, WorkVest, CrewBadge }
+    public enum GearKind { BasicTool, ServiceTool, SalvageTool, WorkVest, CrewBadge, HeatApron, LinkCharm }
     public enum GearRarity { Common, Uncommon, Rare }
-    public enum CargoKind { Gear, Cloth, Parts, Specimen }
+    public enum CargoKind { Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring }
 
     [Serializable]
     public sealed class Gear
@@ -20,17 +20,19 @@ namespace Dandelion.Expedition
 
         public GearSlot Slot => kind switch
         {
-            GearKind.WorkVest => GearSlot.Armor,
-            GearKind.CrewBadge => GearSlot.Charm,
+            GearKind.WorkVest or GearKind.HeatApron => GearSlot.Armor,
+            GearKind.CrewBadge or GearKind.LinkCharm => GearSlot.Charm,
             _ => GearSlot.Weapon
         };
 
         public string Name => kind switch
         {
             GearKind.BasicTool => "Basic tool",
-            GearKind.ServiceTool => "Service tool",
-            GearKind.SalvageTool => "Salvage tool",
-            GearKind.WorkVest => "Work vest",
+            GearKind.ServiceTool => "Retrieval pole",
+            GearKind.SalvageTool => "Clearing rake",
+            GearKind.WorkVest => "Impact work vest",
+            GearKind.HeatApron => "Heat-resistant apron",
+            GearKind.LinkCharm => "Link charm",
             _ => "Crew badge"
         };
 
@@ -42,6 +44,14 @@ namespace Dandelion.Expedition
         public int Attack => Slot == GearSlot.Weapon ? (kind == GearKind.BasicTool ? 2 : 2 + (int)rarity + level) : 0;
         public int Defense => Slot == GearSlot.Armor ? 1 + ((int)rarity + level) / 2 : 0;
         public int Health => Slot is GearSlot.Armor or GearSlot.Charm ? 1 + (int)rarity + level : 0;
+        public int AttackAfterWaiting => kind == GearKind.CrewBadge ? 1 + (int)rarity : 0;
+        public float ChainBonus => kind == GearKind.LinkCharm ? 0.25f + (int)rarity * 0.1f : 0f;
+        public float Mitigation(bool environment) => (kind, environment) switch
+        {
+            (GearKind.WorkVest, false) => 0.35f,
+            (GearKind.HeatApron, true) => 0.50f,
+            _ => 0f
+        };
 
         public int ValueAt(int rank)
         {
@@ -50,7 +60,8 @@ namespace Dandelion.Expedition
                 GearKind.ServiceTool => 50,
                 GearKind.SalvageTool => 100,
                 GearKind.WorkVest => 75,
-                GearKind.CrewBadge => 40,
+                GearKind.HeatApron => 75,
+                GearKind.CrewBadge or GearKind.LinkCharm => 40,
                 _ => 0
             };
             return basis * (100 + 50 * (int)rarity) / 100 + rank * 10;
@@ -71,7 +82,8 @@ namespace Dandelion.Expedition
         [SerializeReference] public Gear gear;
 
         public const int MaterialStackLimit = 9;
-        public string Label => kind == CargoKind.Gear ? gear.Label : $"{kind} ×{quantity}";
+        public string Label => kind == CargoKind.Gear ? gear.Label : $"{MaterialName(kind)} ×{quantity}";
+        public static string MaterialName(CargoKind material) => material == CargoKind.HeatCloth ? "Heat-resistant cloth" : material.ToString();
         public bool IsValid() => kind == CargoKind.Gear ? quantity == 1 && gear != null && gear.IsValid() :
             Enum.IsDefined(typeof(CargoKind), kind) && gear == null && quantity is > 0 and <= MaterialStackLimit;
 
@@ -93,6 +105,7 @@ namespace Dandelion.Expedition
 
         public int Attack => (weapon?.Attack ?? 1) + attackRank;
         public int Defense => armor?.Defense ?? 0;
+        public float Mitigation(bool environment) => armor?.Mitigation(environment) ?? 0f;
         public int MaxHealth => ExpeditionState.MaximumHealth + (armor?.Health ?? 0) + (charm?.Health ?? 0) + healthRank;
 
         public bool AddMaterial(CargoKind kind, int count)

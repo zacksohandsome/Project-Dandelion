@@ -20,6 +20,7 @@ namespace Dandelion.Expedition
         public ExpeditionDifficulty difficulty;
         public ExpeditionResult result;
         public int configuration;
+        public CargoDistrict district;
         public int floor;
         public int turn;
         public Vector2Int player;
@@ -28,6 +29,7 @@ namespace Dandelion.Expedition
         public int experience;
         public bool hasTrialDrink;
         public int slideTurns;
+        public bool waitAttackReady;
         public bool bossDefeated;
         public bool bossToolTaken;
         public string dispatchId;
@@ -46,6 +48,7 @@ namespace Dandelion.Expedition
                 floors == null || floors.Count != 2 || turn < 0 || health < 0 || health > HealthLimit ||
                 vouchers < 0 || experience < 0 || randomState == 0 || slideTurns < 0 ||
                 !Enum.IsDefined(typeof(ExpeditionDifficulty), difficulty) || !Enum.IsDefined(typeof(ExpeditionResult), result) ||
+                !Enum.IsDefined(typeof(CargoDistrict), district) ||
                 (health == 0) != (result == ExpeditionResult.Defeated) ||
                 (string.IsNullOrEmpty(dispatchId) != (loadout == null)) || (loadout != null && !loadout.IsValid()))
                 return false;
@@ -71,6 +74,7 @@ namespace Dandelion.Expedition
         public int discoveredRooms;
         public bool voucherTaken;
         public bool clothTaken;
+        public bool specialtyTaken;
         public bool trialTaken;
         public bool heavyPressUsed;
         public bool enteredBossArea;

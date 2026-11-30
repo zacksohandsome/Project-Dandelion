@@ -28,10 +28,13 @@ namespace Dandelion.Campaign
         private Command[] commands = Array.Empty<Command>();
         private int selected;
         private int recipe;
-        private int layout;
+        private CargoDistrict district = CargoDistrict.Receiving;
         private ExpeditionDifficulty difficulty = ExpeditionDifficulty.Standard;
 
-        private static readonly GearKind[] Recipes = { GearKind.ServiceTool, GearKind.WorkVest, GearKind.CrewBadge };
+        private static readonly GearKind[] Recipes =
+        {
+            GearKind.ServiceTool, GearKind.SalvageTool, GearKind.WorkVest, GearKind.HeatApron, GearKind.CrewBadge, GearKind.LinkCharm
+        };
 
         private void Awake()
         {
@@ -188,15 +191,15 @@ namespace Dandelion.Campaign
         private void RenderDeparture()
         {
             ExpeditionLoadout loadout = progress.PrepareLoadout();
-            string summary = $"Receiving floors · Layout {(layout == 0 ? "A" : "B")} · {difficulty}\n" +
+            string summary = $"{CargoDistricts.Name(district)} · {difficulty}\n" +
                 $"Weapon  {loadout.weapon?.Label ?? "Unarmed"}\n" +
                 $"Armor  {loadout.armor?.Label ?? "Empty"}   /   Charm  {loadout.charm?.Label ?? "Empty"}\n" +
                 $"Spare  {progress.FindGear(progress.spareId)?.Label ?? "Empty"}\n" +
                 $"HP {loadout.MaxHealth}   •   ATK {loadout.Attack}   •   DEF {loadout.Defense}   •   Pack {loadout.capacity}\n" +
-                "Available cargo: cloth, parts and salvaged specimens.";
-            Show("Dispatcher", summary, new Command("Switch layout", () => { layout = 1 - layout; Render(); }),
+                $"Regional cargo: {CargoStack.MaterialName(CargoDistricts.Specialty(district))}.";
+            Show("Dispatcher", summary, new Command("Switch district", () => { district = (CargoDistrict)((int)district % CargoDistricts.Count + 1); Render(); }),
                 new Command("Switch difficulty", () => { difficulty = (ExpeditionDifficulty)(((int)difficulty + 1) % 3); Render(); }),
-                new Command("Depart", () => CampaignFlow.Depart(progress, layout, difficulty)),
+                new Command("Depart", () => CampaignFlow.Depart(progress, district, difficulty)),
                 new Command("Change loadout", () => Navigate(Page.Warehouse)), Back());
         }
 
@@ -208,8 +211,17 @@ namespace Dandelion.Campaign
                 return "The warehouse is empty.";
             string placement = IsEquipped(gear) ? "Equipped" : gear.id == progress.spareId ? "Packed as spare" : "In storage";
             return $"{selected + 1}/{progress.warehouse.Count}   {gear.Label}\n{gear.Slot} · {placement} · {(gear.insured ? "Insured" : "Uninsured")}\n" +
-                $"ATK {gear.Attack}   •   DEF {gear.Defense}   •   HP +{gear.Health}   •   Value {gear.Value}";
+                $"ATK {gear.Attack}   •   DEF {gear.Defense}   •   HP +{gear.Health}   •   Value {gear.Value}" +
+                GearEffect(gear);
         }
+
+        private static string GearEffect(Gear gear) => gear.Slot switch
+        {
+            GearSlot.Armor => $"\nDirect protection {gear.Mitigation(false):P0} / floor hazards {gear.Mitigation(true):P0}",
+            GearSlot.Charm when gear.AttackAfterWaiting > 0 => $"\nWait: +{gear.AttackAfterWaiting} damage on the next attack.",
+            GearSlot.Charm => $"\nHeavy press chain damage +{gear.ChainBonus:P0}.",
+            _ => ""
+        };
 
         private bool IsEquipped(Gear gear) => gear != null &&
             (gear.id == progress.weaponId || gear.id == progress.armorId || gear.id == progress.charmId);
@@ -276,7 +288,8 @@ namespace Dandelion.Campaign
             int healthCost = CampaignRules.GrowthCost(progress.healthRank);
             int packCost = CampaignRules.PackCost(progress.packCapacity);
             Show("Training & storage", $"Field training · ATK +{progress.attackRank} / HP +{progress.healthRank}\n" +
-                $"Backpack · {progress.packCapacity} slots\nRetained slot · {(progress.retainUnlocked ? "Unlocked" : "Locked")}",
+                $"Backpack · {progress.packCapacity} slots\nRetained slot · {(progress.retainUnlocked ? "Unlocked" : "Locked")}\n" +
+                $"Regional stock · {progress.straps} straps / {progress.heatCloth} heat-resistant cloth / {progress.springs} springs",
                 new Command(progress.attackRank < 3 ? $"Train attack · {attackCost} XP" : "Attack at cap",
                     () => Apply(p => CampaignRules.Train(p, true), "Attack increased."), progress.attackRank < 3 && progress.experience >= attackCost),
                 new Command(progress.healthRank < 3 ? $"Train health · {healthCost} XP" : "Health at cap",

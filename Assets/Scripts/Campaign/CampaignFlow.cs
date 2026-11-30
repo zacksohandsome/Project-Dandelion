@@ -27,10 +27,10 @@ namespace Dandelion.Campaign
             SceneManager.LoadScene("EntryTest");
         }
 
-        internal static void Depart(CampaignProgress progress, int layout, ExpeditionDifficulty difficulty)
+        internal static void Depart(CampaignProgress progress, CargoDistrict district, ExpeditionDifficulty difficulty)
         {
             Dispatch = new DispatchVisit(progress.profileId, Guid.NewGuid().ToString("N"), progress.revision,
-                progress.PrepareLoadout(), layout, difficulty, Environment.TickCount);
+                progress.PrepareLoadout(), 0, difficulty, Environment.TickCount, district);
             SceneManager.LoadScene("ExpeditionTrial");
         }
 
@@ -38,7 +38,7 @@ namespace Dandelion.Campaign
         {
             ExpeditionState active = progress.ActiveRun();
             Dispatch = new DispatchVisit(progress.profileId, active.dispatchId, progress.revision,
-                null, active.configuration, active.difficulty, active.seed);
+                null, active.configuration, active.difficulty, active.seed, active.district);
             SceneManager.LoadScene("ExpeditionTrial");
         }
 
@@ -77,9 +77,10 @@ namespace Dandelion.Campaign
             internal readonly int Layout;
             internal readonly ExpeditionDifficulty Difficulty;
             internal readonly int Seed;
+            internal readonly CargoDistrict District;
 
             internal DispatchVisit(string profileId, string id, int revision, ExpeditionLoadout loadout, int layout,
-                ExpeditionDifficulty difficulty, int seed)
+                ExpeditionDifficulty difficulty, int seed, CargoDistrict district)
             {
                 ProfileId = profileId;
                 Id = id;
@@ -88,6 +89,7 @@ namespace Dandelion.Campaign
                 Layout = layout;
                 Difficulty = difficulty;
                 Seed = seed;
+                District = district;
             }
         }
     }

@@ -21,6 +21,7 @@ namespace Dandelion.Expedition
         [SerializeField] private Transform shop;
         [SerializeField] private Transform researcher;
         [SerializeField] private Transform heavySwitch;
+        [SerializeField] private Transform hazard;
         [SerializeField] private RectInt[] rooms;
         [SerializeField] private RectInt bossArea;
         [SerializeField] private ExpeditionEnemyPlacement[] enemyPlacements;
@@ -32,7 +33,9 @@ namespace Dandelion.Expedition
         public Vector2Int? Shop => OptionalCell(shop);
         public Vector2Int? Researcher => OptionalCell(researcher);
         public Vector2Int? HeavySwitch => OptionalCell(heavySwitch);
+        public Vector2Int? Hazard => OptionalCell(hazard);
         public ExpeditionEnemyPlacement[] Enemies => enemyPlacements;
+        public bool HasBossArea => bossArea.width > 0 && bossArea.height > 0;
 
         public bool Blocks(Vector2Int cell) => !ground.HasTile((Vector3Int)cell) || obstacles.HasTile((Vector3Int)cell);
         public bool InBossArea(Vector2Int cell) => bossArea.Contains(cell);
@@ -49,10 +52,10 @@ namespace Dandelion.Expedition
             return 0;
         }
 
-        public void Redraw(FloorProgress progress, System.Collections.Generic.IEnumerable<Vector2Int> targets)
+        public void Redraw(FloorProgress progress, System.Collections.Generic.IEnumerable<Vector2Int> targets, bool hasSpecialty = false)
         {
             if (vouchers != null)
-                vouchers.gameObject.SetActive(!progress.voucherTaken);
+                vouchers.gameObject.SetActive(!progress.voucherTaken || (hasSpecialty && !progress.specialtyTaken));
             warning.ClearAllTiles();
             foreach (EnemyProgress enemy in progress.enemies)
             {
@@ -106,7 +109,8 @@ namespace Dandelion.Expedition
         public static int Health(EnemyKind kind) => kind switch
         {
             EnemyKind.GiantShawarma => 12,
-            EnemyKind.PalletTug or EnemyKind.TestRobot => 6,
+            EnemyKind.TestRobot => 10,
+            EnemyKind.PalletTug => 6,
             _ => 4
         };
 

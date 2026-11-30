@@ -17,6 +17,9 @@ namespace Dandelion.Campaign
         public int cloth;
         public int parts = 4;
         public int specimens = 1;
+        public int straps;
+        public int heatCloth;
+        public int springs;
         public int attackRank;
         public int healthRank;
         public int packCapacity = 6;
@@ -79,7 +82,8 @@ namespace Dandelion.Campaign
         public bool IsValid()
         {
             if (version != 1 || string.IsNullOrEmpty(profileId) || credits < 0 || experience < 0 || cloth < 0 || parts < 0 ||
-                specimens < 0 || clearCount < 0 || revision < 0 || craftRandom == 0 || warehouse == null || dispatchedGear == null)
+                specimens < 0 || straps < 0 || heatCloth < 0 || springs < 0 ||
+                clearCount < 0 || revision < 0 || craftRandom == 0 || warehouse == null || dispatchedGear == null)
                 return false;
             var ids = new HashSet<string>();
             foreach (Gear item in warehouse)

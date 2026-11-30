@@ -1,4 +1,7 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using Dandelion.Prototype;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -9,13 +12,18 @@ namespace Dandelion.Expedition
     public sealed class ExpeditionController : MonoBehaviour
     {
         [SerializeField] private ExpeditionBoard[] boards;
+        [SerializeField] private ExpeditionBoard[] districtBoards = Array.Empty<ExpeditionBoard>();
         [SerializeField] private AttackPattern attack;
+        [SerializeField] private AttackPattern thrust;
+        [SerializeField] private AttackPattern sweep;
         [SerializeField] private Transform player;
         [SerializeField] private Text status;
         [SerializeField] private Text guidance;
         [SerializeField] private Text history;
         [SerializeField] private Text menuText;
         [SerializeField] private GameObject menu;
+        [SerializeField] private AudioSource roomAudio;
+        [SerializeField] private AudioClip[] roomClips = Array.Empty<AudioClip>();
         [SerializeField, Range(0, ExpeditionState.MaximumHealth)] private int easyRecovery = 3;
 
         private ExpeditionTurns turns;
@@ -29,6 +37,7 @@ namespace Dandelion.Expedition
         private ExpeditionState saved;
         private ExpeditionState previous;
         private int configuration;
+        private CargoDistrict district;
         private bool inMenu;
         private bool confirmNew;
         private bool pendingSave;
@@ -39,14 +48,16 @@ namespace Dandelion.Expedition
         private bool acquiringDirection;
         private bool cargoOpen;
         private int cargoIndex;
+        private IEnumerable<ExpeditionBoard> AllBoards => boards.Concat(districtBoards);
 
         public void PrepareDispatch(IExpeditionSave save, string id, ExpeditionLoadout loadout, int layout,
-            ExpeditionDifficulty challenge, int seed, Action leave)
+            ExpeditionDifficulty challenge, int seed, Action leave, CargoDistrict cargoDistrict = CargoDistrict.Trial)
         {
             checkpoint = save;
             dispatchId = id;
             departureLoadout = loadout;
             configuration = layout;
+            district = cargoDistrict;
             difficulty = challenge;
             departureSeed = seed;
             returnToDepot = leave;
@@ -54,9 +65,9 @@ namespace Dandelion.Expedition
 
         private void Awake()
         {
-            foreach (ExpeditionBoard board in boards)
+            foreach (ExpeditionBoard board in AllBoards)
                 board.RememberSpawnCells();
-            turns = new ExpeditionTurns(boards, attack, easyRecovery);
+            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, thrust, sweep);
             checkpoint ??= ExpeditionCheckpoint.OpenProfile();
             if (returnToDepot == null)
             {
@@ -65,7 +76,7 @@ namespace Dandelion.Expedition
             }
             if (departureLoadout != null)
             {
-                turns.Start(configuration, difficulty, departureSeed, dispatchId, departureLoadout);
+                turns.Start(configuration, difficulty, departureSeed, dispatchId, departureLoadout, district);
                 EnterBoard();
                 SaveTurn();
                 return;
@@ -267,6 +278,18 @@ namespace Dandelion.Expedition
             Refresh();
         }
 
+        private IEnumerator PlayFeedback(RoomCue[] events)
+        {
+            foreach (RoomCue cue in events)
+            {
+                int index = (int)cue;
+                if (index >= roomClips.Length || roomClips[index] == null)
+                    continue;
+                roomAudio.PlayOneShot(roomClips[index]);
+                yield return new WaitForSecondsRealtime(0.07f);
+            }
+        }
+
         private void Perform(ExpeditionAction action, Vector2Int offset = default)
         {
             if (pendingSave || inMenu)
@@ -296,6 +319,9 @@ namespace Dandelion.Expedition
                 return;
             }
             Refresh();
+            RoomCue[] cues = turns.TakeFeedback();
+            if (roomAudio != null && cues.Length > 0)
+                StartCoroutine(PlayFeedback(cues.Distinct().ToArray()));
         }
 
         private void OpenMenu()
@@ -308,7 +334,7 @@ namespace Dandelion.Expedition
             previous = null;
             if (checkpointStatus is CheckpointStatus.Unreadable or CheckpointStatus.Incompatible)
                 checkpoint.ReadPrevious(out previous);
-            foreach (ExpeditionBoard board in boards)
+            foreach (ExpeditionBoard board in AllBoards)
                 board.gameObject.SetActive(false);
             player.gameObject.SetActive(false);
             menu.SetActive(true);
@@ -414,11 +440,12 @@ namespace Dandelion.Expedition
         private void Refresh()
         {
             ExpeditionState state = turns.State;
-            foreach (ExpeditionBoard board in boards)
+            foreach (ExpeditionBoard board in AllBoards)
                 board.gameObject.SetActive(board == turns.Board);
             player.position = turns.Board.Center(state.player);
-            turns.Board.Redraw(turns.Current, aimed ? turns.AttackCells(direction) : Array.Empty<Vector2Int>());
-            status.text = $"F{state.floor + 1}  •  HP {state.health}/{state.HealthLimit}  •  {state.vouchers} vouchers  •  Turn {state.turn}";
+            turns.Board.Redraw(turns.Current, aimed ? turns.AttackCells(direction) : Array.Empty<Vector2Int>(), state.district != CargoDistrict.Trial);
+            status.text = $"{CargoDistricts.Name(state.district)}  •  F{state.floor + 1}  •  HP {state.health}/{state.HealthLimit}  •  {state.vouchers} vouchers  •  Turn {state.turn}" +
+                (state.waitAttackReady ? "  •  Charged" : "");
             guidance.text = aimed ? "Direction to aim  •  F strike  •  Esc cancel" :
                 state.loadout == null ? "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu" :
                 "WASD move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Tab backpack  •  Q depot";
@@ -439,8 +466,8 @@ namespace Dandelion.Expedition
             if (turns.Board.Researcher is Vector2Int researcher && GridGeometry.Distance(researcher, state.player) <= 1)
                 return "Researcher: E takes a free drink. +3 HP, slides one extra cell on your next two moves.";
             if (turns.Board.Shop is Vector2Int shop && GridGeometry.Distance(shop, state.player) <= 1)
-                return "Supply station: E trades 4 vouchers to recover up to 3 HP.";
-            if (state.floor == 1 && !turns.Current.enteredBossArea)
+                return $"{CargoDistricts.Attendant(state.district)}: E trades 4 vouchers to recover up to 3 HP.";
+            if (turns.Board.HasBossArea && !turns.Current.enteredBossArea)
                 return "The boss gate is one-way. The final exit works while the boss is alive.";
             if (state.hasTrialDrink)
                 return "Trial drink ready. Press 1 to use.";

@@ -92,7 +92,8 @@ namespace Dandelion.Campaign
 
         public static bool Craft(CampaignProgress progress, GearKind kind, bool extra)
         {
-            if (progress.HasDispatch || kind is not (GearKind.ServiceTool or GearKind.WorkVest or GearKind.CrewBadge) ||
+            if (progress.HasDispatch || kind is not (GearKind.ServiceTool or GearKind.SalvageTool or GearKind.WorkVest or
+                GearKind.HeatApron or GearKind.CrewBadge or GearKind.LinkCharm) ||
                 progress.parts < CraftParts || (extra && progress.specimens == 0))
                 return false;
             progress.parts -= CraftParts;
@@ -205,6 +206,9 @@ namespace Dandelion.Campaign
                 case CargoKind.Cloth: progress.cloth += stack.quantity; break;
                 case CargoKind.Parts: progress.parts += stack.quantity; break;
                 case CargoKind.Specimen: progress.specimens += stack.quantity; break;
+                case CargoKind.Strap: progress.straps += stack.quantity; break;
+                case CargoKind.HeatCloth: progress.heatCloth += stack.quantity; break;
+                case CargoKind.Spring: progress.springs += stack.quantity; break;
             }
         }
 
