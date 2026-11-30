@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <DocumentationFile>$(IntermediateOutputPath)$(MSBuildProjectName).xml</DocumentationFile>
+    <ErrorLog>$(FullBurstLintScratch)/$(MSBuildProjectName).sarif</ErrorLog>
+    <CSharpCodeStyleDir>$(MSBuildToolsPath)/Sdks/Microsoft.NET.Sdk/codestyle/cs</CSharpCodeStyleDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Analyzer Include="$(CSharpCodeStyleDir)/Microsoft.CodeAnalysis.CodeStyle.dll" />
+    <Analyzer Include="$(CSharpCodeStyleDir)/Microsoft.CodeAnalysis.CSharp.CodeStyle.dll" />
+  </ItemGroup>
+  <Target Name="UseFullBurstEditorConfig" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <_FullBurstEditorConfig Include="$(MSBuildProjectDirectory)/.editorconfig" />
+      <EditorConfigFiles Remove="@(_FullBurstEditorConfig)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <EditorConfigFiles Include="@(_FullBurstEditorConfig)" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,10 @@
+root = true
+
+[Assets/{Scripts,Editor,Tests}/**.cs]
+indent_style = space
+indent_size = 4
+
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.UNT0006.severity = warning
+dotnet_diagnostic.UNT0007.severity = warning
+dotnet_diagnostic.UNT0008.severity = warning
