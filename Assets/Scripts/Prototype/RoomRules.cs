@@ -166,13 +166,13 @@ namespace Dandelion.Prototype
             }
 
             Vector2Int delta = Player - Cart;
-            int distance = Mathf.Max(Mathf.Abs(delta.x), Mathf.Abs(delta.y));
+            int distance = GridGeometry.Distance(Player, Cart);
             if (distance <= 6 && ClearLine(Cart, Player))
             {
                 lastSeen = Player;
                 if (delta.x == 0 || delta.y == 0)
                 {
-                    Vector2Int direction = Direction(delta);
+                    Vector2Int direction = GridGeometry.Direction(delta);
                     for (int step = 1; step <= 6 && !Blocks(Cart + direction * step); step++)
                         warning.Add(Cart + direction * step);
                     Emit(RoomCue.Warning, Cart, "Cart is winding up");
@@ -183,7 +183,7 @@ namespace Dandelion.Prototype
             if (!lastSeen.HasValue || lastSeen.Value == Cart)
                 return;
 
-            Vector2Int offset = Direction(lastSeen.Value - Cart);
+            Vector2Int offset = GridGeometry.Direction(lastSeen.Value - Cart);
             Vector2Int target = Cart + offset;
             if (!CanChase(target))
                 target = Cart + new Vector2Int(offset.x, 0);
@@ -272,30 +272,11 @@ namespace Dandelion.Prototype
             Emit(RoomCue.Damage, target, $"{source} → {(target == Player ? "you" : "cart")} −{amount} HP");
         }
 
-        private bool CanStep(Vector2Int from, Vector2Int to)
-        {
-            Vector2Int delta = to - from;
-            return !Blocks(to) && (delta.x == 0 || delta.y == 0 ||
-                !Blocks(from + new Vector2Int(delta.x, 0)) || !Blocks(from + new Vector2Int(0, delta.y)));
-        }
+        private bool CanStep(Vector2Int from, Vector2Int to) => GridGeometry.CanStep(from, to, Blocks);
 
         private bool Blocks(Vector2Int cell) => barrier == cell || blocked(cell);
 
-        private bool ClearLine(Vector2Int from, Vector2Int to)
-        {
-            Vector2Int delta = to - from;
-            int steps = Mathf.Max(Mathf.Abs(delta.x), Mathf.Abs(delta.y));
-            for (int step = 1; step <= steps; step++)
-            {
-                Vector2Int next = from + Vector2Int.RoundToInt((Vector2)delta * step / steps);
-                Vector2Int previous = from + Vector2Int.RoundToInt((Vector2)delta * (step - 1) / steps);
-                if (!CanStep(previous, next))
-                    return false;
-            }
-            return true;
-        }
-
-        private static Vector2Int Direction(Vector2Int delta) => new(Math.Sign(delta.x), Math.Sign(delta.y));
+        private bool ClearLine(Vector2Int from, Vector2Int to) => GridGeometry.ClearLine(from, to, Blocks);
 
         private void Emit(RoomCue cue, Vector2Int cell, string message = "") => Cue?.Invoke(cue, cell, message);
     }

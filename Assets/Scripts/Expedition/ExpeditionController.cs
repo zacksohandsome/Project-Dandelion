@@ -1,0 +1,333 @@
+using System;
+using Dandelion.Prototype;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace Dandelion.Expedition
+{
+    public sealed class ExpeditionController : MonoBehaviour
+    {
+        [SerializeField] private ExpeditionBoard[] boards;
+        [SerializeField] private AttackPattern attack;
+        [SerializeField] private Transform player;
+        [SerializeField] private Text status;
+        [SerializeField] private Text guidance;
+        [SerializeField] private Text history;
+        [SerializeField] private Text menuText;
+        [SerializeField] private GameObject menu;
+        [SerializeField, Range(0, ExpeditionState.MaximumHealth)] private int easyRecovery = 3;
+
+        private ExpeditionTurns turns;
+        private ExpeditionCheckpoint checkpoint;
+        private ExpeditionDifficulty difficulty = ExpeditionDifficulty.Standard;
+        private CheckpointStatus checkpointStatus;
+        private ExpeditionState saved;
+        private ExpeditionState previous;
+        private int configuration;
+        private bool inMenu;
+        private bool confirmNew;
+        private bool pendingSave;
+        private bool aimed;
+        private bool holdUntilReleased;
+        private Vector2Int direction = Vector2Int.right;
+        private float nextMove;
+        private bool acquiringDirection;
+
+        private void Awake()
+        {
+            foreach (ExpeditionBoard board in boards)
+                board.RememberSpawnCells();
+            turns = new ExpeditionTurns(boards, attack, easyRecovery);
+            checkpoint = ExpeditionCheckpoint.OpenProfile();
+            OpenMenu();
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || !Application.isFocused)
+                return;
+            if (inMenu)
+            {
+                UpdateMenu(keyboard);
+                return;
+            }
+            if (pendingSave)
+            {
+                if (keyboard.rKey.wasPressedThisFrame)
+                    SaveTurn();
+                if (keyboard.qKey.wasPressedThisFrame)
+                    OpenMenu();
+                return;
+            }
+            if (keyboard.qKey.wasPressedThisFrame)
+            {
+                OpenMenu();
+                return;
+            }
+            if (turns.State.result != ExpeditionResult.Exploring)
+                return;
+
+            Vector2Int movement = GridKeyboard.Direction(keyboard);
+            if (movement == Vector2Int.zero)
+            {
+                holdUntilReleased = false;
+                acquiringDirection = false;
+            }
+            if (aimed)
+            {
+                UpdateAim(keyboard, movement);
+                return;
+            }
+            if (keyboard.fKey.wasPressedThisFrame)
+            {
+                SetAim(true);
+                return;
+            }
+            if (keyboard.spaceKey.wasPressedThisFrame || keyboard.numpad5Key.wasPressedThisFrame)
+            {
+                Perform(ExpeditionAction.Wait);
+                return;
+            }
+            if (keyboard.eKey.wasPressedThisFrame)
+            {
+                Perform(ExpeditionAction.Interact);
+                return;
+            }
+            if (keyboard.digit1Key.wasPressedThisFrame)
+            {
+                Perform(ExpeditionAction.UseTrial);
+                return;
+            }
+            if (movement == Vector2Int.zero || holdUntilReleased)
+                return;
+
+            if (!acquiringDirection)
+            {
+                acquiringDirection = true;
+                nextMove = Time.unscaledTime + 0.045f;
+            }
+            if (Time.unscaledTime < nextMove)
+                return;
+
+            direction = movement;
+            foreach (EnemyProgress enemy in turns.Current.enemies)
+            {
+                if (enemy.health > 0 && EnemyFootprint.Occupies(enemy, turns.State.player + movement))
+                    holdUntilReleased = true;
+            }
+            nextMove = Time.unscaledTime + 0.13f;
+            Perform(ExpeditionAction.Move, movement);
+        }
+
+        private void UpdateAim(Keyboard keyboard, Vector2Int movement)
+        {
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                SetAim(false);
+                return;
+            }
+            if (!holdUntilReleased && movement != Vector2Int.zero && direction != movement)
+            {
+                direction = movement;
+                Refresh();
+            }
+            if (keyboard.fKey.wasPressedThisFrame)
+                Perform(ExpeditionAction.Attack, direction);
+        }
+
+        private void SetAim(bool value)
+        {
+            aimed = value;
+            holdUntilReleased = true;
+            acquiringDirection = false;
+            Refresh();
+        }
+
+        private void Perform(ExpeditionAction action, Vector2Int offset = default)
+        {
+            if (pendingSave || inMenu)
+                return;
+            if (!turns.Act(action, offset))
+            {
+                if (!string.IsNullOrEmpty(turns.Message))
+                    history.text = turns.Message;
+                return;
+            }
+            if (aimed)
+            {
+                aimed = false;
+                holdUntilReleased = true;
+                acquiringDirection = false;
+            }
+            SaveTurn();
+        }
+
+        private void SaveTurn()
+        {
+            pendingSave = !checkpoint.Save(turns.State);
+            if (pendingSave)
+            {
+                guidance.text = "Save failed. R retry this checkpoint  •  Q return to the last saved turn";
+                history.text = "The last completed save is still available.";
+                return;
+            }
+            Refresh();
+        }
+
+        private void OpenMenu()
+        {
+            inMenu = true;
+            confirmNew = false;
+            checkpointStatus = checkpoint.Read(out saved);
+            if (checkpointStatus == CheckpointStatus.Ready && !turns.TryRestore(saved))
+                checkpointStatus = CheckpointStatus.Unreadable;
+            previous = null;
+            if (checkpointStatus is CheckpointStatus.Unreadable or CheckpointStatus.Incompatible)
+                checkpoint.ReadPrevious(out previous);
+            foreach (ExpeditionBoard board in boards)
+                board.gameObject.SetActive(false);
+            player.gameObject.SetActive(false);
+            menu.SetActive(true);
+            status.text = "Two-floor trial";
+            guidance.text = "A / B layout  •  X difficulty  •  Enter new run  •  C continue  •  P previous checkpoint";
+            history.text = "";
+            RefreshMenu();
+        }
+
+        private void UpdateMenu(Keyboard keyboard)
+        {
+            if (keyboard.aKey.wasPressedThisFrame || keyboard.bKey.wasPressedThisFrame)
+            {
+                configuration = keyboard.aKey.wasPressedThisFrame ? 0 : 1;
+                confirmNew = false;
+                RefreshMenu();
+            }
+            if (keyboard.xKey.wasPressedThisFrame)
+            {
+                difficulty = (ExpeditionDifficulty)(((int)difficulty + 1) % 3);
+                confirmNew = false;
+                RefreshMenu();
+            }
+            if (keyboard.escapeKey.wasPressedThisFrame && confirmNew)
+            {
+                confirmNew = false;
+                RefreshMenu();
+            }
+            if (keyboard.enterKey.wasPressedThisFrame)
+                ConfirmStart();
+            if (keyboard.cKey.wasPressedThisFrame && checkpointStatus == CheckpointStatus.Ready)
+                Continue(saved);
+            if (keyboard.pKey.wasPressedThisFrame && checkpointStatus is CheckpointStatus.Unreadable or CheckpointStatus.Incompatible)
+                RestorePrevious();
+        }
+
+        private void ConfirmStart()
+        {
+            if (!confirmNew && checkpointStatus != CheckpointStatus.Missing && saved?.result != ExpeditionResult.Evacuated &&
+                saved?.result != ExpeditionResult.Defeated)
+            {
+                confirmNew = true;
+                RefreshMenu();
+                return;
+            }
+            StartExpedition(configuration, difficulty, Environment.TickCount);
+        }
+
+        private void StartExpedition(int layout, ExpeditionDifficulty challenge, int seed)
+        {
+            turns.Start(layout, challenge, seed);
+            EnterBoard();
+            SaveTurn();
+        }
+
+        private void Continue(ExpeditionState state)
+        {
+            if (!turns.TryRestore(state))
+                return;
+            EnterBoard();
+            Refresh();
+        }
+
+        private void RestorePrevious()
+        {
+            if (previous != null && turns.TryRestore(previous) &&
+                checkpoint.RestorePrevious(out ExpeditionState restored))
+            {
+                Continue(restored);
+                return;
+            }
+            history.text = "No compatible previous checkpoint could be restored.";
+        }
+
+        private void EnterBoard()
+        {
+            inMenu = false;
+            pendingSave = false;
+            aimed = false;
+            holdUntilReleased = true;
+            acquiringDirection = false;
+            menu.SetActive(false);
+            player.gameObject.SetActive(true);
+            Refresh();
+        }
+
+        private void RefreshMenu()
+        {
+            string recovery = previous == null ? "No previous checkpoint is available." : $"Press P to restore turn {previous.turn}.";
+            string resume = checkpointStatus switch
+            {
+                CheckpointStatus.Ready => $"Saved at turn {saved.turn}, floor {saved.floor + 1}. Press C to continue.",
+                CheckpointStatus.Unreadable => $"Latest checkpoint is unreadable. {recovery}",
+                CheckpointStatus.Incompatible => $"Latest checkpoint uses a different version. {recovery}",
+                _ => "Select a layout and difficulty, then press Enter."
+            };
+            menuText.text = confirmNew
+                ? "Start another expedition?\n\nEnter confirms and replaces the incomplete run. Esc cancels."
+                : $"Layout {(configuration == 0 ? "A" : "B")}   /   {difficulty}\n\n{resume}";
+        }
+
+        private void Refresh()
+        {
+            ExpeditionState state = turns.State;
+            foreach (ExpeditionBoard board in boards)
+                board.gameObject.SetActive(board == turns.Board);
+            player.position = turns.Board.Center(state.player);
+            turns.Board.Redraw(turns.Current, aimed ? turns.AttackCells(direction) : Array.Empty<Vector2Int>());
+            status.text = $"F{state.floor + 1}  •  HP {state.health}/{ExpeditionState.MaximumHealth}  •  {state.vouchers} vouchers  •  Turn {state.turn}";
+            guidance.text = aimed ? "Direction to aim  •  F strike  •  Esc cancel" :
+                "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu";
+            history.text = state.result switch
+            {
+                ExpeditionResult.Evacuated => $"Evacuated. {state.experience} XP and {state.vouchers / 2} voucher credit.{(state.bossToolTaken ? " Salvage tool recovered." : "")} Press Q.",
+                ExpeditionResult.Defeated => $"Defeated. {state.experience} XP earned. Press Q.",
+                _ => ContextHint(state)
+            };
+        }
+
+        private string ContextHint(ExpeditionState state)
+        {
+            if (!string.IsNullOrEmpty(turns.Message))
+                return turns.Message;
+            if (turns.BossReward is Vector2Int reward && GridGeometry.Distance(reward, state.player) <= 1)
+                return "The salvage tool is on the boss's last tile. Stand there and press E to recover it.";
+            if (turns.Board.Researcher is Vector2Int researcher && GridGeometry.Distance(researcher, state.player) <= 1)
+                return "Researcher: E takes a free drink. +3 HP, slides one extra cell on your next two moves.";
+            if (turns.Board.Shop is Vector2Int shop && GridGeometry.Distance(shop, state.player) <= 1)
+                return "Supply station: E trades 4 vouchers to recover up to 3 HP.";
+            if (state.floor == 1 && !turns.Current.enteredBossArea)
+                return "The boss gate is one-way. The final exit works while the boss is alive.";
+            if (state.hasTrialDrink)
+                return "Trial drink ready. Press 1 to use.";
+            return state.floor == 0 ? "E collects vouchers on the yellow marker. The green marker is the lift." :
+                "Use either side of the cargo shelves to reach the evacuation marker.";
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (focused)
+                holdUntilReleased = true;
+        }
+    }
+}

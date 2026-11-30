@@ -101,7 +101,7 @@ namespace Dandelion.Prototype
                 RefreshHud();
             }
 
-            Vector2Int movement = ReadDirection(keyboard);
+            Vector2Int movement = GridKeyboard.Direction(keyboard);
             if (movement == Vector2Int.zero)
             {
                 releaseMovement = false;
@@ -323,19 +323,6 @@ namespace Dandelion.Prototype
         private Vector2Int CellAt(Vector3 position) => (Vector2Int)floor.WorldToCell(position);
 
         private void Place(Transform item, Vector2Int cell) => item.position = floor.GetCellCenterWorld((Vector3Int)cell);
-
-        private static Vector2Int ReadDirection(Keyboard keyboard)
-        {
-            if (keyboard.numpad7Key.isPressed) return new Vector2Int(-1, 1);
-            if (keyboard.numpad9Key.isPressed) return Vector2Int.one;
-            if (keyboard.numpad1Key.isPressed) return -Vector2Int.one;
-            if (keyboard.numpad3Key.isPressed) return new Vector2Int(1, -1);
-            int right = keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed || keyboard.numpad6Key.isPressed ? 1 : 0;
-            int left = keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed || keyboard.numpad4Key.isPressed ? 1 : 0;
-            int up = keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed || keyboard.numpad8Key.isPressed ? 1 : 0;
-            int down = keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed || keyboard.numpad2Key.isPressed ? 1 : 0;
-            return new Vector2Int(right - left, up - down);
-        }
 
         private readonly struct Frame
         {
