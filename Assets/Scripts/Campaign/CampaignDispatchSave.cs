@@ -70,7 +70,8 @@ namespace Dandelion.Campaign
                     progress.dispatchedGear = state.loadout.AllGear().Select(gear => gear.id).ToList();
                 }
                 else if (active.dispatchId != dispatchId || state.turn != active.turn + 1 || state.district != active.district ||
-                    state.seed != active.seed || state.configuration != active.configuration || state.layoutRevision != active.layoutRevision)
+                    state.seed != active.seed || state.configuration != active.configuration || state.layoutRevision != active.layoutRevision ||
+                    state.mechanismsRevision != active.mechanismsRevision)
                 {
                     return false;
                 }

@@ -14,6 +14,7 @@ namespace Dandelion.Expedition
         [SerializeField] private ExpeditionBoard[] boards;
         [SerializeField] private ExpeditionBoard[] districtBoards = Array.Empty<ExpeditionBoard>();
         [SerializeField] private ExpeditionBoard[] districtVariants = Array.Empty<ExpeditionBoard>();
+        [SerializeField] private ExpeditionTuning tuning;
         [SerializeField] private AttackPattern attack;
         [SerializeField] private AttackPattern thrust;
         [SerializeField] private AttackPattern sweep;
@@ -43,6 +44,7 @@ namespace Dandelion.Expedition
         private bool confirmNew;
         private bool pendingSave;
         private bool aimed;
+        private ExpeditionAction aimAction;
         private bool holdUntilReleased;
         private Vector2Int direction = Vector2Int.right;
         private float nextMove;
@@ -68,7 +70,7 @@ namespace Dandelion.Expedition
         {
             foreach (ExpeditionBoard board in AllBoards)
                 board.RememberSpawnCells();
-            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, thrust, sweep, districtVariants);
+            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, thrust, sweep, districtVariants, tuning);
             checkpoint ??= ExpeditionCheckpoint.OpenProfile();
             if (returnToDepot == null)
             {
@@ -148,6 +150,16 @@ namespace Dandelion.Expedition
             if (keyboard.fKey.wasPressedThisFrame)
             {
                 SetAim(true);
+                return;
+            }
+            if (keyboard.tKey.wasPressedThisFrame && turns.CanPlaceTrap)
+            {
+                SetAim(true, ExpeditionAction.PlaceTrap);
+                return;
+            }
+            if (keyboard.gKey.wasPressedThisFrame && turns.CanUsePowder)
+            {
+                SetAim(true, ExpeditionAction.UsePowder);
                 return;
             }
             if (keyboard.spaceKey.wasPressedThisFrame || keyboard.numpad5Key.wasPressedThisFrame)
@@ -267,13 +279,20 @@ namespace Dandelion.Expedition
                 direction = movement;
                 Refresh();
             }
-            if (keyboard.fKey.wasPressedThisFrame)
-                Perform(ExpeditionAction.Attack, direction);
+            bool confirm = aimAction switch
+            {
+                ExpeditionAction.PlaceTrap => keyboard.tKey.wasPressedThisFrame,
+                ExpeditionAction.UsePowder => keyboard.gKey.wasPressedThisFrame,
+                _ => keyboard.fKey.wasPressedThisFrame
+            };
+            if (confirm)
+                Perform(aimAction, direction);
         }
 
-        private void SetAim(bool value)
+        private void SetAim(bool value, ExpeditionAction action = ExpeditionAction.Attack)
         {
             aimed = value;
+            aimAction = action;
             holdUntilReleased = true;
             acquiringDirection = false;
             Refresh();
@@ -322,7 +341,7 @@ namespace Dandelion.Expedition
             Refresh();
             RoomCue[] cues = turns.TakeFeedback();
             if (roomAudio != null && cues.Length > 0)
-                StartCoroutine(PlayFeedback(cues.Distinct().ToArray()));
+                StartCoroutine(PlayFeedback(cues));
         }
 
         private void OpenMenu()
@@ -444,13 +463,16 @@ namespace Dandelion.Expedition
             foreach (ExpeditionBoard board in AllBoards)
                 board.gameObject.SetActive(board == turns.Board);
             player.position = turns.Board.Center(state.player);
-            turns.Board.Redraw(turns.Current, aimed ? turns.AttackCells(direction) : Array.Empty<Vector2Int>(),
+            IEnumerable<Vector2Int> aimCells = !aimed ? Array.Empty<Vector2Int>() :
+                aimAction == ExpeditionAction.Attack ? turns.AttackCells(direction) : new[] { state.player + direction };
+            turns.Board.Redraw(turns.Current, aimCells,
                 state.district != CargoDistrict.Trial, turns.UsesRoomExploration);
             status.text = $"{CargoDistricts.Name(state.district)}  •  F{state.floor + 1}  •  HP {state.health}/{state.HealthLimit}  •  {state.vouchers} vouchers  •  Turn {state.turn}" +
-                (state.waitAttackReady ? "  •  Charged" : "");
-            guidance.text = aimed ? "Direction to aim  •  F strike  •  Esc cancel" :
+                (turns.HasActiveCharm ? "  •  Charm active" : "");
+            guidance.text = aimed ? AimGuidance() :
                 state.loadout == null ? "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu" :
-                "WASD move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Tab backpack  •  Q depot";
+                "WASD move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Tab backpack  •  Q depot" +
+                (turns.CanPlaceTrap ? "  •  T trap" : "") + (turns.CanUsePowder ? "  •  G powder" : "");
             history.text = state.result switch
             {
                 ExpeditionResult.Evacuated => $"Evacuated. {state.experience} XP and {state.vouchers / 2} voucher credit.{(state.bossToolTaken ? " Salvage tool recovered." : "")} Press Q.",
@@ -458,6 +480,13 @@ namespace Dandelion.Expedition
                 _ => ExplorationHint(state)
             };
         }
+
+        private string AimGuidance() => aimAction switch
+        {
+            ExpeditionAction.PlaceTrap => "Direction to place  •  T confirm  •  Esc cancel",
+            ExpeditionAction.UsePowder => "Direction to target  •  G confirm  •  Esc cancel",
+            _ => "Direction to aim  •  F strike  •  Esc cancel"
+        };
 
         private string ExplorationHint(ExpeditionState state)
         {
@@ -478,6 +507,11 @@ namespace Dandelion.Expedition
                 return $"{CargoDistricts.Attendant(state.district)}: E trades 4 vouchers to recover up to 3 HP.";
             if (state.district != CargoDistrict.Trial && turns.Board.Vouchers == state.player && !turns.Current.specialtyTaken)
                 return $"E packs {CargoStack.MaterialName(CargoDistricts.Specialty(state.district)).ToLowerInvariant()} from this marker.";
+            if (turns.Current.mechanisms is FloorMechanisms devices &&
+                ((!devices.supplyTaken && turns.Board.TrapSupply == state.player) ||
+                 (!devices.decoyTaken && turns.Board.DecoySupply == state.player) ||
+                 (!devices.powderTaken && turns.Board.PowderSupply == state.player)))
+                return "E collects the field supply.";
             if (turns.Board.HasBossArea && !turns.Current.enteredBossArea)
                 return "The boss gate is one-way. The final exit works while the boss is alive.";
             if (state.hasTrialDrink)

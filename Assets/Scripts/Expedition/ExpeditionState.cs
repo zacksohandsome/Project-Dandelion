@@ -22,6 +22,7 @@ namespace Dandelion.Expedition
         public int configuration;
         public CargoDistrict district;
         public int layoutRevision;
+        public int mechanismsRevision;
         public int floor;
         public int turn;
         public Vector2Int player;
@@ -31,6 +32,8 @@ namespace Dandelion.Expedition
         public bool hasTrialDrink;
         public int slideTurns;
         public bool waitAttackReady;
+        public int charmStacks;
+        public int charmExpiryTurn;
         public bool bossDefeated;
         public bool bossToolTaken;
         public string dispatchId;
@@ -50,7 +53,8 @@ namespace Dandelion.Expedition
                 vouchers < 0 || experience < 0 || randomState == 0 || slideTurns < 0 ||
                 !Enum.IsDefined(typeof(ExpeditionDifficulty), difficulty) || !Enum.IsDefined(typeof(ExpeditionResult), result) ||
                 !Enum.IsDefined(typeof(CargoDistrict), district) || layoutRevision is < 0 or > 1 ||
-                (district == CargoDistrict.Trial && layoutRevision != 0) ||
+                mechanismsRevision is < 0 or > 1 || (mechanismsRevision != 0 && layoutRevision == 0) ||
+                (district == CargoDistrict.Trial && layoutRevision != 0) || charmStacks is < 0 or > 8 || charmExpiryTurn < 0 ||
                 (health == 0) != (result == ExpeditionResult.Defeated) ||
                 (string.IsNullOrEmpty(dispatchId) != (loadout == null)) || (loadout != null && !loadout.IsValid()))
                 return false;
@@ -58,6 +62,9 @@ namespace Dandelion.Expedition
             foreach (FloorProgress progress in floors)
             {
                 if (progress == null || progress.enemies == null || progress.discoveredRooms < 0)
+                    return false;
+                if ((mechanismsRevision == 0 && progress.mechanisms != null) ||
+                    (progress.mechanisms != null && !progress.mechanisms.IsValid()))
                     return false;
                 foreach (EnemyProgress enemy in progress.enemies)
                 {
@@ -80,6 +87,19 @@ namespace Dandelion.Expedition
         public bool trialTaken;
         public bool heavyPressUsed;
         public bool enteredBossArea;
+        [SerializeReference] public FloorMechanisms mechanisms;
+    }
+
+    [Serializable]
+    public sealed class FloorMechanisms
+    {
+        public Vector2Int crate;
+        public bool supplyTaken;
+        public bool decoyTaken;
+        public bool powderTaken;
+        public List<Vector2Int> traps = new();
+
+        public bool IsValid() => traps != null && new HashSet<Vector2Int>(traps).Count == traps.Count;
     }
 
     [Serializable]
@@ -94,6 +114,8 @@ namespace Dandelion.Expedition
         public Vector2Int lastSeen;
         public bool recovering;
         public bool lootTaken;
+        public int patrolIndex;
+        public int dazedUntilTurn;
         public Vector2Int warningOrigin;
         public List<Vector2Int> warning = new();
     }

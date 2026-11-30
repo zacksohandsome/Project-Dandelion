@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace Dandelion.Expedition
 {
-    public enum ExpeditionAction { Move, Wait, Attack, Interact, UseTrial }
+    public enum ExpeditionAction { Move, Wait, Attack, Interact, UseTrial, PlaceTrap, UsePowder }
 
-    public sealed class ExpeditionTurns
+    public sealed partial class ExpeditionTurns
     {
         private readonly ExpeditionBoard[] boards;
         private readonly ExpeditionBoard[] districtBoards;
@@ -18,7 +18,7 @@ namespace Dandelion.Expedition
         private readonly List<RoomCue> feedback = new();
 
         public ExpeditionTurns(ExpeditionBoard[] boards, AttackPattern attack, int easyRecovery, ExpeditionBoard[] districtBoards = null,
-            AttackPattern thrust = null, AttackPattern sweep = null, ExpeditionBoard[] districtVariants = null)
+            AttackPattern thrust = null, AttackPattern sweep = null, ExpeditionBoard[] districtVariants = null, ExpeditionTuning tuning = null)
         {
             this.boards = boards;
             this.districtBoards = districtBoards ?? System.Array.Empty<ExpeditionBoard>();
@@ -26,6 +26,7 @@ namespace Dandelion.Expedition
             this.attack = attack;
             this.thrust = thrust;
             this.sweep = sweep;
+            this.tuning = tuning;
             this.easyRecovery = easyRecovery;
         }
 
@@ -74,9 +75,12 @@ namespace Dandelion.Expedition
                 layoutRevision = district != CargoDistrict.Trial && districtVariants.Length != 0 ? 1 : 0,
                 health = loadout?.MaxHealth ?? ExpeditionState.MaximumHealth
             };
+            if (State.layoutRevision != 0 && (BoardFor(State, 0).HasMechanisms || BoardFor(State, 1).HasMechanisms))
+                State.mechanismsRevision = 1;
             for (int floor = 0; floor < 2; floor++)
-                State.floors.Add(BoardFor(State, floor).NewProgress(difficulty));
+                State.floors.Add(BoardFor(State, floor).NewProgress(difficulty, State.mechanismsRevision != 0));
             EnterFloor();
+            TriggerCharm(CharmTrigger.Equipped);
             Message = "Find the freight lift. The supply station is marked in cyan.";
         }
 
@@ -90,19 +94,24 @@ namespace Dandelion.Expedition
                 ExpeditionBoard board = BoardFor(candidate, floor);
                 if (board == null)
                     return false;
+                FloorMechanisms mechanisms = candidate.floors[floor].mechanisms;
+                if (!MechanismsFit(board, mechanisms, candidate.mechanismsRevision != 0))
+                    return false;
                 List<EnemyProgress> enemies = candidate.floors[floor].enemies;
                 if (enemies.Count != board.Enemies.Length)
                     return false;
                 for (int index = 0; index < enemies.Count; index++)
                 {
                     EnemyProgress enemy = enemies[index];
-                    if (enemy.placement != index || enemy.kind != board.Enemies[index].kind ||
+                    if (enemy.placement != index || enemy.kind != board.Enemies[index].kind || enemy.patrolIndex < 0 || enemy.dazedUntilTurn < 0 ||
                         !EnemyFootprint.Fits(enemy, enemy.position, cell =>
-                            board.Blocks(cell) || (candidate.layoutRevision != 0 && board.InRefuge(cell))))
+                            board.Blocks(cell) || (candidate.layoutRevision != 0 && board.InRefuge(cell)) ||
+                            (enemy.health > 0 && mechanisms?.crate == cell)))
                         return false;
                 }
             }
-            if (BoardFor(candidate, candidate.floor).Blocks(candidate.player))
+            if (BoardFor(candidate, candidate.floor).Blocks(candidate.player) ||
+                candidate.floors[candidate.floor].mechanisms?.crate == candidate.player)
                 return false;
 
             State = candidate;
@@ -129,6 +138,7 @@ namespace Dandelion.Expedition
 
             Message = "";
             feedback.Clear();
+            chain = new ReactionChain();
             bool adjacent = direction != Vector2Int.zero && GridGeometry.Distance(Vector2Int.zero, direction) == 1;
             bool spent = action switch
             {
@@ -137,6 +147,8 @@ namespace Dandelion.Expedition
                 ExpeditionAction.Attack => adjacent && Strike(direction),
                 ExpeditionAction.Interact => Interact(),
                 ExpeditionAction.UseTrial => DrinkTrial(),
+                ExpeditionAction.PlaceTrap => adjacent && PlaceTrap(State.player + direction),
+                ExpeditionAction.UsePowder => adjacent && UsePowder(State.player + direction),
                 _ => false
             };
             if (!spent)
@@ -153,6 +165,7 @@ namespace Dandelion.Expedition
                 return false;
 
             feedback.Clear();
+            chain = new ReactionChain();
             string previousCharm = loadout.charm?.id;
             int packIndex = index - 3;
             bool changed;
@@ -175,7 +188,11 @@ namespace Dandelion.Expedition
             if (!changed)
                 return false;
             if (previousCharm != loadout.charm?.id)
+            {
                 State.waitAttackReady = false;
+                ClearCharm();
+                TriggerCharm(CharmTrigger.Equipped);
+            }
             loadout.LimitHealth(State);
             Message = discard ? "Cargo discarded." : retain ? "Retained stack updated." : "Equipment changed.";
             EndTurn();
@@ -196,8 +213,13 @@ namespace Dandelion.Expedition
                 if (State.health == 0)
                     break;
                 if (enemy.health > 0 && (Current.discoveredRooms & enemy.room) != 0)
+                {
+                    chain = new ReactionChain();
                     ActEnemy(enemy);
+                }
             }
+            if (State.charmExpiryTurn != 0 && State.turn >= State.charmExpiryTurn)
+                ClearCharm();
             if (State.health == 0)
             {
                 State.result = ExpeditionResult.Defeated;
@@ -246,13 +268,14 @@ namespace Dandelion.Expedition
             if (EnemyAt(target) != null)
                 return Strike(direction);
 
-            EnterCell(target);
+            if (!AdvancePlayer(target, direction))
+                return false;
             if (State.slideTurns > 0)
             {
                 State.slideTurns--;
                 Vector2Int next = State.player + direction;
                 if (State.health > 0 && State.player != Board.Exit && PlayerCanStep(next) && EnemyAt(next) == null)
-                    EnterCell(next);
+                    AdvancePlayer(next, direction);
             }
             return true;
         }
@@ -260,8 +283,13 @@ namespace Dandelion.Expedition
         private bool PlayerCanStep(Vector2Int target) => GridGeometry.CanStep(State.player, target, Board.Blocks) &&
             (!Current.enteredBossArea || Board.InBossArea(target));
 
-        private void EnterCell(Vector2Int cell)
+        private bool AdvancePlayer(Vector2Int cell, Vector2Int direction)
         {
+            if (HasCrate(cell) && !PushCrate(direction, depth: 1))
+            {
+                Message = "The crate cannot move that way.";
+                return false;
+            }
             feedback.Add(RoomCue.Move);
             State.player = cell;
             Current.discoveredRooms |= Board.DiscoveryMask(cell);
@@ -270,6 +298,8 @@ namespace Dandelion.Expedition
                 HurtPlayer("Floor hazard", 4, true);
             if (!Current.heavyPressUsed && Board.HeavySwitch == cell)
                 HeavyPress();
+            React(cell, 0);
+            return true;
         }
 
         public IEnumerable<Vector2Int> AttackCells(Vector2Int direction)
@@ -283,7 +313,7 @@ namespace Dandelion.Expedition
             foreach (Vector2Int offset in pattern.Offsets(direction))
             {
                 Vector2Int target = State.player + offset;
-                if (GridGeometry.ClearLine(State.player, target, Board.Blocks))
+                if (GridGeometry.ClearLine(State.player, target, cell => Board.Blocks(cell) || HasCrate(cell)))
                     yield return target;
             }
         }
@@ -292,22 +322,24 @@ namespace Dandelion.Expedition
         {
             feedback.Add(RoomCue.Attack);
             var targets = new List<Vector2Int>(AttackCells(direction));
-            int damage = State.Attack + (State.waitAttackReady ? State.loadout?.charm?.AttackAfterWaiting ?? 0 : 0);
-            State.waitAttackReady = false;
+            int damage = State.Attack + ConsumeAttackBonus();
             Message = "The strike hits nothing.";
+            if (State.loadout?.weapon == null && State.loadout != null && HasCrate(State.player + direction))
+                PushCrate(direction, depth: 1);
             foreach (EnemyProgress enemy in Current.enemies)
             {
                 if (enemy.health == 0 || !EnemyFootprint.Hit(enemy, targets))
                     continue;
-                if (enemy.kind == EnemyKind.Shawarma && State.Roll(100) < 40)
-                    Message = "The live shawarma dodged.";
+                if (EnemyDodged(enemy))
+                    Message = $"{Name(enemy.kind)} dodged.";
                 else
                 {
                     HurtEnemy(enemy, damage);
+                    TriggerCharm(CharmTrigger.DirectHit);
                     if (State.loadout != null && State.loadout.weapon == null && enemy.health > 0 &&
                         GridGeometry.CanStep(enemy.position, enemy.position + direction, Board.Blocks))
                     {
-                        EnemyFootprint.TryPush(enemy, direction, false, cell => BlocksEnemy(enemy, cell));
+                        PushEnemy(enemy, direction, false, 1);
                     }
                 }
             }
@@ -316,12 +348,18 @@ namespace Dandelion.Expedition
 
         private bool Wait()
         {
-            State.waitAttackReady = (State.loadout?.charm?.AttackAfterWaiting ?? 0) > 0;
+            if (Tuned)
+                TriggerCharm(CharmTrigger.Wait);
+            else
+                State.waitAttackReady = (State.loadout?.charm?.AttackAfterWaiting ?? 0) > 0;
             return true;
         }
 
         private bool Interact()
         {
+            if (Mechanisms != null && MechanismPickupAtPlayer())
+                return CollectMechanismPickup();
+
             if (BossReward == State.player)
             {
                 if (State.loadout != null && !State.loadout.AddGear(new Gear
@@ -435,7 +473,8 @@ namespace Dandelion.Expedition
             feedback.Add(RoomCue.Switch);
             feedback.Add(RoomCue.Plate);
             Current.heavyPressUsed = true;
-            float multiplier = 1f + (State.loadout?.charm?.ChainBonus ?? 0f);
+            TriggerCharm(CharmTrigger.SwitchFired);
+            float multiplier = State.mechanismsRevision == 0 ? 1f + (State.loadout?.charm?.ChainBonus ?? 0f) : ChainMultiplier(1);
             foreach (EnemyProgress enemy in Current.enemies)
             {
                 if (enemy.health <= 0 || GridGeometry.Distance(EnemyFootprint.ClosestCell(enemy, State.player), State.player) > 3)
@@ -444,7 +483,7 @@ namespace Dandelion.Expedition
                 Vector2Int offset = GridGeometry.Direction(delta);
                 if (enemy.kind == EnemyKind.TestRobot)
                     offset = Mathf.Abs(delta.x) > Mathf.Abs(delta.y) ? new Vector2Int(offset.x, 0) : new Vector2Int(0, offset.y);
-                EnemyFootprint.TryPush(enemy, offset, true, cell => BlocksEnemy(enemy, cell));
+                PushEnemy(enemy, offset, true, 1);
                 HurtEnemy(enemy, ExpeditionDamage.Resolve(3, multiplier: multiplier));
             }
             Message = "The heavy press fired.";
@@ -478,33 +517,32 @@ namespace Dandelion.Expedition
             {
                 enemy.chasing = true;
                 enemy.lastSeen = State.player;
-                if (enemy.kind is EnemyKind.PalletTug or EnemyKind.GiantShawarma)
-                {
-                    if (Warn(enemy))
-                        return;
-                }
-                else if (range == 1)
-                {
-                    HurtPlayer(enemy, enemy.kind == EnemyKind.TestRobot ? 3 : 1);
-                    return;
-                }
             }
+            EnemyLogic(enemy, seesPlayer, range);
+        }
 
+        private bool Pursue(EnemyProgress enemy)
+        {
             if (!enemy.chasing)
-                return;
+                return false;
             if (enemy.position == enemy.lastSeen)
             {
                 enemy.chasing = false;
-                return;
+                return false;
             }
-            if (enemy.kind == EnemyKind.TestRobot && State.turn % 2 != 0)
-                return;
+            return StepToward(enemy, enemy.lastSeen);
+        }
 
-            Vector2Int offset = GridGeometry.Direction(enemy.lastSeen - EnemyFootprint.ClosestCell(enemy, enemy.lastSeen));
+        private bool StepToward(EnemyProgress enemy, Vector2Int target, bool fromAnchor = false)
+        {
+            if (enemy.kind == EnemyKind.TestRobot && State.turn % 2 != 0)
+                return false;
+
+            Vector2Int origin = fromAnchor ? enemy.position : EnemyFootprint.ClosestCell(enemy, target);
+            Vector2Int offset = GridGeometry.Direction(target - origin);
             if (enemy.kind != EnemyKind.TestRobot && TryMoveEnemy(enemy, offset))
-                return;
-            if (!TryMoveEnemy(enemy, new Vector2Int(offset.x, 0)))
-                TryMoveEnemy(enemy, new Vector2Int(0, offset.y));
+                return true;
+            return TryMoveEnemy(enemy, new Vector2Int(offset.x, 0)) || TryMoveEnemy(enemy, new Vector2Int(0, offset.y));
         }
 
         private bool Warn(EnemyProgress enemy)
@@ -534,16 +572,21 @@ namespace Dandelion.Expedition
             feedback.Add(RoomCue.Dash);
             if (enemy.position == enemy.warningOrigin)
             {
+                Vector2Int direction = enemy.warning.Count > 0 ? GridGeometry.Direction(enemy.warning[0] - enemy.position) : Vector2Int.zero;
                 foreach (Vector2Int cell in enemy.warning)
                 {
                     if (cell == State.player)
                     {
-                        HurtPlayer(enemy, enemy.kind == EnemyKind.GiantShawarma ? 4 : 3);
+                        HurtPlayerDirect(enemy, enemy.kind == EnemyKind.GiantShawarma ? 4 : 3);
                         break;
                     }
-                    if (BlocksEnemy(enemy, cell))
+                    if (BlocksEnemy(enemy, cell) || (HasCrate(cell) && !PushCrate(direction, depth: 1)))
                         break;
-                    enemy.position = cell;
+                    if (enemy.health == 0 || State.health == 0)
+                        break;
+                    MoveEnemyAndReact(enemy, cell, 0);
+                    if (enemy.health == 0 || State.health == 0)
+                        break;
                 }
             }
             enemy.warning.Clear();
@@ -554,9 +597,9 @@ namespace Dandelion.Expedition
         {
             Vector2Int target = enemy.position + offset;
             if (offset == Vector2Int.zero || !GridGeometry.CanStep(enemy.position, target, BlocksPursuit) ||
-                !EnemyFootprint.Fits(enemy, target, cell => BlocksEnemy(enemy, cell)))
+                !EnemyFootprint.Fits(enemy, target, cell => BlocksEnemy(enemy, cell) || HasCrate(cell)))
                 return false;
-            enemy.position = target;
+            MoveEnemyAndReact(enemy, target, 0);
             return true;
         }
 
@@ -577,6 +620,8 @@ namespace Dandelion.Expedition
 
         private void HurtEnemy(EnemyProgress enemy, int damage)
         {
+            if (enemy.health == 0)
+                return;
             feedback.Add(RoomCue.Damage);
             enemy.health = Mathf.Max(0, enemy.health - damage);
             Message = $"{Name(enemy.kind)} loses {damage} HP.";
@@ -589,15 +634,10 @@ namespace Dandelion.Expedition
             Message = $"{Name(enemy.kind)} defeated. +{experience} XP.";
         }
 
-        private void HurtPlayer(EnemyProgress enemy, int damage)
-        {
-            HurtPlayer(Name(enemy.kind), damage);
-        }
-
-        private void HurtPlayer(string source, int damage, bool environment = false)
+        private void HurtPlayer(string source, int damage, bool environment = false, float multiplier = 1f)
         {
             feedback.Add(environment ? RoomCue.Plate : RoomCue.Damage);
-            damage = ExpeditionDamage.Resolve(damage, State.Defense, State.loadout?.Mitigation(environment) ?? 0f);
+            damage = ExpeditionDamage.Resolve(damage, State.Defense, State.loadout?.Mitigation(environment) ?? 0f, multiplier);
             State.health = Mathf.Max(0, State.health - damage);
             Message = $"{source} hits you for {damage} HP.";
         }

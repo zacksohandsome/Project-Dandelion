@@ -28,9 +28,18 @@ namespace Dandelion.Expedition
         [SerializeField] private string[] roomSigns = Array.Empty<string>();
         [SerializeField] private RectInt refuge;
         [SerializeField] private Tilemap refugeDoors;
+        [SerializeField] private Transform crate;
+        [SerializeField] private Transform crateSwitch;
+        [SerializeField] private Transform dropPlate;
+        [SerializeField] private Transform trapSupply;
+        [SerializeField] private Transform decoySupply;
+        [SerializeField] private Transform powderSupply;
+        [SerializeField] private Tilemap placedTraps;
+        [SerializeField] private TileBase placedTrapTile;
         [SerializeField] private RectInt bossArea;
         [SerializeField] private ExpeditionEnemyPlacement[] enemyPlacements;
         private Vector2Int[] spawnCells;
+        private Vector2Int? crateStart;
 
         public Vector2Int Entry => Cell(entry);
         public Vector2Int Exit => Cell(exit);
@@ -39,6 +48,13 @@ namespace Dandelion.Expedition
         public Vector2Int? Researcher => OptionalCell(researcher);
         public Vector2Int? HeavySwitch => OptionalCell(heavySwitch);
         public Vector2Int? Hazard => OptionalCell(hazard);
+        public Vector2Int? CrateSwitch => OptionalCell(crateSwitch);
+        public Vector2Int? DropPlate => OptionalCell(dropPlate);
+        public Vector2Int? TrapSupply => OptionalCell(trapSupply);
+        public Vector2Int? DecoySupply => OptionalCell(decoySupply);
+        public Vector2Int? PowderSupply => OptionalCell(powderSupply);
+        public bool HasMechanisms => crate != null && crateSwitch != null && dropPlate != null && trapSupply != null &&
+            decoySupply != null && placedTraps != null && placedTrapTile != null;
         public ExpeditionEnemyPlacement[] Enemies => enemyPlacements;
         public bool HasBossArea => bossArea.width > 0 && bossArea.height > 0;
 
@@ -81,6 +97,7 @@ namespace Dandelion.Expedition
         {
             if (refugeDoors != null)
                 refugeDoors.gameObject.SetActive(exploration);
+            RedrawMechanisms(progress);
             if (vouchers != null)
                 vouchers.gameObject.SetActive(!progress.voucherTaken || (hasSpecialty && (!progress.specialtyTaken || !progress.clothTaken)));
             warning.ClearAllTiles();
@@ -113,16 +130,44 @@ namespace Dandelion.Expedition
             return room == 0 || (progress.discoveredRooms & room) != 0;
         }
 
+        private void RedrawMechanisms(FloorProgress progress)
+        {
+            if (!HasMechanisms)
+                return;
+
+            FloorMechanisms mechanisms = progress.mechanisms;
+            bool active = mechanisms != null;
+            crate.gameObject.SetActive(active && IsDiscovered(progress, mechanisms.crate));
+            crateSwitch.gameObject.SetActive(active && IsDiscovered(progress, CrateSwitch.Value));
+            dropPlate.gameObject.SetActive(active && IsDiscovered(progress, DropPlate.Value));
+            trapSupply.gameObject.SetActive(active && !mechanisms.supplyTaken && IsDiscovered(progress, TrapSupply.Value));
+            decoySupply.gameObject.SetActive(active && !mechanisms.decoyTaken && IsDiscovered(progress, DecoySupply.Value));
+            if (powderSupply != null)
+                powderSupply.gameObject.SetActive(active && !mechanisms.powderTaken && IsDiscovered(progress, PowderSupply.Value));
+            placedTraps.ClearAllTiles();
+            if (!active)
+                return;
+
+            crate.position = Center(mechanisms.crate);
+            foreach (Vector2Int trap in mechanisms.traps)
+                if (IsDiscovered(progress, trap))
+                    placedTraps.SetTile((Vector3Int)trap, placedTrapTile);
+        }
+
         public void RememberSpawnCells()
         {
+            crateStart = OptionalCell(crate);
             spawnCells = new Vector2Int[enemyPlacements.Length];
             for (int index = 0; index < enemyPlacements.Length; index++)
                 spawnCells[index] = Cell(enemyPlacements[index].actor);
         }
 
-        public FloorProgress NewProgress(ExpeditionDifficulty difficulty)
+        public FloorProgress NewProgress(ExpeditionDifficulty difficulty, bool useMechanisms = false)
         {
-            var progress = new FloorProgress();
+            var progress = new FloorProgress
+            {
+                mechanisms = useMechanisms && crateStart.HasValue ? new FloorMechanisms { crate = crateStart.Value } : null
+            };
             for (int index = 0; index < enemyPlacements.Length; index++)
             {
                 ExpeditionEnemyPlacement placement = enemyPlacements[index];
@@ -157,5 +202,6 @@ namespace Dandelion.Expedition
         public Transform actor;
         public EnemyKind kind;
         public bool hardOnly;
+        public Vector2Int[] patrol = Array.Empty<Vector2Int>();
     }
 }

@@ -7,7 +7,7 @@ namespace Dandelion.Expedition
     public enum GearSlot { Weapon, Armor, Charm }
     public enum GearKind { BasicTool, ServiceTool, SalvageTool, WorkVest, CrewBadge, HeatApron, LinkCharm }
     public enum GearRarity { Common, Uncommon, Rare }
-    public enum CargoKind { Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring }
+    public enum CargoKind { Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring, ClipTrap, DullingPowder }
 
     [Serializable]
     public sealed class Gear
@@ -83,7 +83,13 @@ namespace Dandelion.Expedition
 
         public const int MaterialStackLimit = 9;
         public string Label => kind == CargoKind.Gear ? gear.Label : $"{MaterialName(kind)} ×{quantity}";
-        public static string MaterialName(CargoKind material) => material == CargoKind.HeatCloth ? "Heat-resistant cloth" : material.ToString();
+        public static string MaterialName(CargoKind material) => material switch
+        {
+            CargoKind.HeatCloth => "Heat-resistant cloth",
+            CargoKind.ClipTrap => "Clip trap",
+            CargoKind.DullingPowder => "Dulling powder",
+            _ => material.ToString()
+        };
         public bool IsValid() => kind == CargoKind.Gear ? quantity == 1 && gear != null && gear.IsValid() :
             Enum.IsDefined(typeof(CargoKind), kind) && gear == null && quantity is > 0 and <= MaterialStackLimit;
 
@@ -122,6 +128,16 @@ namespace Dandelion.Expedition
             if (pack.Count == capacity)
                 return false;
             pack.Add(new CargoStack { kind = kind, quantity = count });
+            return true;
+        }
+
+        public bool SpendMaterial(CargoKind kind)
+        {
+            int index = pack.FindIndex(item => item.kind == kind);
+            if (index < 0)
+                return false;
+            if (--pack[index].quantity == 0)
+                pack.RemoveAt(index);
             return true;
         }
 

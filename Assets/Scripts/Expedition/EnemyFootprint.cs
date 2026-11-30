@@ -6,10 +6,12 @@ namespace Dandelion.Expedition
 {
     public static class EnemyFootprint
     {
-        public static bool Occupies(EnemyProgress enemy, Vector2Int cell)
+        public static bool Occupies(EnemyProgress enemy, Vector2Int cell) => Occupies(enemy, enemy.position, cell);
+
+        public static bool Occupies(EnemyProgress enemy, Vector2Int anchor, Vector2Int cell)
         {
             int size = Size(enemy);
-            Vector2Int relative = cell - enemy.position;
+            Vector2Int relative = cell - anchor;
             return relative.x >= 0 && relative.y >= 0 && relative.x < size && relative.y < size;
         }
 
@@ -46,9 +48,12 @@ namespace Dandelion.Expedition
 
         private static int Size(EnemyProgress enemy) => enemy.kind == EnemyKind.TestRobot ? 2 : 1;
 
+        public static bool CanBePushed(EnemyProgress enemy, bool heavy) => heavy ||
+            (enemy.kind != EnemyKind.TestRobot && (enemy.kind != EnemyKind.GiantShawarma || enemy.recovering));
+
         public static bool TryPush(EnemyProgress enemy, Vector2Int direction, bool heavy, Func<Vector2Int, bool> blocks)
         {
-            if (!heavy && (enemy.kind == EnemyKind.TestRobot || (enemy.kind == EnemyKind.GiantShawarma && !enemy.recovering)))
+            if (!CanBePushed(enemy, heavy))
                 return false;
             if (direction == Vector2Int.zero)
                 return false;

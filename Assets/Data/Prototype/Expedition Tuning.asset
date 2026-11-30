@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dd1e27ea4b38974d84f7c39b2f7a250, type: 3}
+  m_Name: Expedition Tuning
+  m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.ExpeditionTuning
+  playerEvasion: 0
+  powderReduction: 40
+  powderTurns: 3
+  enemies:
+  - kind: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+  - kind: 1
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+  - kind: 2
+    evasion: 40
+    behaviorOrder: 000000000100000002000000
+  - kind: 3
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+  - kind: 4
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+  charms:
+  - kind: 4
+    trigger: 1
+    effect: 0
+    strength: 1
+    rarityIncrease: 1
+    durationTurns: 0
+    refreshOnTrigger: 1
+    stackCap: 1
+  - kind: 6
+    trigger: 0
+    effect: 1
+    strength: 0.25
+    rarityIncrease: 0.1
+    durationTurns: 0
+    refreshOnTrigger: 1
+    stackCap: 1
