@@ -6,7 +6,7 @@ namespace Dandelion.Prototype
 {
     public enum RoomAction { Move, Wait, Attack, PickUp, PlaceTrap }
     public enum RoomResult { Exploring, Escaped, Defeated }
-    public enum RoomCue { Move, Attack, Warning, Dash, Box, Switch, Plate, Trap, Damage, PickUp, Exit, BarrierBroken, Evade, Recover, Gate }
+    public enum RoomCue { Move, Attack, Warning, Dash, Box, Switch, Plate, Trap, Damage, PickUp, Exit, BarrierBroken, Evade, Recover, Gate, Miss }
 
     public sealed class RoomRules
     {

@@ -380,25 +380,35 @@ namespace Dandelion.Expedition
             foreach (Vector2Int offset in pattern.Offsets(direction))
             {
                 Vector2Int target = State.player + offset;
-                if (GridGeometry.ClearLine(State.player, target, cell => Board.Blocks(cell) || HasCrate(cell)))
+                if (GridGeometry.ClearLine(State.player, target, BlocksPlayerAttack))
                     yield return target;
             }
         }
+
+        private bool BlocksPlayerAttack(Vector2Int cell) =>
+            Board.Blocks(cell) || HasCrate(cell) || (Current.enteredBossArea && !Board.InBossArea(cell));
 
         private bool Strike(Vector2Int direction)
         {
             JournalSubject weapon = State.loadout?.weapon is Gear gear ? JournalSubject.Gear(gear.kind) : JournalSubject.Text("unarmed strike");
             Emit(RoomCue.Attack, State.player, "", motion: ActorMotion.Strike, direction: direction,
-                phrase: new JournalPhrase(JournalPhraseKind.Attack, weapon));
+                phrase: new JournalPhrase(JournalPhraseKind.Attack, weapon)).attackVisual = State.loadout?.weapon?.kind switch
+                {
+                    GearKind.ServiceTool => ExpeditionAttackVisual.Thrust,
+                    GearKind.SalvageTool => ExpeditionAttackVisual.Sweep,
+                    _ => ExpeditionAttackVisual.Shove
+                };
             var targets = new List<Vector2Int>(AttackCells(direction));
             int damage = State.Attack + ConsumeAttackBonus();
             Message = "The strike hits nothing.";
-            if (State.loadout?.weapon == null && State.loadout != null && HasCrate(State.player + direction))
-                PushCrate(direction, depth: 1);
+            bool foundTarget = State.loadout?.weapon == null && State.loadout != null &&
+                !Board.Blocks(State.player + direction) && HasCrate(State.player + direction) &&
+                (!Current.enteredBossArea || Board.InBossArea(State.player + direction)) && PushCrate(direction, depth: 1);
             foreach (EnemyProgress enemy in Current.enemies)
             {
                 if (enemy.health == 0 || !EnemyFootprint.Hit(enemy, targets))
                     continue;
+                foundTarget = true;
                 if (EnemyDodged(enemy))
                 {
                     var dodge = new JournalPhrase(JournalPhraseKind.EnemyDodged, JournalSubject.Enemy(enemy.kind));
@@ -416,6 +426,9 @@ namespace Dandelion.Expedition
                     }
                 }
             }
+            if (!foundTarget)
+                Emit(RoomCue.Miss, State.player, "The strike hits nothing.", silent: true);
+            feedback[^1].endsAttack = true;
             return true;
         }
 

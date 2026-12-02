@@ -11,6 +11,14 @@ namespace Dandelion.Expedition
 {
     public sealed partial class ExpeditionController
     {
+        [Serializable]
+        private sealed class AttackFeedback
+        {
+            public GameObject prefab;
+            [Min(0f)] public float seconds = .2f;
+            [Range(0f, 1f)] public float resultPoint = 1f;
+        }
+
         private const string FeedbackPreference = "Dandelion.Expedition.FastFeedback";
         [SerializeField] private ItemListView logList;
         [SerializeField] private ExpeditionRecentLog recentLog;
@@ -19,6 +27,10 @@ namespace Dandelion.Expedition
         [SerializeField, Min(0f)] private float floorArrivalPause = .45f;
         [SerializeField, Min(.01f)] private float stepSeconds = .10f;
         [SerializeField, Min(.01f)] private float chargeCellSeconds = .055f;
+        [SerializeField] private AttackFeedback thrustFeedback = new();
+        [SerializeField] private AttackFeedback sweepFeedback = new();
+        [SerializeField] private AttackFeedback shoveFeedback = new();
+        [SerializeField] private AttackFeedback impactFeedback = new();
         private Coroutine feedbackPlayback;
         private ExpeditionBoard feedbackBoard;
         private GameObject feedbackPulse;
@@ -44,21 +56,44 @@ namespace Dandelion.Expedition
         {
             var motions = new List<(Transform Actor, Vector3 Origin, Vector3 Destination)>();
             var stepAreas = new List<RectInt>();
+            float attackEnds = 0f;
             for (int index = 0; index < events.Length; index++)
             {
                 ExpeditionEvent entry = events[index];
                 if (entry.warning != null)
                     board.PresentWarning(entry.actorIndex, entry.warning);
                 PlayCueSound(entry);
+                if (entry.attackVisual != ExpeditionAttackVisual.None)
+                {
+                    AttackFeedback effect = PlayerAttackFeedback(entry.attackVisual);
+                    float motion = PresentActorMotion(board, entry, fastFeedback);
+                    float resultDelay = PlayAttackEffect(board, entry, effect);
+                    attackEnds = Time.unscaledTime + Mathf.Max(motion, fastFeedback ? 0f : effect.seconds);
+                    if (resultDelay > 0f)
+                        yield return new WaitForSecondsRealtime(resultDelay);
+                    continue;
+                }
                 if (entry.travel != ExpeditionTravel.None)
                 {
                     int last = LastTravelEvent(board, events, index, stepAreas);
                     yield return PresentTravel(board, events, index, last, motions);
                     index = last;
+                    if (entry.travel == ExpeditionTravel.Contact)
+                    {
+                        float resultDelay = PlayAttackEffect(board, entry, impactFeedback);
+                        if (resultDelay > 0f)
+                            yield return new WaitForSecondsRealtime(resultDelay);
+                    }
                     if (entry.travel != ExpeditionTravel.Crate)
+                    {
+                        if (entry.endsAttack && Time.unscaledTime < attackEnds)
+                            yield return new WaitForSecondsRealtime(attackEnds - Time.unscaledTime);
                         continue;
+                    }
                 }
                 yield return PresentCue(board, entry);
+                if (entry.endsAttack && Time.unscaledTime < attackEnds)
+                    yield return new WaitForSecondsRealtime(attackEnds - Time.unscaledTime);
             }
 
             if (board != turns.Board && floorArrivalPause > 0f)
@@ -69,6 +104,23 @@ namespace Dandelion.Expedition
             Refresh();
             if (stoppedRoute)
                 ShowRouteWarning();
+        }
+
+        private AttackFeedback PlayerAttackFeedback(ExpeditionAttackVisual visual) => visual switch
+        {
+            ExpeditionAttackVisual.Thrust => thrustFeedback,
+            ExpeditionAttackVisual.Sweep => sweepFeedback,
+            _ => shoveFeedback
+        };
+
+        private float PlayAttackEffect(ExpeditionBoard board, ExpeditionEvent entry, AttackFeedback effect)
+        {
+            if (fastFeedback || effect.prefab == null || effect.seconds <= 0f || !board.IsPresented(entry.cell))
+                return 0f;
+            float angle = Mathf.Atan2(-entry.direction.x, entry.direction.y) * Mathf.Rad2Deg;
+            var instance = Instantiate(effect.prefab, board.Center(entry.cell), Quaternion.Euler(0f, 0f, angle), board.transform);
+            Destroy(instance, effect.seconds);
+            return effect.seconds * effect.resultPoint;
         }
 
         private static int LastTravelEvent(ExpeditionBoard board, ExpeditionEvent[] events, int index, List<RectInt> stepAreas)
@@ -193,7 +245,7 @@ namespace Dandelion.Expedition
             if (entry.playerHealth is int health && fieldHud != null)
                 fieldHud.PresentHealth(health, turns.State.HealthLimit);
             bool chain = entry.cue is RoomCue.Box or RoomCue.Switch or RoomCue.Plate or RoomCue.Trap or RoomCue.Gate || entry.multiplier > 1f;
-            bool pulse = (chain || entry.damage > 0 || entry.cue == RoomCue.Evade) && ShowPulse(board, entry);
+            bool pulse = (chain || entry.damage > 0 || entry.cue is RoomCue.Evade or RoomCue.Miss) && ShowPulse(board, entry);
             float motionSeconds = PresentActorMotion(board, entry, fastFeedback);
             float duration = pulse ? CueSeconds : (fastFeedback ? .018f : .055f);
             if (entry.cue != RoomCue.Dash)

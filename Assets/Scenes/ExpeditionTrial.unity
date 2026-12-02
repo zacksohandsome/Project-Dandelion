@@ -96117,6 +96117,22 @@ MonoBehaviour:
   floorArrivalPause: .45
   stepSeconds: 0.1
   chargeCellSeconds: 0.055
+  thrustFeedback:
+    prefab: {fileID: 4840101523968944699, guid: 11b2afeaee6bf95489e7aa01e7df6851, type: 3}
+    seconds: 0.2
+    resultPoint: 0.72
+  sweepFeedback:
+    prefab: {fileID: 5883384886491515498, guid: c3e65aa56e33ce5428aee80fa1b24cf5, type: 3}
+    seconds: 0.27
+    resultPoint: 0.74
+  shoveFeedback:
+    prefab: {fileID: 8847887718920368043, guid: 920c1d7d9d465244eba66785d413c6a7, type: 3}
+    seconds: 0.15
+    resultPoint: 0.7
+  impactFeedback:
+    prefab: {fileID: 4323196062997282953, guid: 25f9f23580732f2419ae6f3de8887c7e, type: 3}
+    seconds: 0.16
+    resultPoint: 0.17
 --- !u!4 &2061062873
 Transform:
   m_ObjectHideFlags: 0
