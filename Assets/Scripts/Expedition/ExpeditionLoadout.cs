@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Dandelion.Prototype;
 using UnityEngine;
 
 namespace Dandelion.Expedition
@@ -7,11 +8,13 @@ namespace Dandelion.Expedition
     public enum GearSlot { Weapon, Armor, Charm }
     public enum GearKind { BasicTool, ServiceTool, SalvageTool, WorkVest, CrewBadge, HeatApron, LinkCharm }
     public enum GearRarity { Common, Uncommon, Rare }
-    public enum CargoKind { Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring, ClipTrap, DullingPowder }
+    public enum CargoKind { Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring, ClipTrap, DullingPowder, RecoveryPotion, CounterfeitRecoveryPotion }
 
     [Serializable]
     public sealed class Gear
     {
+        private const int MaximumStoredRank = 99;
+
         public string id;
         public GearKind kind;
         public GearRarity rarity;
@@ -25,53 +28,49 @@ namespace Dandelion.Expedition
             _ => GearSlot.Weapon
         };
 
-        public string Name => kind switch
+        public string Name => GameText.Get($"gear.{kind}.name", kind switch
         {
-            GearKind.BasicTool => "Basic tool",
+            GearKind.BasicTool => "Holy Crowbar of Physics",
             GearKind.ServiceTool => "Retrieval pole",
             GearKind.SalvageTool => "Clearing rake",
-            GearKind.WorkVest => "Impact work vest",
+            GearKind.WorkVest => "Holy Vest of Physics",
             GearKind.HeatApron => "Heat-resistant apron",
             GearKind.LinkCharm => "Link charm",
             _ => "Crew badge"
+        });
+
+        public string ColoredName => rarity switch
+        {
+            GearRarity.Uncommon => $"<color=#8DEB9C>{Name}</color>",
+            GearRarity.Rare => $"<color=#83C7FF>{Name}</color>",
+            _ => Name
         };
 
-        public string Label => kind == GearKind.BasicTool ? Name : $"{Name} · {rarity} +{level}";
-        public int UpgradeLimit => kind == GearKind.BasicTool ? 0 : (int)rarity + 2;
+        public string Label => kind == GearKind.BasicTool ? ColoredName : $"{ColoredName} +{level}";
+        private ItemCatalog.GearBalance Balance => ItemCatalog.Current.Balance(kind);
+        private static ItemCatalog.EconomyBalance Economy => ItemCatalog.Current.Economy;
+
+        public int UpgradeLimit => kind == GearKind.BasicTool ? 0 :
+            Mathf.Clamp(Balance.upgradeLimit + Balance.extraRanksPerRarity * (int)rarity, 0, MaximumStoredRank);
         public int Value => ValueAt(level);
         public int Premium => PremiumAt(level);
-        public int SalePrice => Value / 2;
-        public int Attack => Slot == GearSlot.Weapon ? (kind == GearKind.BasicTool ? 2 : 2 + (int)rarity + level) : 0;
-        public int Defense => Slot == GearSlot.Armor ? 1 + ((int)rarity + level) / 2 : 0;
-        public int Health => Slot is GearSlot.Armor or GearSlot.Charm ? 1 + (int)rarity + level : 0;
-        public int AttackAfterWaiting => kind == GearKind.CrewBadge ? 1 + (int)rarity : 0;
-        public float ChainBonus => kind == GearKind.LinkCharm ? 0.25f + (int)rarity * 0.1f : 0f;
-        public float Mitigation(bool environment) => (kind, environment) switch
-        {
-            (GearKind.WorkVest, false) => 0.35f,
-            (GearKind.HeatApron, true) => 0.50f,
-            _ => 0f
-        };
+        public int SalePrice => Value * Economy.resalePercent / 100;
+        public int DismantleYield => Economy.dismantleParts + Economy.dismantlePartsPerRarity * (int)rarity + Economy.dismantlePartsPerRank * level;
+        public int UpgradeParts => Economy.upgradeParts + Economy.upgradePartsPerRank * level;
+        public int UpgradePremium => insured ? Mathf.Max(0, PremiumAt(level + 1) - Premium) : 0;
+        public int Attack => Balance.attack + Balance.attackPerRarity * (int)rarity + Balance.attackPerRank * level;
+        public int Defense => Balance.defense + (Balance.defenseStep > 0 ? ((int)rarity + level) / Balance.defenseStep : 0);
+        public int Health => Balance.health + Balance.healthPerRarity * (int)rarity + Balance.healthPerRank * level;
+        public float Mitigation(bool environment) => environment ? Balance.hazardProtection : Balance.directProtection;
 
-        public int ValueAt(int rank)
-        {
-            int basis = kind switch
-            {
-                GearKind.ServiceTool => 50,
-                GearKind.SalvageTool => 100,
-                GearKind.WorkVest => 75,
-                GearKind.HeatApron => 75,
-                GearKind.CrewBadge or GearKind.LinkCharm => 40,
-                _ => 0
-            };
-            return basis * (100 + 50 * (int)rarity) / 100 + rank * 10;
-        }
+        public int ValueAt(int rank) => Balance.creditValue * (100 + Economy.gearValueBonusPerRarity * (int)rarity) / 100 +
+            rank * Economy.gearValuePerRank;
 
-        public int PremiumAt(int rank) => (ValueAt(rank) + 4) / 5;
+        public int PremiumAt(int rank) => kind == GearKind.BasicTool ? 0 : (ValueAt(rank) * Economy.insurancePercent + 99) / 100;
 
         public bool IsValid() => !string.IsNullOrEmpty(id) && Enum.IsDefined(typeof(GearKind), kind) &&
-            Enum.IsDefined(typeof(GearRarity), rarity) && level >= 0 && level <= UpgradeLimit &&
-            (kind != GearKind.BasicTool || (!insured && rarity == GearRarity.Common));
+            Enum.IsDefined(typeof(GearRarity), rarity) && level is >= 0 and <= MaximumStoredRank &&
+            (kind != GearKind.BasicTool || (level == 0 && !insured && rarity == GearRarity.Common));
     }
 
     [Serializable]
@@ -81,17 +80,20 @@ namespace Dandelion.Expedition
         public int quantity;
         [SerializeReference] public Gear gear;
 
-        public const int MaterialStackLimit = 9;
+        public const int MaximumStoredQuantity = 99;
         public string Label => kind == CargoKind.Gear ? gear.Label : $"{MaterialName(kind)} ×{quantity}";
-        public static string MaterialName(CargoKind material) => material switch
+        public static CargoKind ApparentKind(CargoKind kind) => kind == CargoKind.CounterfeitRecoveryPotion ? CargoKind.RecoveryPotion : kind;
+
+        public static string MaterialName(CargoKind material) => GameText.Get($"cargo.{ApparentKind(material)}.name", material switch
         {
             CargoKind.HeatCloth => "Heat-resistant cloth",
             CargoKind.ClipTrap => "Clip trap",
             CargoKind.DullingPowder => "Dulling powder",
+            CargoKind.RecoveryPotion or CargoKind.CounterfeitRecoveryPotion => "Recovery potion",
             _ => material.ToString()
-        };
+        });
         public bool IsValid() => kind == CargoKind.Gear ? quantity == 1 && gear != null && gear.IsValid() :
-            Enum.IsDefined(typeof(CargoKind), kind) && gear == null && quantity is > 0 and <= MaterialStackLimit;
+            Enum.IsDefined(typeof(CargoKind), kind) && gear == null && quantity is > 0 and <= MaximumStoredQuantity;
 
         public static CargoStack ForGear(Gear item) => new() { kind = CargoKind.Gear, gear = item, quantity = 1 };
     }
@@ -99,6 +101,8 @@ namespace Dandelion.Expedition
     [Serializable]
     public sealed class ExpeditionLoadout
     {
+        public const int InitialCapacity = 6;
+
         [SerializeReference] public Gear weapon;
         [SerializeReference] public Gear armor;
         [SerializeReference] public Gear charm;
@@ -109,45 +113,57 @@ namespace Dandelion.Expedition
         public bool retainUnlocked;
         public bool trapPocketUnlocked;
         public bool supplyPocketUnlocked;
-        public int capacity = 6;
+        public int capacity = InitialCapacity;
         public int attackRank;
         public int healthRank;
 
-        public int Attack => (weapon?.Attack ?? 1) + attackRank;
-        public int Defense => armor?.Defense ?? 0;
-        public float Mitigation(bool environment) => armor?.Mitigation(environment) ?? 0f;
-        public int MaxHealth => ExpeditionState.MaximumHealth + (armor?.Health ?? 0) + (charm?.Health ?? 0) + healthRank;
+        public int Attack => (weapon?.Attack ?? 1) + (armor?.Attack ?? 0) + (charm?.Attack ?? 0) + attackRank;
+        public AttackPattern ResolveAttackPattern(AttackPattern fallback)
+        {
+            AttackPattern pattern = weapon != null ? ItemCatalog.Current.Pattern(weapon.kind) : null;
+            return pattern != null ? pattern : fallback;
+        }
+        public int Defense => (weapon?.Defense ?? 0) + (armor?.Defense ?? 0) + (charm?.Defense ?? 0);
+        public float Mitigation(bool environment) => Mathf.Clamp01((weapon?.Mitigation(environment) ?? 0f) +
+            (armor?.Mitigation(environment) ?? 0f) + (charm?.Mitigation(environment) ?? 0f));
+        public int MaxHealth => ExpeditionState.MaximumHealth + (weapon?.Health ?? 0) + (armor?.Health ?? 0) + (charm?.Health ?? 0) + healthRank;
 
         public bool AddMaterial(CargoKind kind, int count)
         {
-            if (kind == CargoKind.Gear || count <= 0 || count > CargoStack.MaterialStackLimit)
+            if (kind == CargoKind.Gear || !Enum.IsDefined(typeof(CargoKind), kind) || count <= 0 || count > CargoStack.MaximumStoredQuantity)
                 return false;
-            if (kind == CargoKind.ClipTrap && trapPocketUnlocked && AddToPocket(ref trapPocket, kind, count))
+            int limit = ItemCatalog.Current.StackLimit(kind);
+            if (kind == CargoKind.ClipTrap && trapPocketUnlocked && AddToPocket(ref trapPocket, kind, count, limit))
                 return true;
-            if (kind == CargoKind.DullingPowder && supplyPocketUnlocked && AddToPocket(ref supplyPocket, kind, count))
+            if (kind == CargoKind.DullingPowder && supplyPocketUnlocked && AddToPocket(ref supplyPocket, kind, count, limit))
                 return true;
             foreach (CargoStack item in pack)
             {
-                if (item.kind != kind || item.quantity + count > CargoStack.MaterialStackLimit)
+                if (item.kind != kind || item.quantity + count > limit)
                     continue;
                 item.quantity += count;
                 return true;
             }
-            if (pack.Count == capacity)
+            if (pack.Count + (count - 1) / limit + 1 > capacity)
                 return false;
-            pack.Add(new CargoStack { kind = kind, quantity = count });
+            while (count > 0)
+            {
+                int amount = Mathf.Min(count, limit);
+                pack.Add(new CargoStack { kind = kind, quantity = amount });
+                count -= amount;
+            }
             return true;
         }
 
-        private static bool AddToPocket(ref CargoStack pocket, CargoKind kind, int count)
+        private static bool AddToPocket(ref CargoStack pocket, CargoKind kind, int count, int limit)
         {
+            if ((pocket?.quantity ?? 0) + count > limit)
+                return false;
             if (pocket == null)
             {
                 pocket = new CargoStack { kind = kind, quantity = count };
                 return true;
             }
-            if (pocket.quantity + count > CargoStack.MaterialStackLimit)
-                return false;
             pocket.quantity += count;
             return true;
         }
@@ -196,6 +212,13 @@ namespace Dandelion.Expedition
             }
         }
 
+        public Gear RemoveEquipped(GearSlot slot)
+        {
+            Gear gear = Equipped(slot);
+            Equip(slot, null);
+            return gear;
+        }
+
         public bool SwapEquippedWithRetained(GearSlot slot)
         {
             Gear equipped = Equipped(slot);
@@ -241,11 +264,17 @@ namespace Dandelion.Expedition
             return true;
         }
 
-        public IEnumerable<Gear> AllGear()
+        public IEnumerable<Gear> EquippedGear()
         {
             if (weapon != null) yield return weapon;
             if (armor != null) yield return armor;
             if (charm != null) yield return charm;
+        }
+
+        public IEnumerable<Gear> AllGear()
+        {
+            foreach (Gear item in EquippedGear())
+                yield return item;
             if (retained?.gear != null) yield return retained.gear;
             foreach (CargoStack stack in pack)
             {
@@ -256,7 +285,7 @@ namespace Dandelion.Expedition
 
         public bool IsValid()
         {
-            if (capacity is < 6 or > 12 || attackRank is < 0 or > 3 || healthRank is < 0 or > 3 ||
+            if (capacity is < InitialCapacity or > 12 || attackRank is < 0 or > 3 || healthRank is < 0 or > 3 ||
                 pack == null || pack.Count > capacity || (!retainUnlocked && retained != null) ||
                 (retained != null && !retained.IsValid()) ||
                 !ValidPocket(trapPocket, trapPocketUnlocked, CargoKind.ClipTrap) ||

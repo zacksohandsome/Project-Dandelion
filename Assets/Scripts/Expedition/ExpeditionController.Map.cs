@@ -33,7 +33,10 @@ namespace Dandelion.Expedition
             SetAim(false);
             HideInspection();
             Canvas canvas = guidance.GetComponentInParent<Canvas>();
-            map = ExpeditionMap.Show(canvas.transform, guidance.font, turns.Board, turns.State, turns.Current);
+            map = ExpeditionMap.Show(canvas.transform, guidance.font, turns);
+            if (fieldButtons != null && fieldButtons.Length != 0)
+                fieldButtons[4].transform.parent.SetAsLastSibling();
+            RefreshMouseControls();
         }
 
         private void CloseMap()

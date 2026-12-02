@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dandelion.Prototype;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -10,18 +11,20 @@ namespace Dandelion.Expedition
 {
     public sealed partial class ExpeditionController : MonoBehaviour
     {
+        private static readonly ProfilerMarker CheckpointSaveMarker = new("Dandelion.Checkpoint.Save");
         [SerializeField] private ExpeditionBoard[] boards;
         [SerializeField] private ExpeditionBoard[] districtBoards = Array.Empty<ExpeditionBoard>();
         [SerializeField] private ExpeditionBoard[] districtVariants = Array.Empty<ExpeditionBoard>();
         [SerializeField] private ExpeditionTuning tuning;
         [SerializeField] private AttackPattern attack;
-        [SerializeField] private AttackPattern thrust;
-        [SerializeField] private AttackPattern sweep;
         [SerializeField] private Transform player;
         [SerializeField] private Text status;
+        [SerializeField] private ExpeditionHud fieldHud;
+        [SerializeField] private ExpeditionResultPanel evacuationPanel;
         [SerializeField] private Text guidance;
         [SerializeField] private Text history;
         [SerializeField] private Text menuText;
+        [SerializeField] private Image cargoIcon;
         [SerializeField] private GameObject menu;
         [SerializeField] private AudioSource roomAudio;
         [SerializeField] private AudioClip[] roomClips = Array.Empty<AudioClip>();
@@ -49,7 +52,6 @@ namespace Dandelion.Expedition
         private float nextMove;
         private bool acquiringDirection;
         private bool cargoOpen;
-        private int cargoIndex;
         private IEnumerable<ExpeditionBoard> AllBoards => boards.Concat(districtBoards).Concat(districtVariants);
 
         public void PrepareDispatch(IExpeditionSave save, string id, ExpeditionLoadout loadout, int layout,
@@ -67,12 +69,18 @@ namespace Dandelion.Expedition
 
         private void Awake()
         {
+            InitialiseCargoLayout();
+            historyStart = history.rectTransform.offsetMin.x;
+            if (recentLog != null)
+                recentLog.Button.onClick.AddListener(ToggleCombatLog);
+            if (evacuationPanel != null)
+                evacuationPanel.Leave.onClick.AddListener(LeaveBoard);
             if (worldCamera == null)
                 worldCamera = Camera.main;
             InitialiseFieldControls();
             foreach (ExpeditionBoard board in AllBoards)
                 board.RememberSpawnCells();
-            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, thrust, sweep, districtVariants, tuning);
+            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, districtVariants, tuning);
             checkpoint ??= ExpeditionCheckpoint.OpenProfile();
             if (returnToDepot == null)
             {
@@ -92,15 +100,48 @@ namespace Dandelion.Expedition
                 return;
             }
             OpenMenu();
-            menuText.text = "The dispatch checkpoint could not be loaded. Press Q to return to the depot.";
-            guidance.text = "Q depot";
+        }
+
+        private void OnEnable() => GameText.Changed += RefreshLocalizedText;
+        private void OnDisable() => GameText.Changed -= RefreshLocalizedText;
+
+        private void RefreshLocalizedText()
+        {
+            if (cargoOpen)
+                RenderCargo();
+            else if (inMenu)
+                RefreshMenu();
+            else if (fieldPanel == FieldPanel.Interactions)
+                RenderInteractions();
+            else if (fieldPanel == FieldPanel.Sign)
+                RenderSign();
+            else if (fieldPanel == FieldPanel.Shortcuts)
+                RenderShortcutOptions();
+            else if (fieldPanel == FieldPanel.Log)
+                RenderLog();
+            else if (fieldPanel == FieldPanel.Controls)
+                RenderControls();
+            else if (map != null)
+            {
+                CloseMap();
+                OpenMap();
+            }
+            else if (turns.State != null)
+                Refresh();
+            RefreshMouseControls();
         }
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !Application.isFocused)
+            if (!Application.isFocused || floorTransition != null)
                 return;
+            if (keyboard == null)
+            {
+                if (CanActWithMouse() && !UpdatePointer())
+                    AdvanceMousePath();
+                return;
+            }
             if (inMenu)
             {
                 if (returnToDepot != null)
@@ -147,6 +188,14 @@ namespace Dandelion.Expedition
                 return;
 
             Vector2Int movement = GridKeyboard.Direction(keyboard);
+            if (movement != Vector2Int.zero || keyboard.escapeKey.wasPressedThisFrame)
+            {
+                if (mousePath.Count > 0)
+                {
+                    mousePath.Clear();
+                    Refresh();
+                }
+            }
             if (movement == Vector2Int.zero)
             {
                 holdUntilReleased = false;
@@ -185,7 +234,10 @@ namespace Dandelion.Expedition
             if (UpdateQuickSlot(keyboard))
                 return;
             if (movement == Vector2Int.zero || holdUntilReleased)
+            {
+                AdvanceMousePath();
                 return;
+            }
 
             if (!acquiringDirection)
             {
@@ -196,6 +248,7 @@ namespace Dandelion.Expedition
                 return;
 
             direction = movement;
+            pointerOverWorld = false;
             foreach (EnemyProgress enemy in turns.Current.enemies)
             {
                 if (enemy.health > 0 && EnemyFootprint.Occupies(enemy, turns.State.player + movement))
@@ -207,73 +260,12 @@ namespace Dandelion.Expedition
 
         private void LeaveBoard()
         {
+            if (floorTransition != null)
+                return;
             if (returnToDepot == null)
                 OpenMenu();
             else
                 returnToDepot();
-        }
-
-        private void SetCargo(bool visible)
-        {
-            cargoOpen = visible;
-            aimed = false;
-            holdUntilReleased = true;
-            acquiringDirection = false;
-            menu.SetActive(visible);
-            if (visible)
-                RenderCargo();
-            else
-                Refresh();
-        }
-
-        private void UpdateCargo(Keyboard keyboard)
-        {
-            if (keyboard.escapeKey.wasPressedThisFrame)
-            {
-                SetCargo(false);
-                return;
-            }
-            ExpeditionLoadout loadout = turns.State.loadout;
-            int last = 2 + loadout.pack.Count;
-            if (loadout.retained != null && loadout.pack.Count < loadout.capacity)
-                last++;
-            if (keyboard.upArrowKey.wasPressedThisFrame) cargoIndex = (cargoIndex + last) % (last + 1);
-            if (keyboard.downArrowKey.wasPressedThisFrame) cargoIndex = (cargoIndex + 1) % (last + 1);
-            RenderCargo();
-            bool retain = keyboard.pKey.wasPressedThisFrame;
-            bool discard = keyboard.deleteKey.wasPressedThisFrame;
-            if (!retain && !discard && !keyboard.eKey.wasPressedThisFrame)
-                return;
-            if (!turns.RearrangeGear(cargoIndex, retain, discard))
-            {
-                history.text = "That cargo action is unavailable.";
-                return;
-            }
-            cargoOpen = false;
-            menu.SetActive(false);
-            SaveTurn();
-        }
-
-        private void RenderCargo()
-        {
-            ExpeditionLoadout loadout = turns.State.loadout;
-            int count = 3 + loadout.pack.Count + (loadout.retained != null && loadout.pack.Count < loadout.capacity ? 1 : 0);
-            cargoIndex = Mathf.Clamp(cargoIndex, 0, count - 1);
-            int top = Mathf.Clamp(cargoIndex - 1, 0, Mathf.Max(0, count - 4));
-            var text = new System.Text.StringBuilder($"Backpack {loadout.pack.Count}/{loadout.capacity}\n");
-            for (int index = top; index < Mathf.Min(count, top + 4); index++)
-            {
-                string label = index < 3 ? $"{(GearSlot)index} · {loadout.Equipped((GearSlot)index)?.Label ?? "empty"}" :
-                    index - 3 < loadout.pack.Count ? loadout.pack[index - 3].Label : "Empty backpack slot";
-                text.AppendLine($"{(index == cargoIndex ? "›" : " ")}  {label}");
-            }
-            text.AppendLine($"Retained · {(loadout.retainUnlocked ? loadout.retained?.Label ?? "empty" : "locked")}");
-            text.Append($"Trap pocket · {(loadout.trapPocketUnlocked ? loadout.trapPocket?.Label ?? "empty" : "locked")}  |  " +
-                $"Supply pocket · {(loadout.supplyPocketUnlocked ? loadout.supplyPocket?.Label ?? "empty" : "locked")}");
-            menuText.text = text.ToString();
-            guidance.text = loadout.retainUnlocked
-                ? "↑ ↓ select  •  E equip  •  P swap with retained  •  Delete discard  •  Tab close"
-                : "↑ ↓ select  •  E equip  •  Delete discard  •  Tab close";
         }
 
         private void UpdateAim(Keyboard keyboard, Vector2Int movement)
@@ -300,6 +292,7 @@ namespace Dandelion.Expedition
 
         private void SetAim(bool value, ExpeditionAction action = ExpeditionAction.Attack, int slot = -1)
         {
+            mousePath.Clear();
             aimed = value;
             aimAction = action;
             aimSlot = slot;
@@ -310,17 +303,23 @@ namespace Dandelion.Expedition
 
         private void Perform(ExpeditionAction action, Vector2Int offset = default)
         {
+            if (action != ExpeditionAction.Move)
+                mousePath.Clear();
             ApplyPlayerAction(action, offset);
         }
 
-        private void ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null)
+        private void ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1)
         {
-            if (pendingSave || inMenu)
+            if (pendingSave || inMenu || floorTransition != null)
                 return;
-            if (!turns.Act(action, offset, interaction))
+            ExpeditionBoard previousBoard = turns.Board;
+            if (!turns.Act(action, offset, interaction, pickupIndex))
             {
                 if (!string.IsNullOrEmpty(turns.Message))
-                    history.text = turns.Message;
+                {
+                    SetHistoryItemIcon(null);
+                    history.text = GameText.Ui(turns.Message);
+                }
                 return;
             }
             if (aimed)
@@ -329,28 +328,43 @@ namespace Dandelion.Expedition
                 holdUntilReleased = true;
                 acquiringDirection = false;
             }
-            SaveTurn();
+            SaveTurn(previousBoard == turns.Board ? null : previousBoard);
         }
 
-        private void SaveTurn()
+        private void SaveTurn(ExpeditionBoard previousBoard = null)
         {
-            pendingSave = !checkpoint.Save(turns.State);
+            using (CheckpointSaveMarker.Auto())
+                pendingSave = !checkpoint.Save(turns.State);
             if (pendingSave)
             {
-                guidance.text = "Save failed. R retry this checkpoint  •  Q return to the last saved turn";
-                history.text = "The last completed save is still available.";
+                if (evacuationPanel != null)
+                    evacuationPanel.Hide();
+                SetHistoryItemIcon(null);
+                guidance.text = GameText.Ui("Save failed. R retry this checkpoint  •  Q return to the last saved turn");
+                history.text = GameText.Ui("The last completed save is still available.");
+                RefreshMouseControls();
+                return;
+            }
+            ExpeditionEvent[] events = turns.TakeFeedback();
+            if (previousBoard != null && floorArrivalPause > 0f)
+            {
+                floorTransition = StartCoroutine(PresentFloorTransition(previousBoard, events));
                 return;
             }
             Refresh();
-            QueueFeedback(turns.TakeFeedback());
+            QueueFeedback(events);
         }
 
         private void OpenMenu()
         {
+            if (cargoOpen)
+                CloseCargo();
             CloseMap();
             CloseFieldPanel();
             ClearFeedback();
+            SetHistoryItemIcon(null);
             inMenu = true;
+            mousePath.Clear();
             confirmNew = false;
             checkpointStatus = checkpoint.Read(out saved);
             if (checkpointStatus == CheckpointStatus.Ready && !turns.TryRestore(saved))
@@ -362,10 +376,9 @@ namespace Dandelion.Expedition
                 board.gameObject.SetActive(false);
             player.gameObject.SetActive(false);
             menu.SetActive(true);
-            status.text = "Two-floor trial";
-            guidance.text = "A / B layout  •  X difficulty  •  Enter new run  •  C continue  •  P previous checkpoint";
             history.text = "";
             RefreshMenu();
+            RefreshMouseControls();
         }
 
         private void UpdateMenu(Keyboard keyboard)
@@ -430,7 +443,7 @@ namespace Dandelion.Expedition
                 Continue(restored);
                 return;
             }
-            history.text = "No compatible previous checkpoint could be restored.";
+            history.text = GameText.Ui("No compatible previous checkpoint could be restored.");
         }
 
         private void EnterBoard()
@@ -438,7 +451,8 @@ namespace Dandelion.Expedition
             inMenu = false;
             pendingSave = false;
             aimed = false;
-            cargoOpen = false;
+            if (cargoOpen)
+                CloseCargo();
             CloseMap();
             CloseFieldPanel();
             cameraBoard = null;
@@ -451,71 +465,111 @@ namespace Dandelion.Expedition
 
         private void RefreshMenu()
         {
-            string recovery = previous == null ? "No previous checkpoint is available." : $"Press P to restore turn {previous.turn}.";
+            if (evacuationPanel != null)
+                evacuationPanel.Hide();
+            if (recentLog != null)
+                recentLog.gameObject.SetActive(false);
+            if (fieldHud != null)
+                fieldHud.Hide();
+            status.text = GameText.Ui("Two-floor trial");
+            if (returnToDepot != null)
+            {
+                menuText.text = GameText.Ui("The dispatch checkpoint could not be loaded. Press Q to return to the depot.");
+                guidance.text = GameText.Ui("Q depot");
+                return;
+            }
+            guidance.text = GameText.Ui("A / B layout  •  X difficulty  •  Enter new run  •  C continue  •  P previous checkpoint");
+            string recovery = previous == null ? GameText.Ui("No previous checkpoint is available.") :
+                GameText.Get("trial.recover", "Press P to restore turn {0}.", previous.turn);
             string resume = checkpointStatus switch
             {
-                CheckpointStatus.Ready => $"Saved at turn {saved.turn}, floor {saved.floor + 1}. Press C to continue.",
-                CheckpointStatus.Unreadable => $"Latest checkpoint is unreadable. {recovery}",
-                CheckpointStatus.Incompatible => $"Latest checkpoint uses a different version. {recovery}",
-                _ => "Select a layout and difficulty, then press Enter."
+                CheckpointStatus.Ready => GameText.Get("trial.ready", "Saved at turn {0}, floor {1}. Press C to continue.", saved.turn, saved.floor + 1),
+                CheckpointStatus.Unreadable => GameText.Get("trial.unreadable", "Latest checkpoint is unreadable. {0}", recovery),
+                CheckpointStatus.Incompatible => GameText.Get("trial.incompatible", "Latest checkpoint uses a different version. {0}", recovery),
+                _ => GameText.Ui("Select a layout and difficulty, then press Enter.")
             };
             menuText.text = confirmNew
-                ? "Start another expedition?\n\nEnter confirms and replaces the incomplete run. Esc cancels."
-                : $"Layout {(configuration == 0 ? "A" : "B")}   /   {difficulty}\n\n{resume}";
+                ? GameText.Get("trial.replace", "Start another expedition?\n\nEnter confirms and replaces the incomplete run. Esc cancels.")
+                : GameText.Get("trial.options", "Layout {0}   /   {1}\n\n{2}", configuration == 0 ? "A" : "B", GameText.Ui(difficulty.ToString()), resume);
         }
 
         private void Refresh()
         {
+            if (floorTransition != null)
+                return;
             ExpeditionState state = turns.State;
             foreach (ExpeditionBoard board in AllBoards)
                 board.gameObject.SetActive(board == turns.Board);
             player.position = turns.Board.Center(state.player);
             IEnumerable<Vector2Int> aimCells = AimCells();
+            RefreshInspection(false);
             turns.Board.Redraw(turns.Current, aimCells,
-                state.district != CargoDistrict.Trial, turns.UsesRoomExploration);
-            status.text = $"{CargoDistricts.Name(state.district)}  •  F{state.floor + 1}  •  HP {state.health}/{state.HealthLimit}  •  {state.vouchers} vouchers  •  Turn {state.turn}" +
-                (turns.HasActiveCharm ? "  •  Charm active" : "");
-            guidance.text = aimed ? AimGuidance() :
+                state.district != CargoDistrict.Trial, turns.UsesRoomExploration, lootBagMarker != null,
+                mousePath, aimed ? null : turns.HeavyPressArea(), turns.MechanismTargets(mechanismInspection), showSafeArea: turns.UsesSafeAreas);
+            RefreshGroundBags();
+            if (fieldHud != null)
+            {
+                fieldHud.Present(state, turns.HasActiveGearEffect);
+                status.text = GameText.Get("field.location", "{0} · F{1}   •   {2} vouchers   •   Turn {3}",
+                    CargoDistricts.Name(state.district), state.floor + 1, state.vouchers, state.turn);
+            }
+            else
+                status.text = GameText.Get("field.status", "{0}  •  F{1}  •  HP {2}/{3}  •  {4} vouchers  •  Turn {5}",
+                    CargoDistricts.Name(state.district), state.floor + 1, state.health, state.HealthLimit, state.vouchers, state.turn);
+            guidance.text = aimed ? AimGuidance() : GameText.Ui(
                 state.loadout == null ? "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu" :
-                "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Q depot";
+                "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Q depot");
             RefreshFieldStatus();
+            RefreshMouseControls();
             history.text = state.result switch
             {
-                ExpeditionResult.Evacuated => $"Evacuated. {state.experience} XP and {state.vouchers / 2} voucher credit.{(state.bossToolTaken ? " Salvage tool recovered." : "")} Press Q.",
-                ExpeditionResult.Defeated => $"Defeated. {state.experience} XP earned. Press Q.",
+                ExpeditionResult.Evacuated => GameText.Get("field.evacuated", "Evacuated. {0} XP and {1} Zenn.{2} Press Q.",
+                    state.experience, (checkpoint as IExpeditionSettlementSource)?.Settlement?.credits ?? state.vouchers / 2, state.bossToolTaken ? " " + GameText.Ui("Salvage tool recovered.") : ""),
+                ExpeditionResult.Defeated => GameText.Get("field.defeated", "Defeated. {0} XP earned. Press Q.", state.experience),
                 _ => ExplorationHint(state)
             };
+            RefreshItemNotice(state);
+            if (recentLog != null)
+                recentLog.Present(state.recentEvents);
+            if (evacuationPanel != null)
+            {
+                if (state.result == ExpeditionResult.Evacuated && !pendingSave && fieldPanel == FieldPanel.None)
+                    evacuationPanel.Present(state, (checkpoint as IExpeditionSettlementSource)?.Settlement, returnToDepot != null);
+                else
+                    evacuationPanel.Hide();
+            }
         }
 
         private string ExplorationHint(ExpeditionState state)
         {
-            string context = ContextHint(state);
-            string sign = turns.UsesRoomExploration ? turns.Board.RoomSign(state.player, turns.Current.discoveredRooms) : null;
-            return sign == null ? context : $"{sign}  •  {context}";
+            string context = GameText.Ui(ContextHint(state));
+            string sign = turns.UsesRoomExploration || (turns.UsesSafeAreas && turns.Board.InRefuge(state.player)) ? turns.Board.RoomSign(state.player, turns.Current.discoveredRooms) : null;
+            string pickup = turns.GroundLootAt(state.player).Any() ? GameText.Get("field.groundBagHere", "E: pick up from the bag") : null;
+            return sign == null && pickup == null ? context : string.Join("  •  ", new[] { sign, pickup, context }.Where(part => !string.IsNullOrEmpty(part)));
         }
 
         private string ContextHint(ExpeditionState state)
         {
+            if (turns.RecentHeavyPress is ExpeditionEvent press)
+                return press.DisplayLabel;
+            if (turns.CanActivateHeavyPress)
+                return GameText.Get("field.pressReady", "Heavy press · One use · E or click Activate. Amber tiles show the affected area.");
+            if (turns.Board.HeavySwitch == state.player)
+                return GameText.Get("field.pressSpent", "Heavy press · Already activated.");
+            if (turns.CanTalkToResearcher)
+                return GameText.Get("service.researcherHint", "E: Talk to the researcher.");
             if (!string.IsNullOrEmpty(turns.Message))
                 return turns.Message;
             if (turns.BossReward is Vector2Int reward && GridGeometry.Distance(reward, state.player) <= 1)
                 return "The salvage tool is on the boss's last tile. Stand there and press E to recover it.";
-            if (turns.Board.Researcher is Vector2Int researcher && GridGeometry.Distance(researcher, state.player) <= 1)
-                return $"Researcher offers a free drink · {turns.TrialOffer}.";
-            if (turns.Board.Shop is Vector2Int shop && GridGeometry.Distance(shop, state.player) <= 1)
-                return $"{CargoDistricts.Attendant(state.district)}: E trades 4 vouchers to recover up to 3 HP.";
-            if (state.district != CargoDistrict.Trial && turns.Board.Vouchers == state.player && !turns.Current.specialtyTaken)
-                return $"E packs {CargoStack.MaterialName(CargoDistricts.Specialty(state.district)).ToLowerInvariant()} from this marker.";
-            if (turns.Current.mechanisms is FloorMechanisms devices &&
-                ((!devices.supplyTaken && turns.Board.TrapSupply == state.player) ||
-                 (!devices.decoyTaken && turns.Board.DecoySupply == state.player) ||
-                 (!devices.powderTaken && turns.Board.PowderSupply == state.player)))
-                return "E collects the field supply.";
+            if (turns.Board.Shop == state.player)
+                return GameText.Get("supply.fieldHint", "{0}: E to view {1} ({2} vouchers).",
+                    GameText.Ui(CargoDistricts.Attendant(state.district)), turns.SupplyName, turns.SupplyVoucherCost);
             if (turns.Board.HasBossArea && !turns.Current.enteredBossArea)
                 return "The boss gate is one-way. The final exit works while the boss is alive.";
             if (state.hasTrialDrink)
-                return $"Trial drink ready · {turns.TrialOffer}.";
-            return state.floor == 0 ? "E collects vouchers on the yellow marker. The green marker is the lift." :
+                return GameText.Get("field.trialReady", "Trial drink ready · {0}.", turns.TrialOffer);
+            return state.floor == 0 ? GameText.Get("field.findBagOrLift", "Look for loot bags. The green marker is the lift.") :
                 "Use either side of the cargo shelves to reach the evacuation marker.";
         }
 

@@ -21,7 +21,13 @@ namespace Dandelion.Campaign
                 return;
             continueButton.onClick.AddListener(ReturnToDepot);
             exam.Finished += ShowResult;
+            RefreshText();
         }
+
+        private void OnEnable() => GameText.Changed += RefreshText;
+        private void OnDisable() => GameText.Changed -= RefreshText;
+
+        private void RefreshText() => continueButton.GetComponentInChildren<Text>(true).text = GameText.Ui("Continue to depot");
 
         private void Update()
         {
@@ -40,7 +46,7 @@ namespace Dandelion.Campaign
         {
             if (!visit.Review && CampaignFlow.Store.Update(visit.ProfileId, CompleteOrientation) != CampaignChange.Applied)
             {
-                outcome.text = "Save failed · select Continue again";
+                outcome.text = GameText.Ui("Save failed · select Continue again");
                 return;
             }
             SceneManager.LoadScene(CampaignFlow.DepotScene);

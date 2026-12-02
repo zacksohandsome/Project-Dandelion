@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
@@ -38,6 +39,14 @@ namespace Dandelion.Prototype
         [SerializeField] private AudioClip[] cues;
         [SerializeField] private Transform examBarrier;
         [SerializeField] private Text examPrompt;
+        [SerializeField] private Text examObjective;
+        [SerializeField] private Text examMarker;
+        [SerializeField] private Vector2Int examReceivingCell;
+        [SerializeField] private Vector2Int examBypassEntrance;
+        [SerializeField] private Vector2Int examBypassEnd;
+        [SerializeField] private Text roomHeading;
+        [SerializeField] private Text retryLabel;
+        [SerializeField] private Button[] pointerActions;
 
         public event System.Action<RoomResult> Finished;
 
@@ -54,13 +63,42 @@ namespace Dandelion.Prototype
         private bool releaseMovement;
         private bool startChord;
         private float nextStep;
+        private Vector2Int examTarget;
 
         private void Awake()
         {
             playerStart = CellAt(player.position);
             cartStart = CellAt(cart.position);
             boxStart = CellAt(box.position);
+            BindPointerActions();
             Restart();
+        }
+
+        private void OnEnable() => GameText.Changed += RefreshLanguage;
+        private void OnDisable() => GameText.Changed -= RefreshLanguage;
+
+        private void RefreshLanguage()
+        {
+            if (pointerActions != null && pointerActions.Length == 4)
+            {
+                pointerActions[0].GetComponentInChildren<Text>().text = GameText.Get("mouse.wait", "Wait");
+                pointerActions[1].GetComponentInChildren<Text>().text = GameText.Get("mouse.pickup", "Pick up");
+                pointerActions[2].GetComponentInChildren<Text>().text = GameText.Get("mouse.aim", "Aim [F]");
+                pointerActions[3].GetComponentInChildren<Text>().text = GameText.Get("mouse.trap", "Place trap");
+            }
+            if (roomHeading != null)
+                roomHeading.text = GameText.Ui(examBarrier != null ? "RECEIVING  /  ENTRY TEST" : "RECEIVING  /  EVACUATION TEST");
+            if (retryLabel != null)
+                retryLabel.text = GameText.Ui("Retry  [R]");
+            if (examObjective != null)
+                examObjective.text = GameText.Get("entry.objective", "Objective   •   Open the evacuation route with the drop plate");
+            if (rules == null)
+                return;
+            RefreshHud();
+            if (!busy)
+                RefreshStatus(new Frame(rules));
+            if (messages.Count == 0)
+                history.text = GameText.Ui("Reach the evacuation gate.");
         }
 
         public void Restart()
@@ -79,24 +117,31 @@ namespace Dandelion.Prototype
                 CellAt(floorSwitch.transform.position), CellAt(plate.position), CellAt(pickup.position), CellAt(exit.position), barrierCell);
             rules.Cue += Record;
             resultPanel.SetActive(false);
-            history.text = "Reach the evacuation gate.";
             Render(new Frame(rules));
-            RefreshHud();
+            RefreshLanguage();
         }
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || busy || !Application.isFocused)
+            if (busy || !Application.isFocused)
                 return;
 
             if (rules.Result != RoomResult.Exploring)
             {
-                if (keyboard.rKey.wasPressedThisFrame)
+                if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
                     Restart();
                 return;
             }
 
+            if (mode == Mode.Explore && MoveByPointer())
+                return;
+            if (keyboard == null)
+            {
+                if (mode != Mode.Explore)
+                    UpdateTargeting(null, Vector2Int.zero);
+                return;
+            }
             if (keyboard.tabKey.wasPressedThisFrame)
             {
                 fast = !fast;
@@ -156,7 +201,8 @@ namespace Dandelion.Prototype
 
         private void UpdateTargeting(Keyboard keyboard, Vector2Int movement)
         {
-            if (keyboard.escapeKey.wasPressedThisFrame)
+            if ((keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ||
+                (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame))
             {
                 SetMode(Mode.Explore);
                 return;
@@ -176,9 +222,64 @@ namespace Dandelion.Prototype
 
             RefreshTarget();
             UpdateInspection();
-            if (keyboard.fKey.wasPressedThisFrame || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame))
+            bool clicked = ClickedRoom();
+            if (clicked)
+            {
+                Vector2Int delta = CellAt(MouseWorld()) - rules.Player;
+                if (delta == Vector2Int.zero)
+                    return;
+                direction = GridGeometry.Direction(delta);
+            }
+            if ((keyboard != null && keyboard.fKey.wasPressedThisFrame) || clicked)
                 Perform(mode == Mode.Aim ? RoomAction.Attack : RoomAction.PlaceTrap, direction);
         }
+
+        private bool ClickedRoom()
+        {
+            if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame)
+                return false;
+            EventSystem events = EventSystem.current;
+            if (events == null)
+                return true;
+            var hits = new List<RaycastResult>();
+            events.RaycastAll(new PointerEventData(events) { position = Mouse.current.position.ReadValue() }, hits);
+            foreach (RaycastResult hit in hits)
+                if (hit.gameObject.GetComponentInParent<Button>() != null)
+                    return false;
+            return true;
+        }
+
+        private bool MoveByPointer()
+        {
+            if (!ClickedRoom())
+                return false;
+            Vector2Int cell = CellAt(MouseWorld());
+            if (cell == rules.Player)
+            {
+                if (CellAt(pickup.position) == cell)
+                    Perform(RoomAction.PickUp);
+                return true;
+            }
+            Vector2Int step = cell - rules.Player;
+            if (GridGeometry.Distance(cell, rules.Player) == 1 && !Blocked(cell))
+            {
+                direction = step;
+                Perform(RoomAction.Move, step);
+            }
+            return true;
+        }
+
+        private void BindPointerActions()
+        {
+            if (pointerActions == null || pointerActions.Length == 0)
+                return;
+            pointerActions[0].onClick.AddListener(() => { if (CanClickAction()) Perform(RoomAction.Wait); });
+            pointerActions[1].onClick.AddListener(() => { if (CanClickAction()) Perform(RoomAction.PickUp); });
+            pointerActions[2].onClick.AddListener(() => { if (CanClickAction()) SetMode(mode == Mode.Aim ? Mode.Explore : Mode.Aim); });
+            pointerActions[3].onClick.AddListener(() => { if (CanClickAction() && rules.HasTrap) SetMode(mode == Mode.PlaceTrap ? Mode.Explore : Mode.PlaceTrap); });
+        }
+
+        private bool CanClickAction() => !busy && rules.Result == RoomResult.Exploring;
 
         private void SetMode(Mode value)
         {
@@ -194,7 +295,7 @@ namespace Dandelion.Prototype
             frames.Clear();
             if (!rules.Act(action, offset))
             {
-                history.text = action == RoomAction.PickUp ? "Stand on the pickup and press E." : "That cell is blocked.";
+                history.text = GameText.Ui(action == RoomAction.PickUp ? "Stand on the pickup and press E." : "That cell is blocked.");
                 return;
             }
 
@@ -211,7 +312,7 @@ namespace Dandelion.Prototype
                 Render(frame);
                 if (!string.IsNullOrEmpty(frame.Message))
                 {
-                    messages.Enqueue(frame.Message);
+                    messages.Enqueue(GameText.Ui(frame.Message));
                     if (messages.Count > 3)
                         messages.Dequeue();
                     history.text = string.Join("\n", messages);
@@ -231,13 +332,15 @@ namespace Dandelion.Prototype
             if (rules.Result == RoomResult.Exploring)
                 yield break;
 
-            resultLabel.text = rules.Result switch
+            resultLabel.text = GameText.Ui(rules.Result switch
             {
                 RoomResult.Escaped when examBarrier != null => "Entry test complete",
                 RoomResult.Escaped => "Evacuation complete",
                 _ => "Shift ended"
-            };
+            });
             resultPanel.SetActive(true);
+            if (examMarker != null)
+                examMarker.gameObject.SetActive(false);
             Finished?.Invoke(rules.Result);
         }
 
@@ -268,30 +371,92 @@ namespace Dandelion.Prototype
                 if (frame.Cue is RoomCue.Damage or RoomCue.Attack)
                     target.SetTile((Vector3Int)frame.Cell, targetTile);
             }
-            status.text = $"HP {frame.PlayerHealth}/10     •     Basic tool     •     Turn {rules.Turn}";
-            if (examPrompt != null)
-                examPrompt.text = ExamHint(frame);
+            RefreshStatus(frame);
         }
 
-        private string ExamHint(Frame frame)
+        private void RefreshStatus(Frame frame)
         {
+            status.text = GameText.Get("entry.status", "HP {0}/10     •     Basic tool     •     Turn {1}", frame.PlayerHealth, rules.Turn);
+            if (examPrompt != null)
+                RefreshExamGuide(frame);
+        }
+
+        private void RefreshExamGuide(Frame frame)
+        {
+            (examTarget, examPrompt.text) = ExamGuide(frame);
+            if (examMarker != null)
+                examMarker.gameObject.SetActive(rules.Result == RoomResult.Exploring);
+        }
+
+        private (Vector2Int Target, string Instruction) ExamGuide(Frame frame)
+        {
+            if (rules.Result == RoomResult.Escaped)
+                return (frame.Player, GameText.Get("entry.step.complete", "Complete   •   The evacuation gate has been reached."));
+            if (rules.Result == RoomResult.Defeated)
+                return (frame.Player, GameText.Get("entry.step.retry", "Press R to reset the room and try the chain again."));
             if (!frame.BarrierIntact)
-                return "Pass the broken barrier and reach the green evacuation marker.";
+            {
+                if (frame.Player.x < examBypassEnd.x)
+                {
+                    if (frame.Player.y == examBypassEntrance.y && frame.CartHealth > 0 && frame.Cart == frame.Player + Vector2Int.right)
+                        return (frame.Cart, GameText.Get("entry.step.tugBlocks", "The tug blocks the aisle. Press Right to strike it, then continue."));
+                    if (frame.Player.y == examBypassEntrance.y)
+                        return (examBypassEnd, GameText.Get("entry.step.followBypass", "Continue right along the upper aisle."));
+                    Vector2Int targetCell = frame.Player.y < examBypassEntrance.y && frame.Player.x <= examBypassEntrance.x
+                        ? examBypassEntrance : examBypassEnd;
+                    return (targetCell, GameText.Get("entry.step.bypass", "Move right, then use the upper aisle to go around the crate and tug."));
+                }
+                return (CellAt(exit.position), GameText.Get("entry.step.exit", "Follow the open aisle to the green evacuation marker."));
+            }
             if (frame.Warning.Length > 0)
-                return "Orange stripes mark the next charge. Press Space and watch what the box hits.";
-            return frame.Player == playerStart
-                ? "Move up into the receiving lane to get the tug's attention."
-                : "Press the cyan floor switch. Its drop plate can break the barrier at the gate.";
+            {
+                int crateIndex = System.Array.IndexOf(frame.Warning, frame.Box);
+                int playerIndex = System.Array.IndexOf(frame.Warning, frame.Player);
+                if (crateIndex >= 0 && (playerIndex < 0 || crateIndex < playerIndex))
+                    return (frame.Box, GameText.Get("entry.step.wait", "Press Space once. The tug will push the crate onto the cyan switch."));
+                if (playerIndex >= 0)
+                    return (FindCover(frame), GameText.Get("entry.step.clear", "Move off the orange cells this turn to avoid the tug's charge."));
+            }
+            if (frame.CartHealth == 0)
+                return (CellAt(floorSwitch.transform.position), GameText.Get("entry.step.switch", "Step on the cyan switch to drop the plate and open the barrier."));
+            if (frame.Player.y == examReceivingCell.y)
+                return (CellAt(floorSwitch.transform.position), GameText.Get("entry.step.lineup", "Wait for the tug to line up with the crate, or step on the cyan switch."));
+            return (examReceivingCell, frame.Player.y < examReceivingCell.y
+                ? GameText.Get("entry.step.enter", "Press W or Up to enter the marked receiving aisle and draw the tug.")
+                : GameText.Get("entry.step.return", "Return to the marked receiving aisle to draw the tug."));
+        }
+
+        private Vector2Int FindCover(Frame frame)
+        {
+            Vector2Int above = frame.Player + Vector2Int.up;
+            if (!Blocked(above) && above != frame.Box && above != frame.Cart && System.Array.IndexOf(frame.Warning, above) < 0)
+                return above;
+            Vector2Int below = frame.Player + Vector2Int.down;
+            if (!Blocked(below) && below != frame.Box && below != frame.Cart && System.Array.IndexOf(frame.Warning, below) < 0)
+                return below;
+            return frame.Player;
+        }
+
+        private void LateUpdate()
+        {
+            if (examMarker == null || !examMarker.gameObject.activeSelf)
+                return;
+
+            Vector3 world = floor.GetCellCenterWorld((Vector3Int)examTarget) + Vector3.up * 0.43f;
+            var marker = examMarker.rectTransform;
+            var parent = (RectTransform)marker.parent;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, roomCamera.WorldToScreenPoint(world), null, out Vector2 point))
+                marker.anchoredPosition = point + Vector2.up * (3f + Mathf.Sin(Time.unscaledTime * 4f) * 3f);
         }
 
         private void RefreshHud()
         {
-            string speed = fast ? "Fast" : "Normal";
             instructions.text = mode switch
             {
-                Mode.Aim => "Aim with direction or mouse  •  F / click strike  •  Esc cancel",
-                Mode.PlaceTrap => "Choose adjacent cell  •  F / click place  •  Esc cancel",
-                _ => $"WASD / arrows / keypad move  •  Space wait  •  F aim  •  E pick up  •  1 trap {(rules.HasTrap ? "(ready)" : "(empty)")}  •  Tab speed ({speed})"
+                Mode.Aim => GameText.Ui("Aim with direction or mouse  •  F / click strike  •  Esc cancel"),
+                Mode.PlaceTrap => GameText.Ui("Choose adjacent cell  •  F / click place  •  Esc cancel"),
+                _ => GameText.Get("entry.controls", "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E pick up  •  1 trap ({0})  •  Tab speed ({1})",
+                    GameText.Ui(rules.HasTrap ? "ready" : "empty"), GameText.Ui(fast ? "Fast" : "Normal"))
             };
         }
 
@@ -310,7 +475,9 @@ namespace Dandelion.Prototype
         private void UpdateInspection()
         {
             bool pointingAtCart = Mouse.current != null && CellAt(MouseWorld()) == rules.Cart && rules.CartHealth > 0;
-            inspection.text = pointingAtCart ? $"Pallet tug  •  HP {rules.CartHealth}/6  •  DEF 0  •  EVA 0%{(target.HasTile((Vector3Int)rules.Cart) ? "  •  Hit 100%" : "")}" : "";
+            inspection.text = pointingAtCart ? GameText.Get("entry.tug", "Pallet tug  •  HP {0}/6  •  DEF 0  •  EVA 0%", rules.CartHealth) : "";
+            if (pointingAtCart && target.HasTile((Vector3Int)rules.Cart))
+                inspection.text += "  •  " + GameText.Get("field.hit", "Hit {0}%", 100);
         }
 
         private Vector2 MouseWorld() => roomCamera.ScreenToWorldPoint(Mouse.current.position.ReadValue());

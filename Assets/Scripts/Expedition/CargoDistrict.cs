@@ -7,14 +7,14 @@ namespace Dandelion.Expedition
         public const int Count = 4;
         public const int Floors = 2;
 
-        public static string Name(CargoDistrict district) => district switch
+        public static string Name(CargoDistrict district) => GameText.Ui(district switch
         {
             CargoDistrict.Receiving => "General receiving",
             CargoDistrict.LiveHolding => "Live holding",
             CargoDistrict.Equipment => "Faulty equipment",
             CargoDistrict.AfterHours => "After-hours inspection",
             _ => "Receiving trial"
-        };
+        });
 
         public static CargoKind Specialty(CargoDistrict district) => district switch
         {

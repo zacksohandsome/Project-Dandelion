@@ -5,6 +5,13 @@ namespace Dandelion.Prototype
 {
     public static class GridKeyboard
     {
+        public static int MenuStep(Keyboard keyboard)
+        {
+            int up = keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame ? 1 : 0;
+            int down = keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame ? 1 : 0;
+            return down - up;
+        }
+
         public static Vector2Int Direction(Keyboard keyboard)
         {
             if (keyboard.numpad7Key.isPressed) return new Vector2Int(-1, 1);

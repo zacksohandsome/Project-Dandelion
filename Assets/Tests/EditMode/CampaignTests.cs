@@ -74,6 +74,62 @@ namespace Dandelion.Tests
         }
 
         [Test]
+        public void SuccessfulEvacuationKeepsUnusedSuppliesAndReclaimsTheResearchSample()
+        {
+            Change(progress =>
+            {
+                progress.trapPocketUnlocked = true;
+                progress.supplyPocketUnlocked = true;
+                return CampaignSupplyStorage.Buy(progress, CargoKind.RecoveryPotion, 1, true);
+            });
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            Assert.That(run.loadout.HasMaterial(CargoKind.RecoveryPotion), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.CounterfeitRecoveryPotion, 1), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.ClipTrap, 1), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.DullingPowder, 1), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.Cloth, 2), Is.True);
+            run.turn = 1;
+            run.result = ExpeditionResult.Evacuated;
+            run.hasTrialDrink = true;
+
+            Assert.That(adapter.Save(run), Is.True);
+            CampaignProgress saved = Read();
+            Assert.That(saved.StoredSupplies, Is.Empty);
+            Assert.That(saved.settlement.deposited.Select(stack => stack.kind), Is.EqualTo(new[] { CargoKind.Cloth }));
+            Assert.That(saved.settlement.carried.Count, Is.EqualTo(4));
+            Assert.That(saved.settlement.hasRecoveredSample, Is.True);
+            Assert.That(saved.settlement.recoveredSample, Is.EqualTo(run.researchFormula));
+
+            ExpeditionState next = Depart(out _);
+            Assert.That(next.loadout.pack.Select(stack => stack.kind),
+                Is.EquivalentTo(new[] { CargoKind.RecoveryPotion, CargoKind.CounterfeitRecoveryPotion }));
+            Assert.That(next.loadout.trapPocket.kind, Is.EqualTo(CargoKind.ClipTrap));
+            Assert.That(next.loadout.supplyPocket.kind, Is.EqualTo(CargoKind.DullingPowder));
+        }
+
+        [Test]
+        public void SuppliesCanBeSoldOrDismantledFromTheSelectedStorage()
+        {
+            Change(progress =>
+            {
+                CampaignSupplyStorage.Deposit(progress, new CargoStack { kind = CargoKind.CounterfeitRecoveryPotion, quantity = 2 });
+                return CampaignSupplyStorage.Move(progress, CargoKind.CounterfeitRecoveryPotion, 1, true) &&
+                    CampaignSupplyStorage.Buy(progress, CargoKind.RecoveryPotion, 2, true);
+            });
+            CampaignProgress before = Read();
+            Change(progress => CampaignSupplyStorage.Trade(progress, CargoKind.RecoveryPotion, 1, true, false));
+            Change(progress => CampaignSupplyStorage.Trade(progress, CargoKind.CounterfeitRecoveryPotion, 1, true, true));
+            Change(progress => CampaignSupplyStorage.Trade(progress, CargoKind.CounterfeitRecoveryPotion, 1, false, true));
+
+            CampaignProgress after = Read();
+            Assert.That(after.credits - before.credits, Is.EqualTo(ItemCatalog.Current.ResalePrice(CargoKind.RecoveryPotion)));
+            Assert.That(after.parts - before.parts, Is.EqualTo(2 * ItemCatalog.Current.DismantleParts(CargoKind.CounterfeitRecoveryPotion)));
+            Assert.That(CampaignSupplyStorage.Count(after.PackedSupplies, CargoKind.RecoveryPotion), Is.EqualTo(1));
+            Assert.That(after.StoredSupplies, Is.Empty);
+            Assert.That(CampaignSupplyStorage.Trade(after, CargoKind.CounterfeitRecoveryPotion, 1, true, true), Is.False);
+        }
+
+        [Test]
         public void DeathConsumesClaimButRetainedInsuranceSurvivesAndUninsuredGearIsLost()
         {
             Change(progress =>

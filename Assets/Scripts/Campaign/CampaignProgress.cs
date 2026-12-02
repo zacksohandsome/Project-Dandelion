@@ -23,7 +23,7 @@ namespace Dandelion.Campaign
         public int springs;
         public int attackRank;
         public int healthRank;
-        public int packCapacity = 6;
+        public int packCapacity = ExpeditionLoadout.InitialCapacity;
         public bool retainUnlocked;
         public bool trapPocketUnlocked;
         public bool supplyPocketUnlocked;
@@ -33,16 +33,36 @@ namespace Dandelion.Campaign
         public int clearCount;
         public int craftRandom;
         public List<Gear> warehouse = new();
+        public List<CargoStack> storedSupplies = new();
+        public List<CargoStack> packedSupplies = new();
+        [SerializeReference] public CargoStack nextTrapPocket;
+        [SerializeReference] public CargoStack nextSupplyPocket;
+        [SerializeReference] public CargoStack nextRetainedSupply;
         public string weaponId;
         public string armorId;
         public string charmId;
         public string spareId;
+        public List<string> packedGear = new();
         public string activeCheckpoint;
         public List<string> dispatchedGear = new();
         public string settledDispatch;
         public string settlementSummary;
+        [SerializeReference] public ExpeditionSettlement settlement;
 
         public bool HasDispatch => !string.IsNullOrEmpty(activeCheckpoint);
+        public List<CargoStack> StoredSupplies => storedSupplies ??= new List<CargoStack>();
+        public List<CargoStack> PackedSupplies => packedSupplies ??= new List<CargoStack>();
+        public List<string> PackedGear => packedGear ??= new List<string>();
+        public int DraftPackUsed => PackedSupplies.Count + PackedGear.Count + (string.IsNullOrEmpty(spareId) ? 0 : 1);
+
+        public bool GearPacked(string id) => !string.IsNullOrEmpty(id) && (spareId == id || PackedGear.Contains(id));
+
+        public void UnpackGear(string id)
+        {
+            if (spareId == id)
+                spareId = null;
+            PackedGear.Remove(id);
+        }
 
         public bool HasCleared(CargoDistrict district) => (clearedDistricts & (1 << (int)district)) != 0;
 
@@ -82,18 +102,41 @@ namespace Dandelion.Campaign
                 attackRank = attackRank,
                 healthRank = healthRank
             };
+            loadout.trapPocket = CopySupply(nextTrapPocket);
+            loadout.supplyPocket = CopySupply(nextSupplyPocket);
+            loadout.retained = CopySupply(nextRetainedSupply);
             Gear spare = Copy(spareId);
             if (spare != null)
                 loadout.AddGear(spare);
+            foreach (string id in PackedGear)
+                loadout.pack.Add(CargoStack.ForGear(Copy(id)));
+            foreach (CargoStack supply in PackedSupplies)
+                loadout.pack.Add(new CargoStack { kind = supply.kind, quantity = supply.quantity });
             return loadout;
+        }
+
+        private static CargoStack CopySupply(CargoStack supply) => supply == null ? null : new CargoStack
+        {
+            kind = supply.kind,
+            quantity = supply.quantity
+        };
+
+        public void ClearCarriedSupplies()
+        {
+            PackedSupplies.Clear();
+            nextTrapPocket = null;
+            nextSupplyPocket = null;
+            nextRetainedSupply = null;
         }
 
         public bool IsValid()
         {
             if (version != 1 || string.IsNullOrEmpty(profileId) || credits < 0 || experience < 0 || cloth < 0 || parts < 0 ||
                 specimens < 0 || straps < 0 || heatCloth < 0 || springs < 0 ||
-                clearCount < 0 || briefedServices is < 0 or > 63 || (clearedDistricts & ~((2 << CargoDistricts.Count) - 2)) != 0 ||
-                revision < 0 || craftRandom == 0 || warehouse == null || dispatchedGear == null)
+                clearCount < 0 || (briefedServices & ~((2 << (int)ServiceRole.Shop) - 1)) != 0 ||
+                (clearedDistricts & ~((2 << CargoDistricts.Count) - 2)) != 0 ||
+                revision < 0 || craftRandom == 0 || warehouse == null || dispatchedGear == null ||
+                (settlement != null && !settlement.IsValid()))
                 return false;
             var ids = new HashSet<string>();
             foreach (Gear item in warehouse)
@@ -101,18 +144,21 @@ namespace Dandelion.Campaign
                 if (item == null || !item.IsValid() || !ids.Add(item.id))
                     return false;
             }
-            if (!ValidSelection(weaponId, GearSlot.Weapon) || !ValidSelection(armorId, GearSlot.Armor) ||
+            if (!StoredSupplies.TrueForAll(ValidSupply) || !PackedSupplies.TrueForAll(ValidSupply) || DraftPackUsed > packCapacity ||
+                !PackedGear.TrueForAll(id => !string.IsNullOrEmpty(id) && ids.Contains(id)) ||
+                !ValidSelection(weaponId, GearSlot.Weapon) || !ValidSelection(armorId, GearSlot.Armor) ||
                 !ValidSelection(charmId, GearSlot.Charm) || (!string.IsNullOrEmpty(spareId) && !ids.Contains(spareId)) ||
                 !PrepareLoadout().IsValid())
                 return false;
             if (!HasDispatch)
                 return dispatchedGear.Count == 0;
             ExpeditionState active = ActiveRun();
-            if (active == null || !active.IsValid() || active.result != ExpeditionResult.Exploring || active.loadout == null)
+            if (active == null || !active.IsValid(allowRebalancedHealth: true) || active.result != ExpeditionResult.Exploring || active.loadout == null)
                 return false;
             return dispatchedGear.TrueForAll(ids.Contains) && new HashSet<string>(dispatchedGear).Count == dispatchedGear.Count;
         }
 
         private bool ValidSelection(string id, GearSlot slot) => string.IsNullOrEmpty(id) || FindGear(id)?.Slot == slot;
+        private static bool ValidSupply(CargoStack item) => item != null && CampaignSupplyStorage.IsSupply(item.kind) && item.IsValid();
     }
 }

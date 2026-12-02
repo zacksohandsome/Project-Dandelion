@@ -6,14 +6,13 @@ namespace Dandelion.Expedition
     public sealed partial class ExpeditionTurns
     {
         private static readonly EnemyBehavior[] DefaultBehavior = { EnemyBehavior.Strike, EnemyBehavior.Pursue };
+        private static readonly ExpeditionFieldBalance DefaultFieldBalance = new();
         private readonly ExpeditionTuning tuning;
 
+        private ExpeditionFieldBalance FieldBalance => tuning != null ? tuning.field : DefaultFieldBalance;
         private bool Tuned => tuning != null && State.mechanismsRevision != 0;
-        private CharmTuning Charm => Tuned && State.loadout?.charm is Gear item ? tuning.ForCharm(item.kind) : null;
         public bool CanUsePowder => Tuned && State.loadout != null &&
             State.loadout.HasMaterial(CargoKind.DullingPowder);
-        public bool HasActiveCharm => State.waitAttackReady || (State.charmStacks > 0 &&
-            (State.charmExpiryTurn == 0 || State.turn < State.charmExpiryTurn));
 
         private void EnemyLogic(EnemyProgress enemy, bool seesPlayer, int range)
         {
@@ -60,7 +59,7 @@ namespace Dandelion.Expedition
             int baseChance = enemy.kind == EnemyKind.Shawarma ? 40 : 0;
             if (!Tuned)
                 return baseChance;
-            int reduction = enemy.dazedUntilTurn > State.turn ? tuning.powderReduction : 0;
+            int reduction = enemy.dazedUntilTurn > State.turn ? enemy.evasionPenalty : 0;
             return Mathf.Clamp((tuning.ForEnemy(enemy.kind)?.evasion ?? baseChance) - reduction, 0, 50);
         }
 
@@ -79,11 +78,12 @@ namespace Dandelion.Expedition
         {
             if (Tuned && State.Roll(100) < Mathf.Clamp(tuning.playerEvasion, 0, 50))
             {
-                Message = $"You dodged the {Name(enemy.kind).ToLowerInvariant()}.";
-                Emit(RoomCue.Evade, State.player, Message, silent: true);
+                var dodge = new JournalPhrase(JournalPhraseKind.PlayerDodged, JournalSubject.Enemy(enemy.kind));
+                Message = dodge.Present("");
+                Emit(RoomCue.Evade, State.player, "", silent: true, phrase: dodge);
             }
             else
-                HurtPlayer(Name(enemy.kind), damage);
+                HurtPlayer(JournalSubject.Enemy(enemy.kind), damage);
         }
 
         public bool CanUsePowderAt(Vector2Int target) => CanUsePowder && GridGeometry.Distance(State.player, target) == 1 &&
@@ -96,51 +96,14 @@ namespace Dandelion.Expedition
                 Message = "Choose a visible enemy next to you for dulling powder.";
                 return false;
             }
-            EnemyProgress enemy = EnemyAt(target);
+            EnemyKind targetKind = EnemyAt(target).kind;
             State.loadout.SpendMaterial(CargoKind.DullingPowder);
-            enemy.dazedUntilTurn = State.turn + Mathf.Max(1, tuning.powderTurns) + 1;
-            Message = $"{Name(enemy.kind)} has reduced evasion.";
-            Emit(RoomCue.PickUp, target, Message, silent: true);
+            ApplyItemEffects(ItemCatalog.Current.Effects(CargoKind.DullingPowder), ItemEffectTrigger.Use,
+                target, "Dulling powder");
+            Message = GameText.Get("field.powderUsed", "Used {0} on {1}.",
+                CargoStack.MaterialName(CargoKind.DullingPowder), Name(targetKind));
+            Emit(RoomCue.PickUp, target, Message, silent: true, item: new ExpeditionItemChange(CargoKind.DullingPowder, -1));
             return true;
-        }
-
-        private void ClearCharm()
-        {
-            State.charmStacks = 0;
-            State.charmExpiryTurn = 0;
-        }
-
-        private void TriggerCharm(CharmTrigger trigger)
-        {
-            CharmTuning effect = Charm;
-            if (effect == null || effect.trigger != trigger)
-                return;
-            bool active = HasActiveCharm;
-            State.charmStacks = Mathf.Min(Mathf.Clamp(effect.stackCap, 1, 8), (active ? State.charmStacks : 0) + 1);
-            if (!active || effect.refreshOnTrigger)
-                State.charmExpiryTurn = effect.durationTurns > 0 ? State.turn + effect.durationTurns + 1 : 0;
-        }
-
-        private float CharmStrength(CharmEffect expectedEffect)
-        {
-            CharmTuning effect = Charm;
-            if (!HasActiveCharm || effect == null || effect.effect != expectedEffect)
-                return 0f;
-            return (effect.strength + (int)State.loadout.charm.rarity * effect.rarityIncrease) * State.charmStacks;
-        }
-
-        private int ConsumeAttackBonus()
-        {
-            if (Tuned)
-            {
-                int bonus = Mathf.RoundToInt(CharmStrength(CharmEffect.NextAttack));
-                if (Charm?.effect == CharmEffect.NextAttack)
-                    ClearCharm();
-                return bonus;
-            }
-            int legacy = State.waitAttackReady ? State.loadout?.charm?.AttackAfterWaiting ?? 0 : 0;
-            State.waitAttackReady = false;
-            return legacy;
         }
     }
 }

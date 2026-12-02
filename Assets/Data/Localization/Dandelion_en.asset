@@ -1,0 +1,2932 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Dandelion_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 6013ce756f58b6c488ba8101402f72ba, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1534619648
+    m_Localized: Holy Crowbar of Physics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589145600
+    m_Localized: The receiving department's standard-issue crowbar. It proves the
+      law of leverage one stubborn crate at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593339904
+    m_Localized: Retrieval pole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593339905
+    m_Localized: A long hook for reaching across a gap or poking something you'd
+      rather keep at arm's length.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534208
+    m_Localized: Clearing rake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534209
+    m_Localized: The wide head clears an aisle in one sweep. The noise tells the
+      next aisle, too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534210
+    m_Localized: Holy Vest of Physics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534211
+    m_Localized: Newton provides the reaction. The padding makes it a little less
+      personal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534212
+    m_Localized: Crew badge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534213
+    m_Localized: Clock in, take a breath, then make the next swing count.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534214
+    m_Localized: Heat-resistant apron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534215
+    m_Localized: Originally issued for hot freight. The floor presses never read
+      the memo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534216
+    m_Localized: Link charm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534217
+    m_Localized: A short chain that rattles whenever a heavy press starts a chain
+      reaction.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534218
+    m_Localized: Cloth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534219
+    m_Localized: Salvaged fabric for expanding the field pack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534220
+    m_Localized: Parts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534221
+    m_Localized: A mix of salvageable metal used for workshop crafting and upgrades.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534222
+    m_Localized: Specimen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534223
+    m_Localized: A sealed field sample for boosting workshop recipes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534224
+    m_Localized: Strap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534225
+    m_Localized: A rolled cargo strap from general receiving.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534226
+    m_Localized: Heat-resistant cloth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534227
+    m_Localized: A heat-resistant textile recovered from live holding.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534228
+    m_Localized: Spring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534229
+    m_Localized: A machine spring recovered from the faulty equipment district.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534230
+    m_Localized: Clip trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534231
+    m_Localized: A spring-loaded trap you can place on an adjacent tile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534232
+    m_Localized: Dulling powder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534233
+    m_Localized: Aim at a visible enemy in an adjacent tile to use it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534234
+    m_Localized: Common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534235
+    m_Localized: Uncommon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534236
+    m_Localized: Rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534237
+    m_Localized: "{0}/{1}   {2}\n{3} \xB7 {4} \xB7 {5}\nATK {6}   \u2022   DEF {7}  
+      \u2022   HP +{8}   \u2022   Value {9}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534238
+    m_Localized: Direct protection {0:P0} / floor hazards {1:P0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534239
+    m_Localized: 'Wait: +{0} damage on the next attack.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534240
+    m_Localized: Heavy press chain damage +{0:P0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534241
+    m_Localized: "Equipped \xB7 {0} / {1} / {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534242
+    m_Localized: Backpack {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534243
+    m_Localized: "{0} Zenn   \u2022   {1} XP   \u2022   {2} cloth   \u2022   {3}
+      parts   \u2022   {4} specimens"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534244
+    m_Localized: "{0}  \u2022  F{1}  \u2022  HP {2}/{3}  \u2022  {4} vouchers  \u2022 
+      Turn {5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534245
+    m_Localized: "Blueprint \xB7 {0}\n{1}\nOrdinary \xB7 2 parts \xB7 {2}\nBoosted
+      \xB7 2 parts + 1 specimen \xB7 {3}\n{4}\n{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534246
+    m_Localized: '{0}% common / {1}% uncommon / {2}% rare'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534247
+    m_Localized: PROJECT DANDELION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534248
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534249
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534250
+    m_Localized: Receiving depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534251
+    m_Localized: The campaign profile could not be opened.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534252
+    m_Localized: Back to Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534253
+    m_Localized: A dispatch is in progress. Continue from the last completed turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534254
+    m_Localized: Your shift is ready at the receiving depot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534255
+    m_Localized: Your entry test is still in progress.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534256
+    m_Localized: Start a shift at the underground returns center.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534257
+    m_Localized: The campaign profile could not be read.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534258
+    m_Localized: Recover previous save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534259
+    m_Localized: Recover the previous depot profile?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534260
+    m_Localized: Recovery could not be saved. You can retry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534261
+    m_Localized: New game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534262
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534263
+    m_Localized: Replace the current campaign with a new game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534264
+    m_Localized: The new campaign could not be saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534265
+    m_Localized: The dispatcher can send you to the receiving floors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534266
+    m_Localized: Salvage research unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534267
+    m_Localized: Continue dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534268
+    m_Localized: Abandon dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534269
+    m_Localized: Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534270
+    m_Localized: Dispatcher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534271
+    m_Localized: Warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534272
+    m_Localized: Insurance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534273
+    m_Localized: Insurance desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534274
+    m_Localized: Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534275
+    m_Localized: Training & storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534276
+    m_Localized: Replay entry test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534277
+    m_Localized: Switch district
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534278
+    m_Localized: Switch difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534279
+    m_Localized: Depart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534280
+    m_Localized: Change loadout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534281
+    m_Localized: "Cleared \xB7 available for another dispatch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534282
+    m_Localized: Available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534283
+    m_Localized: Easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534284
+    m_Localized: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534285
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534286
+    m_Localized: Weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534287
+    m_Localized: Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534288
+    m_Localized: Charm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534289
+    m_Localized: Spare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534290
+    m_Localized: Unarmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534291
+    m_Localized: Empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534292
+    m_Localized: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534293
+    m_Localized: Equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534294
+    m_Localized: Packed as spare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534295
+    m_Localized: In storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534296
+    m_Localized: Insured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534297
+    m_Localized: Uninsured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534298
+    m_Localized: Equip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534299
+    m_Localized: Unequip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534300
+    m_Localized: Leave spare at depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534301
+    m_Localized: Pack as spare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534302
+    m_Localized: Sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534303
+    m_Localized: Dismantle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534304
+    m_Localized: Request basic tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534305
+    m_Localized: The warehouse is empty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534306
+    m_Localized: Insure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534307
+    m_Localized: Next blueprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534308
+    m_Localized: Craft ordinary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534309
+    m_Localized: Craft with specimen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534310
+    m_Localized: Upgrade selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534311
+    m_Localized: No upgrade available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534312
+    m_Localized: Previous gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534313
+    m_Localized: Next gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534314
+    m_Localized: Back to depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534315
+    m_Localized: Field pockets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534316
+    m_Localized: Trap pocket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534317
+    m_Localized: Supply pocket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534318
+    m_Localized: Back to training
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534319
+    m_Localized: Retained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534320
+    m_Localized: Charm active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534321
+    m_Localized: That cargo action is unavailable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534322
+    m_Localized: "\u2191 \u2193 select  \u2022  Tab close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534323
+    m_Localized: "\u2191 \u2193 select  \u2022  E equip  \u2022  P swap with retained 
+      \u2022  Delete discard  \u2022  Tab close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534324
+    m_Localized: "\u2191 \u2193 select  \u2022  E equip  \u2022  Delete discard 
+      \u2022  Tab close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534325
+    m_Localized: "WASD / arrows / keypad move  \u2022  Space wait  \u2022  F aim 
+      \u2022  E interact  \u2022  1 trial drink  \u2022  Q menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534326
+    m_Localized: "WASD move  \u2022  F / click aim  \u2022  E interact  \u2022  M
+      map  \u2022  L log  \u2022  Tab backpack  \u2022  F1 controls  \u2022  Q depot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534327
+    m_Localized: General receiving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534328
+    m_Localized: Live holding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534329
+    m_Localized: Faulty equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534330
+    m_Localized: After-hours inspection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534331
+    m_Localized: Receiving trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534332
+    m_Localized: Four-legged chicken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534333
+    m_Localized: Pallet tug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534334
+    m_Localized: Live shawarma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534335
+    m_Localized: Giant shawarma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534336
+    m_Localized: Freight robot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534337
+    m_Localized: Abandon this dispatch? Insurance and the retained slot will settle
+      as a loss.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534338
+    m_Localized: "The policy survives evacuation. A death claim consumes it. Retained cargo takes priority."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534339
+    m_Localized: Picked-up clip traps and dulling powder fill their own pockets first.
+      Each unlocked pocket holds one stack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534340
+    m_Localized: That action is unavailable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534341
+    m_Localized: Save failed. Choose the action again to retry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534342
+    m_Localized: Dispatch closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728512
+    m_Localized: Loadout updated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728513
+    m_Localized: Spare updated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728514
+    m_Localized: Gear sold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728515
+    m_Localized: Parts recovered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728516
+    m_Localized: Basic tool issued.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728517
+    m_Localized: Policy active.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728518
+    m_Localized: Upgrade saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728519
+    m_Localized: Crafted gear added to the warehouse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728520
+    m_Localized: Attack increased.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728521
+    m_Localized: Max health increased.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728522
+    m_Localized: Backpack expanded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728523
+    m_Localized: Retained slot unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728524
+    m_Localized: Trap pocket unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728525
+    m_Localized: Supply pocket unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728526
+    m_Localized: Attack at cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728527
+    m_Localized: Health at cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728528
+    m_Localized: Pack at cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728529
+    m_Localized: "Unlock retained \xB7 3 cloth + 10 Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728530
+    m_Localized: "Trap pocket \xB7 unlocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728531
+    m_Localized: "Supply pocket \xB7 unlocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728532
+    m_Localized: Recover floor {0}, turn {1}?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728533
+    m_Localized: "Dispatch in progress \xB7 Floor {0} \xB7 Turn {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728534
+    m_Localized: "{0} \xB7 {1}\nWeapon  {2}\nArmor  {3}   /   Charm  {4}\nSpare 
+      {5}\nHP {6}   \u2022   ATK {7}   \u2022   DEF {8}   \u2022   Pack {9}\nRegional
+      cargo: {10}.\n{11}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728535
+    m_Localized: Sell {0} for {1} Zenn?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728536
+    m_Localized: Dismantle {0} for {1} parts?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728537
+    m_Localized: "Insure \xB7 {0} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728538
+    m_Localized: "Upgrade to +{0} / +{1} \xB7 {2} parts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728539
+    m_Localized: '{0} Zenn premium top-up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728540
+    m_Localized: Craft {0} for {1} parts and {2} specimens?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728541
+    m_Localized: Craft {0} for {1} parts?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728542
+    m_Localized: "Field training \xB7 ATK +{0} / HP +{1}\nBackpack \xB7 {2} slots\nRetained
+      slot \xB7 {3}\nRegional stock \xB7 {4} straps / {5} heat-resistant cloth /
+      {6} springs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728543
+    m_Localized: "Train attack \xB7 {0} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728544
+    m_Localized: "Train health \xB7 {0} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728545
+    m_Localized: "Expand pack \xB7 {0} cloth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728546
+    m_Localized: "Unlock trap pocket \xB7 {0} parts + {1} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728547
+    m_Localized: "Unlock supply pocket \xB7 {0} cloth + {1} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728548
+    m_Localized: Unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728549
+    m_Localized: Recovery salts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728550
+    m_Localized: Rush tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728551
+    m_Localized: Glide tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728552
+    m_Localized: no side effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728553
+    m_Localized: slides on the next {0} moves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728554
+    m_Localized: "{0} \xB7 +{1} HP \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728555
+    m_Localized: Evacuate from General receiving.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728556
+    m_Localized: Evacuate from Live holding.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728557
+    m_Localized: Evacuate from Live holding with the giant shawarma's salvage tool.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728558
+    m_Localized: Unavailable district.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477153681408
+    m_Localized: UNDERGROUND RETURNS CENTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207360
+    m_Localized: Recovering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207361
+    m_Localized: Charging
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207362
+    m_Localized: Pursuing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207363
+    m_Localized: Patrolling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207364
+    m_Localized: Evasion reduced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207365
+    m_Localized: Hit {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207366
+    m_Localized: "{0}  \u2022  HP {1}/{2}  \u2022  DEF {3}  \u2022  EVA {4}%  \u2022 
+      {5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207367
+    m_Localized: EXPEDITION TRIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207368
+    m_Localized: Slide {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207369
+    m_Localized: "{0}  \u2022  ATK {1} / DEF {2}{3}  \u2022  {4}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401664
+    m_Localized: Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401665
+    m_Localized: Invalid target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401666
+    m_Localized: "{0}  \u2022  Aim with mouse or directions  \u2022  {1} / Enter
+      / click confirm  \u2022  Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401667
+    m_Localized: Interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401668
+    m_Localized: "\u2191 \u2193 select  \u2022  Enter / E confirm  \u2022  Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401669
+    m_Localized: "Controls\nWASD / arrows move  \xB7  Space wait\nF or click to aim 
+      \xB7  Right click / Esc cancel\nE interact  \xB7  M map  \xB7  Tab backpack\nL
+      combat log  \xB7  F2 feedback speed\nPress a number to change its binding:\n{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401670
+    m_Localized: "1\u20133 change shortcut  \u2022  F1 / Esc close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401671
+    m_Localized: No {0} is available for slot {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401672
+    m_Localized: Trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401673
+    m_Localized: Powder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595968
+    m_Localized: Trial drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595969
+    m_Localized: '{0}  /  Floor {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595970
+    m_Localized: "<color=#fac462>■</color> You\n<color=#6ed688>■</color> Lift / exit\n<color=#30948c>■</color> Safe area\n<color=#ff7379>□</color> Enemy\n<color=#7cdbff>■</color> Ground loot\n<color=#cda0ff>◆</color> Placed trap\n<color=#ffb25c>■</color> Hazard / mechanism\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595971
+    m_Localized: M / Esc  Close map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595972
+    m_Localized: sign only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595973
+    m_Localized: 'Door sign: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595974
+    m_Localized: Arrival bay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595975
+    m_Localized: Containment hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595976
+    m_Localized: Equipment hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595977
+    m_Localized: Inspection hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595978
+    m_Localized: Live freight pens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595979
+    m_Localized: Receiving hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595980
+    m_Localized: Service passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595981
+    m_Localized: Upper passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595982
+    m_Localized: "Supply station · safe area"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965508415488
+    m_Localized: "Upgrade target {0}/{1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192704
+    m_Localized: RECEIVING  /  ENTRY TEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192705
+    m_Localized: RECEIVING  /  EVACUATION TEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192706
+    m_Localized: 'Retry  [R]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192707
+    m_Localized: Continue to depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192708
+    m_Localized: "Save failed \u00b7 select Continue again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192709
+    m_Localized: Reach the evacuation gate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192710
+    m_Localized: Stand on the pickup and press E.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192711
+    m_Localized: That cell is blocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192712
+    m_Localized: Entry test complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192713
+    m_Localized: Evacuation complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192714
+    m_Localized: Shift ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192715
+    m_Localized: "HP {0}/10     \u2022     Basic tool     \u2022     Turn {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192716
+    m_Localized: Pass the broken barrier and reach the green evacuation marker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192717
+    m_Localized: Orange stripes mark the next charge. Press Space and watch what
+      the box hits.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192718
+    m_Localized: Move up into the receiving lane to get the tug's attention.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192719
+    m_Localized: Press the cyan floor switch. Its drop plate can break the barrier
+      at the gate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192720
+    m_Localized: "Aim with direction or mouse  \u2022  F / click strike  \u2022 
+      Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192721
+    m_Localized: "Choose adjacent cell  \u2022  F / click place  \u2022  Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192722
+    m_Localized: "WASD / arrows / keypad move  \u2022  Space wait  \u2022  F aim 
+      \u2022  E pick up  \u2022  1 trap ({0})  \u2022  Tab speed ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192723
+    m_Localized: ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192724
+    m_Localized: empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192725
+    m_Localized: Fast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192726
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192727
+    m_Localized: "Pallet tug  \u2022  HP {0}/6  \u2022  DEF 0  \u2022  EVA 0%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192728
+    m_Localized: Evacuated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192729
+    m_Localized: Trap picked up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192730
+    m_Localized: Trap placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192731
+    m_Localized: Box moved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192732
+    m_Localized: Cart is winding up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192733
+    m_Localized: Floor switch pressed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192734
+    m_Localized: Press dropped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192735
+    m_Localized: The drop plate broke the barrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192736
+    m_Localized: Trap triggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192737
+    m_Localized: Basic attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192738
+    m_Localized: Cart charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192739
+    m_Localized: Drop plate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192740
+    m_Localized: you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192741
+    m_Localized: cart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192742
+    m_Localized: "{0} \u2192 {1} \u2212{2} HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192743
+    m_Localized: "Mara \xB7 Dispatch supervisor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192744
+    m_Localized: "Check the route sheet and look over your gear before you sign out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192745
+    m_Localized: Pick today's route. I'll keep the board updated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192746
+    m_Localized: "Emi \xB7 Warehouse quartermaster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192747
+    m_Localized: Choose a tool and protective gear here. If you can spare the backpack
+      room, take a backup.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192748
+    m_Localized: Everything that made it out is on the shelf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192749
+    m_Localized: "Nell \xB7 Insurance clerk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192750
+    m_Localized: Take out a policy before leaving. Emergency recovery returns insured
+      gear once; the claim uses up the policy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192751
+    m_Localized: Paperwork first. Then I'd like you to come back in one piece.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192752
+    m_Localized: "Rosa \xB7 Workshop mechanic"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192753
+    m_Localized: I can make gear from parts. Extra material changes the rarity odds.
+      Check the preview before you commit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192754
+    m_Localized: Let me see what you've dragged in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192755
+    m_Localized: "Iris \u00b7 Fitness coach"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192756
+    m_Localized: "Use XP to train for your next dispatch. Cloth expands your pack, and unlocked field pockets hold traps and supplies."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192757
+    m_Localized: "Ready for another set? Check your carrying slots before heading out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192758
+    m_Localized: "Kit \xB7 Field researcher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192759
+    m_Localized: One free sample for this dispatch. Read the effect before taking
+      it; any unused dose comes back at the exit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192760
+    m_Localized: The label tells you what I know. There's one dose left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192761
+    m_Localized: "The dispatch checkpoint could not be loaded. Press Q to return to the depot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192762
+    m_Localized: Q depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192763
+    m_Localized: "Save failed. R retry this checkpoint  \u2022  Q return to the last saved turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192764
+    m_Localized: The last completed save is still available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192765
+    m_Localized: Two-floor trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192766
+    m_Localized: "A / B layout  \u2022  X difficulty  \u2022  Enter new run  \u2022  C continue  \u2022  P previous checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192767
+    m_Localized: No compatible previous checkpoint could be restored.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192768
+    m_Localized: No previous checkpoint is available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192769
+    m_Localized: Press P to restore turn {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192770
+    m_Localized: Saved at turn {0}, floor {1}. Press C to continue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192771
+    m_Localized: Latest checkpoint is unreadable. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192772
+    m_Localized: Latest checkpoint uses a different version. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192773
+    m_Localized: Select a layout and difficulty, then press Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192774
+    m_Localized: 'Start another expedition?
+
+
+      Enter confirms and replaces the
+      incomplete run. Esc cancels.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192775
+    m_Localized: 'Layout {0}   /   {1}
+
+
+      {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192776
+    m_Localized: "Evacuated. {0} XP and {1} Zenn.{2} Press Q."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192777
+    m_Localized: Salvage tool recovered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192778
+    m_Localized: Defeated. {0} XP earned. Press Q.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192779
+    m_Localized: "Researcher offers a free drink \xB7 {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192780
+    m_Localized: "{0}: E trades {1} vouchers to recover up to {2} HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192781
+    m_Localized: E packs {0} from this marker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192782
+    m_Localized: "Trial drink ready \xB7 {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192783
+    m_Localized: Receiving clerk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192784
+    m_Localized: Animal handler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192785
+    m_Localized: Maintenance technician
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192786
+    m_Localized: Night inspector
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192787
+    m_Localized: Supply attendant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192788
+    m_Localized: "The salvage tool is on the boss's last tile. Stand there and press E to recover it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192789
+    m_Localized: E collects the field supply.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192790
+    m_Localized: The boss gate is one-way. The final exit works while the boss is
+      alive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192791
+    m_Localized: E collects vouchers on the yellow marker. The green marker is the
+      lift.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192792
+    m_Localized: Use either side of the cargo shelves to reach the evacuation marker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192793
+    m_Localized: Collect field supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192794
+    m_Localized: Recover salvage tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192795
+    m_Localized: Collect 6 vouchers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192796
+    m_Localized: Pack 3 cloth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192797
+    m_Localized: Pack encounter material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192798
+    m_Localized: "Buy supply pack \xB7 4 vouchers \xB7 +3 HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192799
+    m_Localized: Pack {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192800
+    m_Localized: "Researcher \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192801
+    m_Localized: "Combat feedback \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192802
+    m_Localized: Combat log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192803
+    m_Localized: No events this dispatch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192804
+    m_Localized: "W / \u2191 older  \u2022  S / \u2193 newer  \u2022  L / Esc close 
+      \u2022  Feedback {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192805
+    m_Localized: "{0} \u2212{1} HP \xB7 \xD7{2:0.##}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192806
+    m_Localized: Find the freight lift. The supply station is marked in cyan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192807
+    m_Localized: Restored the last complete turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192808
+    m_Localized: Cargo discarded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192809
+    m_Localized: Retained stack updated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387008
+    m_Localized: Equipment changed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387009
+    m_Localized: Took the freight lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387010
+    m_Localized: The gate ahead is one-way. You can evacuate while the boss is still
+      active.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387011
+    m_Localized: Freight lift arrived. Follow the green evacuation marker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387012
+    m_Localized: That way is blocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387013
+    m_Localized: The crate cannot move that way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387014
+    m_Localized: The strike hits nothing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387015
+    m_Localized: Heavy switch pressed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387016
+    m_Localized: Heavy press released
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387017
+    m_Localized: The heavy press fired.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387018
+    m_Localized: Choose a visible enemy next to you for dulling powder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387019
+    m_Localized: Crate moved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387020
+    m_Localized: Crate moved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387021
+    m_Localized: Decoy triggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387022
+    m_Localized: The backpack is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387023
+    m_Localized: Packed dulling powder. Press G to target a nearby enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387024
+    m_Localized: Packed a clip trap. Press T to choose a tile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387025
+    m_Localized: A clip trap cannot be placed there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387026
+    m_Localized: Clip trap placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387027
+    m_Localized: Clip trap placed. It can hit either side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387028
+    m_Localized: Switch pressed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387029
+    m_Localized: Drop plate released
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387030
+    m_Localized: Switch pressed. The drop plate fired.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387031
+    m_Localized: Clip trap triggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387032
+    m_Localized: Clip trap triggered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387033
+    m_Localized: Nothing to collect or trade here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387034
+    m_Localized: Packed 3 cloth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387035
+    m_Localized: Recovered the giant shawarma's salvage tool.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387036
+    m_Localized: Collected 6 vouchers and packed 3 cloth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387037
+    m_Localized: Collected 6 supply vouchers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387038
+    m_Localized: Packed material from the encounter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387039
+    m_Localized: A supply pack costs 4 vouchers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387040
+    m_Localized: Health is already full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387041
+    m_Localized: Bought and used a supply pack. Restored up to 3 HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221230034944
+    m_Localized: Choose a district and difficulty, check your loadout, then depart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977984
+    m_Localized: Check stored gear, change your loadout, or sell and dismantle equipment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977985
+    m_Localized: Check coverage and insure gear before a dispatch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977986
+    m_Localized: Craft new gear from salvaged materials or upgrade equipment you
+      own.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977987
+    m_Localized: Train attack or health, expand the backpack, and unlock field pockets.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977988
+    m_Localized: Practice movement, waiting, and using the drop plate to clear the
+      exit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977989
+    m_Localized: Return to the title screen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977990
+    m_Localized: Resume the current dispatch from the last completed turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977991
+    m_Localized: End the current dispatch and settle it as a loss.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284167331840
+    m_Localized: Craft equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109056
+    m_Localized: Upgrade equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109057
+    m_Localized: Back to blueprints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109058
+    m_Localized: Choose a piece of equipment you own, then improve it with parts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109059
+    m_Localized: Return to the receiving depot services.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109060
+    m_Localized: "{0}\nIn stock \xB7 {1} parts / {2} specimens\nOrdinary \xB7 {3}
+      parts\n{4}\nBoosted \xB7 {3} parts + {6} specimens\n{5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413636444160
+    m_Localized: "Stored \xB7 {0} gear / {1} material types"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221376
+    m_Localized: "Equipment \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221377
+    m_Localized: Material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221378
+    m_Localized: Backpack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221379
+    m_Localized: E use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221380
+    m_Localized: E equip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221381
+    m_Localized: P swap with retained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221382
+    m_Localized: Delete discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36292452184064
+    m_Localized: "W/S or \u2191/\u2193 select  \u2022  Enter / E confirm  \u2022 
+      Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36292468961280
+    m_Localized: "W/S or \u2191/\u2193 select  \u2022  Tab close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203664728064
+    m_Localized: HP {0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203681505280
+    m_Localized: Low health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203681505281
+    m_Localized: "{0} \xB7 F{1}   \u2022   {2} vouchers   \u2022   Turn {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203681505282
+    m_Localized: "ATK {0} \xB7 DEF {1} \xB7 HP +{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203681505283
+    m_Localized: "Loadout \xB7 ATK {0} / DEF {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38418184171520
+    m_Localized: "Picked up {0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38418196754432
+    m_Localized: "Used {0} \xD7{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38418196754433
+    m_Localized: Turn {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972415070208
+    m_Localized: Successful evacuation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458816
+    m_Localized: "Evacuated \u00b7 +{0} XP \u00b7 +{1} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458817
+    m_Localized: "Shift lost \xB7 +{0} XP \xB7 {1} claims \xB7 {2} gear lost"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458818
+    m_Localized: retained {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458819
+    m_Localized: "+{0} XP   \u2022   +{1} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458820
+    m_Localized: Deposited cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458821
+    m_Localized: No new cargo deposited.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458822
+    m_Localized: Trial complete.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458823
+    m_Localized: Return to trial menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853080498176
+    m_Localized: Attacked with {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275392
+    m_Localized: '{0} dodged.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275393
+    m_Localized: You dodged {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275394
+    m_Localized: '{0} is winding up'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275395
+    m_Localized: '{0} charged'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275396
+    m_Localized: '{0} is recovering'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275397
+    m_Localized: "{0} \u2192 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275398
+    m_Localized: Used {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275399
+    m_Localized: '{0} is winding up. Dodge the marked tiles.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275400
+    m_Localized: '{0} loses {1} HP.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275401
+    m_Localized: '{0} defeated. +{1} XP.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275402
+    m_Localized: '{0} hits you for {1} HP.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275403
+    m_Localized: '{0} has reduced evasion.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275404
+    m_Localized: "Trial drink acquired \xB7 {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275405
+    m_Localized: unarmed strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275406
+    m_Localized: Floor hazard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275407
+    m_Localized: Heavy press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275408
+    m_Localized: Decoy supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275409
+    m_Localized: Clip trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275410
+    m_Localized: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275411
+    m_Localized: Moved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041789960192
+    m_Localized: "Objective   \u2022   Open the evacuation route with the drop plate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931712
+    m_Localized: "Complete   \u2022   The evacuation gate has been reached."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931713
+    m_Localized: Press R to reset the room and try the chain again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931714
+    m_Localized: Move right, then use the upper aisle to go around the crate and
+      tug.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931715
+    m_Localized: Follow the open aisle to the green evacuation marker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931716
+    m_Localized: Press Space once. The tug will push the crate onto the cyan switch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931717
+    m_Localized: Move off the orange cells this turn to avoid the tug's charge.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931718
+    m_Localized: Step on the cyan switch to drop the plate and open the barrier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931719
+    m_Localized: Wait for the tug to line up with the crate, or step on the cyan
+      switch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931720
+    m_Localized: Press W or Up to enter the marked receiving aisle and draw the tug.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931721
+    m_Localized: Return to the marked receiving aisle to draw the tug.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68425921097728
+    m_Localized: The tug blocks the aisle. Press Right to strike it, then continue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68425988206592
+    m_Localized: Continue right along the upper aisle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69339935436800
+    m_Localized: "Unlock retained \xB7 {0} cloth + {1} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416032030720
+    m_Localized: Used {0} on {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945280
+    m_Localized: Gear effect active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945281
+    m_Localized: +{0} HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945282
+    m_Localized: "\u2212{0} enemy evasion for {1} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945283
+    m_Localized: '{0} damage on the target tile'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945284
+    m_Localized: 'When triggered: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945285
+    m_Localized: When equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945286
+    m_Localized: After waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945287
+    m_Localized: On direct hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945288
+    m_Localized: When a switch fires
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945289
+    m_Localized: +{0} damage on the next attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139584
+    m_Localized: +{0:P0} chain damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139585
+    m_Localized: " \xB7 {0} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139586
+    m_Localized: " \xB7 up to {0} stacks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139587
+    m_Localized: '{0}: {1}{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139588
+    m_Localized: ' (while wounded)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139589
+    m_Localized: ' (at half HP or lower)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607237103616
+    m_Localized: No blueprints are available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607291629568
+    m_Localized: "Common +0 \xB7 ATK {0} / DEF {1} / HP +{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823872
+    m_Localized: Glide tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823873
+    m_Localized: Recovery salts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823874
+    m_Localized: Rush tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823875
+    m_Localized: The label recommends shoes with a good grip.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823876
+    m_Localized: The researcher calls the taste a minor setback.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823877
+    m_Localized: "The researcher wrote \u201Cindoor use\u201D on the cap, then crossed
+      it out."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823878
+    m_Localized: Collect {0} vouchers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823879
+    m_Localized: Pack {0} cloth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823880
+    m_Localized: "Buy supply pack \xB7 {0} vouchers \xB7 +{1} HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823881
+    m_Localized: A supply pack costs {0} vouchers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823882
+    m_Localized: Collected {0} supply vouchers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823883
+    m_Localized: Bought and used a supply pack. Restored up to {0} HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248033579008
+    m_Localized: Choose an assignment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248096493568
+    m_Localized: Manage stored gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248096493569
+    m_Localized: Craft and upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248096493570
+    m_Localized: Protect your gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248096493571
+    m_Localized: Train and expand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887174205440
+    m_Localized: Choose whether to craft a new piece of gear or upgrade equipment
+      you already own.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731392
+    m_Localized: Ready to craft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731393
+    m_Localized: Materials needed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731394
+    m_Localized: Blueprints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731395
+    m_Localized: Choose equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731396
+    m_Localized: Review crafting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731397
+    m_Localized: Back to workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731398
+    m_Localized: "Confirm crafting \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731399
+    m_Localized: Confirm boosted craft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731400
+    m_Localized: Confirm ordinary craft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103449861058560
+    m_Localized: Boosted recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103449911390208
+    m_Localized: Ordinary recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103449911390209
+    m_Localized: "{0}  {1}/{2}  \xB7  missing {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103449911390210
+    m_Localized: '{0}  {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385148907520
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073344
+    m_Localized: Equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073345
+    m_Localized: Items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073346
+    m_Localized: Materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073347
+    m_Localized: "Warehouse {0} \xB7 packed {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073348
+    m_Localized: "Warehouse \xB7 {0} entries"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073349
+    m_Localized: Nothing in this category.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073350
+    m_Localized: Pack 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073351
+    m_Localized: Store 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948620095488
+    m_Localized: "{0} \xB7 {1}\nEquipped \xB7 {2} / {3} / {4}\nHP {5} \xB7 ATK {6}
+      \xB7 DEF {7}\nExpedition pack {8}/{9} \xB7 {10}\nRegional cargo: {11}.\n{12}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261312
+    m_Localized: In the expedition pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261313
+    m_Localized: In the warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261314
+    m_Localized: Put back in warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261315
+    m_Localized: Put in expedition pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261316
+    m_Localized: "Transfer quantity \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261317
+    m_Localized: Pack {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261318
+    m_Localized: Store {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261319
+    m_Localized: "\u2212 Quantity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261320
+    m_Localized: + Quantity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261321
+    m_Localized: "Expedition pack \xB7 {0}/{1} slots"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004506767360
+    m_Localized: Equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681920
+    m_Localized: Special slots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681921
+    m_Localized: Carried items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681922
+    m_Localized: 'Use [E]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681923
+    m_Localized: 'Unequip [E]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681924
+    m_Localized: 'Equip [E]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681925
+    m_Localized: 'Swap with retained [P]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681926
+    m_Localized: 'Drop on ground [Z]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681927
+    m_Localized: Pick up ground cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681928
+    m_Localized: Cargo placed on the ground.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681929
+    m_Localized: Already carrying a trial drink.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107642608971776
+    m_Localized: 'E: pick up from the bag'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107642634137600
+    m_Localized: Look for loot bags. The green marker is the lift.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107642634137601
+    m_Localized: Available here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107642634137602
+    m_Localized: 'Selected
+
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 138764122353664
+    m_Localized: Cannot place a trap on a tile with items.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139669219602432
+    m_Localized: Recovery potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139669240573952
+    m_Localized: Drink to recover health.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139669240573953
+    m_Localized: Counterfeit recovery potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139669240573954
+    m_Localized: The recovery potion was counterfeit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983274074112
+    m_Localized: Kept by the retained slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657024
+    m_Localized: Recovered by insurance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657025
+    m_Localized: Will be lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657026
+    m_Localized: Dispatch items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657027
+    m_Localized: "Floor {0} \xB7 Turn {1}\n\nLost {2} \xB7 Insurance claims {3} \xB7
+      Retained {4}\n\nAbandoning closes this dispatch as a defeat. Remaining unprotected
+      cargo stays in the field."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657028
+    m_Localized: Abandon this dispatch?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657029
+    m_Localized: Keep dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657030
+    m_Localized: Confirm abandon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169374987612160
+    m_Localized: 'Interact [E]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138112
+    m_Localized: Wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138113
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138114
+    m_Localized: 'Aim [F]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138115
+    m_Localized: 'Backpack [Tab]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138116
+    m_Localized: 'Map [M]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138117
+    m_Localized: 'Leave [Q]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138118
+    m_Localized: Shortcuts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138119
+    m_Localized: Retry save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138120
+    m_Localized: Start / continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138121
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138122
+    m_Localized: Read sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138123
+    m_Localized: Buy supplies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138124
+    m_Localized: Accept sample
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138125
+    m_Localized: Pick up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138126
+    m_Localized: 'Door sign
+
+
+      {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138127
+    m_Localized: 'Slot {0}
+
+
+      Select an item and apply the binding.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138128
+    m_Localized: Apply binding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138129
+    m_Localized: Maintenance access. Follow this passage to the warehouse service
+      areas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138130
+    m_Localized: Supply station. Trade vouchers for supplies inside the safe area.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138131
+    m_Localized: Arrival bay. The receiving route begins here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138132
+    m_Localized: Upper passage. Follow the aisle toward the next hall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138133
+    m_Localized: The next doorway leads to {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138134
+    m_Localized: "\u25C8 {0} Zenn     \u2605 {1} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138135
+    m_Localized: Buy field supplies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138136
+    m_Localized: Supply shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138137
+    m_Localized: Supplies for sale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138138
+    m_Localized: No supplies are available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138139
+    m_Localized: "{0} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138140
+    m_Localized: "Quantity {0} \xB7 Total {1} Zenn \xB7 Backpack fits {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138141
+    m_Localized: Buy into backpack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138142
+    m_Localized: Buy into warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138143
+    m_Localized: expedition backpack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138144
+    m_Localized: warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138145
+    m_Localized: "Buy {0} \xD7{1} for {2} Zenn? Destination: {3}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138146
+    m_Localized: Purchase saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138147
+    m_Localized: The expedition pack is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138148
+    m_Localized: Unequip to backpack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138149
+    m_Localized: Unequip to warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138150
+    m_Localized: '{0} goes to the backpack.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138151
+    m_Localized: '{0} goes to the warehouse.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138152
+    m_Localized: "Moved {0} \xD7{1} to the backpack."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138153
+    m_Localized: "Moved {0} \xD7{1} to the warehouse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138154
+    m_Localized: "Regional cargo \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138155
+    m_Localized: "{0} \xB7 {1}\nEquipped \xB7 {2} / {3} / {4}\nHP {5} \xB7 ATK {6}
+      \xB7 DEF {7}\nExpedition pack {8}/{9} \xB7 {10}\n{11}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 170649271693312
+    m_Localized: Upgrade materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 170649288470528
+    m_Localized: Switch layout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 170649288470529
+    m_Localized: New run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906048
+    m_Localized: Place trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906049
+    m_Localized: "Traps are unavailable on this floor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906050
+    m_Localized: "No clip trap is available."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906051
+    m_Localized: "Traps cannot be placed in a safe area."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906052
+    m_Localized: "Traps cannot be placed on an exit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906053
+    m_Localized: "Choose a reachable adjacent tile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906054
+    m_Localized: "Something already occupies this tile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906055
+    m_Localized: "Heavy press fired. No enemies in range."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906056
+    m_Localized: "Heavy press fired. Enemies hit: {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906057
+    m_Localized: "Warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906058
+    m_Localized: "Next expedition"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906059
+    m_Localized: "Recovered items"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906060
+    m_Localized: "Quantity {0} \u00b7 Total {1} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906061
+    m_Localized: "The order does not fit in the backpack. Buy into the warehouse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906062
+    m_Localized: "Request Holy Crowbar of Physics"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906063
+    m_Localized: "Turn attack preview"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906064
+    m_Localized: "{0} \u00b7 {1}\nEquipped \u00b7 {2} / {3} / {4}\nHP {5} \u00b7 Attack {6} \u00b7 Defense {7}\n{8}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906065
+    m_Localized: "Attack pattern \u00b7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906066
+    m_Localized: "Training & slot expansion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906067
+    m_Localized: "Unlock retained slot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906068
+    m_Localized: "Unlock trap pocket"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906069
+    m_Localized: "Unlock supply pocket"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906070
+    m_Localized: "Expand backpack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906071
+    m_Localized: " + {0} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906072
+    m_Localized: "Slot requirements"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906073
+    m_Localized: "Attack range preview"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906074
+    m_Localized: "\u25cf Your position    \u25a0 Tiles hit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906075
+    m_Localized: "Back to dispatcher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906076
+    m_Localized: "Selected quantity \u00b7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906077
+    m_Localized: "Dismantle \u00b7 +{0} parts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906078
+    m_Localized: "Sell \u00b7 +{0} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906079
+    m_Localized: "Dismantle {0} \u00d7{1} from {2} for {3} parts?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906080
+    m_Localized: "Sell {0} \u00d7{1} from {2} for {3} Zenn?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906081
+    m_Localized: "Supplies sold."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906082
+    m_Localized: "Aya \u00b7 Supply shopkeeper"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906083
+    m_Localized: "I stock potions, traps, and powders for your shift. I can send an order to the warehouse if your pack is full."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906084
+    m_Localized: "Stock up before you head underground."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906085
+    m_Localized: "{0} supply vouchers for a pack. Restores up to {1} HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906086
+    m_Localized: "WASD / arrows / keypad move  \u2022  Space wait  \u2022  F aim  \u2022  E interact  \u2022  1 trial drink  \u2022  Q menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906087
+    m_Localized: "WASD move  \u2022  F / click aim  \u2022  E interact  \u2022  M map  \u2022  L log  \u2022  Tab backpack  \u2022  F1 controls  \u2022  Q depot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906088
+    m_Localized: "Safe work station"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906089
+    m_Localized: "Research sample"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906090
+    m_Localized: "{0} \u2192 {1} \u2212{2} HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906091
+    m_Localized: "Activate heavy press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906092
+    m_Localized: "Heavy press \u00b7 One use \u00b7 E or click Activate. Amber tiles show the affected area."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906093
+    m_Localized: "Heavy press \u00b7 Already activated."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906094
+    m_Localized: "Pursuit stops at the painted boundary. Cross the line from any open side."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906095
+    m_Localized: "Safe area / Supply station"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906096
+    m_Localized: "{0} \u00b7 Regional cargo: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906097
+    m_Localized: "Crafting complete"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906098
+    m_Localized: "Find the freight lift. The painted floor marks the safe area."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906099
+    m_Localized: "Floor press \u00b7 Steps cause {0} base damage on this tile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906100
+    m_Localized: "Clip trap \u00b7 Triggers once when stepped on by either side. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906101
+    m_Localized: "Pressure switch \u00b7 A step or crate drops the linked plate for {0} base damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906102
+    m_Localized: "Drop plate \u00b7 The linked switch drops it onto this tile for {0} base damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906103
+    m_Localized: "Heavy press lever \u00b7 Activate with E or a click. One use, {0} tiles, {1} base damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906104
+    m_Localized: "Mechanism ahead. Click your next step again or move manually to proceed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906105
+    m_Localized: "Back already? Which district are you headed to today?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906106
+    m_Localized: "I have your route sheet here. Sign before you go so I know where to send the recovery crew."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906107
+    m_Localized: "The warehouse says they fixed the freight cart. I asked about the brakes. They meant the horn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906108
+    m_Localized: "Oh, look who is back. Set your pack down and take your time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906109
+    m_Localized: "It is that beat-up and you still want to keep it? All right, Mom will… ahem. I will put it away for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906110
+    m_Localized: "You packed it to the brim again. Come on, pick out what you need for this run."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906111
+    m_Localized: "Your policy is in order. Still, be careful down there."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906112
+    m_Localized: "I can cover the gear. As for you, I expect you to walk back in one piece."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906113
+    m_Localized: "If things look wrong, pull out. We can go over the policy when you get back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906114
+    m_Localized: "Wait, does that thing move on its own? Set it on the bench. I want a look."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906115
+    m_Localized: "Ever wonder what happens if we put this spring in backwards?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906116
+    m_Localized: "Huh. Those connectors actually fit. Give me one more minute."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906117
+    m_Localized: "Want to get stronger? Come on. Let us put in a little work today."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906118
+    m_Localized: "Get the movement steady first. A solid stance makes for a solid hit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906119
+    m_Localized: "Still got some energy? Good. One more set."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906120
+    m_Localized: "Here is today’s sample. Read the label first. I want to know how it feels when you try it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906121
+    m_Localized: "Someone told me their feet felt light. Turns out they meant they could not stop."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906122
+    m_Localized: "One sample each. Come back and tell me how it felt. The stranger the description, the better."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906123
+    m_Localized: "Heading out? Take something for recovery. You will be glad you bought it when you get hurt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906124
+    m_Localized: "Always getting chased? I recommend a clip trap. Pick a spot along the way where they will have to pass."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906125
+    m_Localized: "Pack full? I can send the order to the warehouse. Pick it up for your next run."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906126
+    m_Localized: "Receiving clerk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906127
+    m_Localized: "Supplies are here. Just put the vouchers on the table."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906128
+    m_Localized: "Twenty boxes came in today. By the time I counted twenty-one, it had walked off."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906129
+    m_Localized: "Take a breather if you need one. I still have half a manifest to check."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906130
+    m_Localized: "Animal handler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906131
+    m_Localized: "I have supplies. Keep your voice down a little. They only just settled."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906132
+    m_Localized: "The four-legged one insists on using three today. I have no idea who it is sulking at."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906133
+    m_Localized: "If you smell like feed, dust yourself off before you go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906134
+    m_Localized: "Maintenance technician"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906135
+    m_Localized: "Take a breather. Supplies are here. Let me get this last bolt loose."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906136
+    m_Localized: "If another freight cart moves on its own, tell me which one. I need to update the work order."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906137
+    m_Localized: "Who wrote “occasionally noisy”? It just yelled louder than I did."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906138
+    m_Localized: "Night inspector"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906139
+    m_Localized: "Someone is still down here? I have supplies left. Come on over. The dog just wants to sniff you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906140
+    m_Localized: "The log says it is just me and this one on patrol. If a third voice says hello, we keep walking."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906141
+    m_Localized: "Knock twice on the way out. Then both of us will know you made it out all right."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906142
+    m_Localized: "Start dispatch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906143
+    m_Localized: "Dispatch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906144
+    m_Localized: "Manage warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906145
+    m_Localized: "View insurance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906146
+    m_Localized: "Ability training"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906147
+    m_Localized: "Slot expansion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906148
+    m_Localized: "Browse goods"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906149
+    m_Localized: "Back to service"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906150
+    m_Localized: "Equipped · {0} / {1} / {2}\nHP {3} · ATK {4} · DEF {5}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906151
+    m_Localized: "Attack rank {0} · Health rank {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906152
+    m_Localized: "Click portrait to continue"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906153
+    m_Localized: "View supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906154
+    m_Localized: "View sample"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906155
+    m_Localized: "Field supplies\n\nCost: {0} supply vouchers\nOn hand: {1} vouchers\nRestores up to {2} HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906156
+    m_Localized: "Free sample\n\n{0}\n{1}\n\n“Use it while you’re down here. If you still have it when you leave, we’ll take it back.”"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906157
+    m_Localized: "Enter / E confirm  •  Esc back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906158
+    m_Localized: "Enter / E open  •  Esc close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906159
+    m_Localized: "First aid"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906160
+    m_Localized: "Restores up to {0} HP immediately."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906161
+    m_Localized: "{0} · {1} vouchers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906162
+    m_Localized: "There is no room in the backpack for this order."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906163
+    m_Localized: "Bought {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906164
+    m_Localized: "{0}\n\nCost: {1} vouchers · On hand: {2}\n{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906165
+    m_Localized: "{0}: E to view {1} ({2} vouchers)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906166
+    m_Localized: "Talk to researcher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906167
+    m_Localized: "E: Talk to the researcher."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906168
+    m_Localized: "The researcher has already given you a sample on this visit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906169
+    m_Localized: "You are already carrying a sample. Use or put it down before taking another."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906170
+    m_Localized: "Esc back"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906171
+    m_Localized: "For this expedition only. Unused samples are reclaimed when you leave."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906172
+    m_Localized: "Reclaimed by research"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

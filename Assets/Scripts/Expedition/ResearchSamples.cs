@@ -6,25 +6,22 @@ namespace Dandelion.Expedition
     {
         public static ResearchFormula Select(int seed) => (ResearchFormula)(unchecked((uint)seed) % 3);
 
-        public static string Name(ResearchFormula formula) => formula switch
+        public static string Name(ResearchFormula formula) => GameText.Get($"formula.{formula}.name", formula switch
         {
             ResearchFormula.RecoverySalts => "Recovery salts",
             ResearchFormula.RushTonic => "Rush tonic",
             _ => "Glide tonic"
-        };
-
-        public static (int recovery, int slides) Effects(ResearchFormula formula) => formula switch
-        {
-            ResearchFormula.RecoverySalts => (2, 0),
-            ResearchFormula.RushTonic => (5, 4),
-            _ => (3, 2)
-        };
+        });
 
         public static string Describe(ResearchFormula formula)
         {
-            var (recovery, slides) = Effects(formula);
-            string sideEffect = slides == 0 ? "no side effect" : $"slides on the next {slides} moves";
-            return $"{Name(formula)} · +{recovery} HP · {sideEffect}";
+            string effects = ItemEffectText.Describe(ItemCatalog.Current.Effects(formula));
+            return effects.Length == 0 ? Name(formula) : $"{Name(formula)} · {effects}";
         }
+
+        public static string RecoveryNotice => GameText.Get("formula.recoveryNotice",
+            "For this expedition only. Unused samples are reclaimed when you leave.");
+
+        public static string Description(ResearchFormula formula) => GameText.Get($"formula.{formula}.description", "");
     }
 }

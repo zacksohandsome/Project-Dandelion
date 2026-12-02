@@ -1,49 +1,158 @@
 using System.Collections.Generic;
+using System.Linq;
 using Dandelion.Prototype;
+using UnityEngine;
 
 namespace Dandelion.Expedition
 {
-    public enum ExpeditionInteraction { FieldSupply, SalvageReward, Vouchers, Cloth, RegionalCargo, EncounterLoot, Trade, Researcher }
+    public enum ExpeditionInteraction { FieldSupply, SalvageReward, Vouchers, Cloth, RegionalCargo, EncounterLoot, Trade, Researcher, GroundCargo, HeavyPress }
 
     public sealed partial class ExpeditionTurns
     {
-        public IEnumerable<ExpeditionInteraction> AvailableInteractions()
+        public RegionalSupply SupplyStock =>
+            System.Array.Find(FieldBalance.regionalSupplies, supply => supply.district == State.district);
+
+        public int SupplyVoucherCost => SupplyStock.quantity > 0 ? SupplyStock.voucherCost : FieldBalance.supplyVoucherCost;
+
+        public string SupplyName
         {
-            if (Mechanisms != null && MechanismPickupAtPlayer())
-                yield return ExpeditionInteraction.FieldSupply;
-            if (BossReward == State.player)
-                yield return ExpeditionInteraction.SalvageReward;
-            if (Board.Vouchers == State.player)
+            get
             {
-                if (!Current.voucherTaken)
-                    yield return ExpeditionInteraction.Vouchers;
-                else if (!Current.clothTaken && State.loadout != null)
-                    yield return ExpeditionInteraction.Cloth;
-                if (State.loadout != null && State.district != CargoDistrict.Trial && !Current.specialtyTaken)
-                    yield return ExpeditionInteraction.RegionalCargo;
+                RegionalSupply stock = SupplyStock;
+                return stock.quantity > 0 ? $"{CargoStack.MaterialName(stock.item)} ×{stock.quantity}" :
+                    GameText.Get("supply.firstAid", "First aid");
             }
-            if (AvailableLoot() != null)
-                yield return ExpeditionInteraction.EncounterLoot;
-            if (Near(Board.Shop))
-                yield return ExpeditionInteraction.Trade;
-            if (!Current.trialTaken && Near(Board.Researcher))
-                yield return ExpeditionInteraction.Researcher;
         }
 
-        public string InteractionLabel(ExpeditionInteraction interaction) => interaction switch
+        public string SupplyDescription
+        {
+            get
+            {
+                RegionalSupply stock = SupplyStock;
+                return stock.quantity > 0 ? ItemEffectText.Describe(ItemCatalog.Current.Effects(stock.item)) :
+                    GameText.Get("supply.healsNow", "Restores up to {0} HP immediately.", FieldBalance.supplyRecovery);
+            }
+        }
+
+        private int ClothPickupQuantity => ItemCatalog.Current.PickupQuantity(CargoKind.Cloth);
+
+        public bool CanTalkToResearcher => Board.Researcher == State.player;
+
+        public string TrialClaimBlock => Current.trialTaken
+            ? GameText.Get("service.sampleClaimed", "The researcher has already given you a sample on this visit.")
+            : State.hasTrialDrink
+                ? GameText.Get("service.sampleCarried", "You are already carrying a sample. Use or put it down before taking another.")
+                : null;
+
+        public IEnumerable<ExpeditionInteraction> AvailableInteractions()
+        {
+            foreach (ExpeditionInteraction interaction in GroundLootAt(State.player).Select(offer => offer.Kind).Distinct())
+                yield return interaction;
+            if (Board.Shop == State.player)
+                yield return ExpeditionInteraction.Trade;
+            if (CanTalkToResearcher)
+                yield return ExpeditionInteraction.Researcher;
+            if (CanActivateHeavyPress)
+                yield return ExpeditionInteraction.HeavyPress;
+        }
+
+        public IEnumerable<FieldPickup> GroundLootAt(Vector2Int cell)
+        {
+            foreach (GroundCargo cargo in GroundItems)
+                if (cargo.cell == cell)
+                    yield return new FieldPickup(ExpeditionInteraction.GroundCargo, DropChange(cargo), cargo);
+            if (Mechanisms != null)
+            {
+                if (FieldSupplyAt(cell) is CargoKind kind)
+                    yield return MaterialPickup(ExpeditionInteraction.FieldSupply, kind);
+            }
+            if (BossReward == cell)
+                yield return new FieldPickup(ExpeditionInteraction.SalvageReward, new ExpeditionItemChange(GearKind.SalvageTool));
+            if (Board.Vouchers == cell)
+            {
+                if (!Current.voucherTaken)
+                    yield return new FieldPickup(ExpeditionInteraction.Vouchers, default);
+                else if (!Current.clothTaken && State.loadout != null)
+                    yield return MaterialPickup(ExpeditionInteraction.Cloth, CargoKind.Cloth);
+                if (State.loadout != null && State.district != CargoDistrict.Trial && !Current.specialtyTaken)
+                    yield return MaterialPickup(ExpeditionInteraction.RegionalCargo, CargoDistricts.Specialty(State.district));
+            }
+            if (State.loadout == null)
+                yield break;
+            foreach (EnemyProgress enemy in Current.enemies)
+            {
+                if (enemy.position != cell || !HasEnemyLoot(enemy))
+                    continue;
+                CargoKind kind = enemy.kind == EnemyKind.GiantShawarma ? CargoKind.Specimen : CargoKind.Parts;
+                yield return MaterialPickup(ExpeditionInteraction.EncounterLoot, kind, enemy);
+            }
+        }
+
+        public IEnumerable<Vector2Int> GroundLootCells()
+        {
+            var cells = new HashSet<Vector2Int>(GroundItems.Select(item => item.cell));
+            foreach (EnemyProgress enemy in Current.enemies)
+                if (HasEnemyLoot(enemy))
+                    cells.Add(enemy.position);
+            foreach (Vector2Int? cell in new[] { Board.Vouchers, Board.TrapSupply, Board.PowderSupply, Board.DecoySupply, Board.RecoverySupply, BossReward })
+                if (cell.HasValue)
+                    cells.Add(cell.Value);
+            return cells.Where(cell => GroundLootAt(cell).Any());
+        }
+
+        private static ExpeditionItemChange DropChange(GroundCargo cargo) => cargo.isFormula
+            ? new ExpeditionItemChange(cargo.formula, 1)
+            : cargo.stack.gear != null ? new ExpeditionItemChange(cargo.stack.gear.kind)
+            : new ExpeditionItemChange(cargo.stack.kind, cargo.stack.quantity);
+
+        private static FieldPickup MaterialPickup(ExpeditionInteraction source, CargoKind kind, EnemyProgress enemy = null) =>
+            new(source, new ExpeditionItemChange(kind, ItemCatalog.Current.PickupQuantity(kind)), enemy: enemy);
+
+        public readonly struct FieldPickup
+        {
+            public readonly ExpeditionInteraction Kind;
+            public readonly ExpeditionItemChange Item;
+            internal readonly GroundCargo Dropped;
+            internal readonly EnemyProgress Enemy;
+
+            public FieldPickup(ExpeditionInteraction kind, ExpeditionItemChange item, GroundCargo dropped = null, EnemyProgress enemy = null)
+            {
+                Kind = kind;
+                Item = item;
+                Dropped = dropped;
+                Enemy = enemy;
+            }
+        }
+
+        public string InteractionLabel(ExpeditionInteraction interaction) => GameText.Ui(interaction switch
         {
             ExpeditionInteraction.FieldSupply => "Collect field supply",
             ExpeditionInteraction.SalvageReward => "Recover salvage tool",
-            ExpeditionInteraction.Vouchers => "Collect 6 vouchers",
-            ExpeditionInteraction.Cloth => "Pack 3 cloth",
-            ExpeditionInteraction.RegionalCargo => $"Pack {CargoStack.MaterialName(CargoDistricts.Specialty(State.district)).ToLowerInvariant()}",
+            ExpeditionInteraction.Vouchers => GameText.Get("field.collectVouchers", "Collect {0} vouchers", FieldBalance.vouchersPerPickup),
+            ExpeditionInteraction.Cloth => GameText.Get("field.collectCloth", "Pack {0} cloth", ClothPickupQuantity),
+            ExpeditionInteraction.RegionalCargo => GameText.Get("field.packMaterial", "Pack {0}", CargoStack.MaterialName(CargoDistricts.Specialty(State.district)).ToLowerInvariant()),
             ExpeditionInteraction.EncounterLoot => "Pack encounter material",
-            ExpeditionInteraction.Trade => "Buy supply pack · 4 vouchers · +3 HP",
-            _ => "Researcher · " + TrialOffer
-        };
+            ExpeditionInteraction.GroundCargo => GameText.Get("field.collectGroundCargo", "Pick up ground cargo"),
+            ExpeditionInteraction.HeavyPress => GameText.Get("field.activatePress", "Activate heavy press"),
+            ExpeditionInteraction.Trade => GameText.Get("supply.offer", "{0} · {1} vouchers", SupplyName, SupplyVoucherCost),
+            _ => GameText.Get("service.talkResearcher", "Talk to researcher")
+        });
 
-        private bool Interact(ExpeditionInteraction? selection)
+        private bool Interact(ExpeditionInteraction? selection, int pickupIndex)
         {
+            if (pickupIndex >= 0)
+            {
+                FieldPickup[] offers = GroundLootAt(State.player).ToArray();
+                if (pickupIndex >= offers.Length || !selection.HasValue || offers[pickupIndex].Kind != selection.Value)
+                    return false;
+                FieldPickup offer = offers[pickupIndex];
+                return offer.Kind switch
+                {
+                    ExpeditionInteraction.GroundCargo => CollectGroundCargo(offer.Dropped),
+                    ExpeditionInteraction.EncounterLoot => CollectLoot(offer.Enemy),
+                    _ => ExecuteInteraction(offer.Kind),
+                };
+            }
             foreach (ExpeditionInteraction interaction in AvailableInteractions())
             {
                 if (selection.HasValue && selection.Value != interaction)
@@ -63,16 +172,18 @@ namespace Dandelion.Expedition
             ExpeditionInteraction.FieldSupply => CollectMechanismPickup(),
             ExpeditionInteraction.SalvageReward => RecoverSalvage(),
             ExpeditionInteraction.Vouchers => CollectVouchers(),
-            ExpeditionInteraction.Cloth => CollectCloth() ? PickedUp("Packed 3 cloth.") : NoCargoSpace(),
+            ExpeditionInteraction.Cloth => CollectCloth() ? ReportCloth() : NoCargoSpace(),
             ExpeditionInteraction.RegionalCargo => CollectRegionalCargo(),
             ExpeditionInteraction.EncounterLoot => CollectLoot(),
+            ExpeditionInteraction.GroundCargo => CollectGroundCargo(),
             ExpeditionInteraction.Trade => BuySupplyPack(),
+            ExpeditionInteraction.HeavyPress => HeavyPress(),
             _ => AcceptTrial()
         };
 
-        private bool PickedUp(string summary)
+        private bool PickedUp(string summary, ExpeditionItemChange item = default, bool silent = false, JournalPhrase phrase = default)
         {
-            Emit(RoomCue.PickUp, State.player, summary);
+            Emit(RoomCue.PickUp, State.player, summary, silent: silent, item: item, phrase: phrase);
             Message = summary;
             return true;
         }
@@ -93,62 +204,98 @@ namespace Dandelion.Expedition
             }))
                 return NoCargoSpace();
             State.bossToolTaken = true;
-            return PickedUp("Recovered the giant shawarma's salvage tool.");
+            return PickedUp("Recovered the giant shawarma's salvage tool.", new ExpeditionItemChange(GearKind.SalvageTool));
         }
 
         private bool CollectVouchers()
         {
             Current.voucherTaken = true;
-            State.vouchers += 6;
-            return PickedUp(CollectCloth() ? "Collected 6 vouchers and packed 3 cloth." : "Collected 6 supply vouchers.");
+            State.vouchers += FieldBalance.vouchersPerPickup;
+            var phrase = new JournalPhrase(JournalPhraseKind.VouchersTaken, amount: FieldBalance.vouchersPerPickup);
+            Emit(RoomCue.PickUp, State.player, "", phrase: phrase);
+            if (CollectCloth())
+                return ReportCloth(silent: true);
+            Message = phrase.Present("");
+            return true;
         }
+
+        private bool ReportCloth(bool silent = false) => PickedUp(GameText.Get("event.itemTaken", "Picked up {0} ×{1}",
+            CargoStack.MaterialName(CargoKind.Cloth), ClothPickupQuantity), new ExpeditionItemChange(CargoKind.Cloth, ClothPickupQuantity), silent);
 
         private bool CollectRegionalCargo()
         {
             CargoKind cargo = CargoDistricts.Specialty(State.district);
-            if (!State.loadout.AddMaterial(cargo, 1))
+            int quantity = ItemCatalog.Current.PickupQuantity(cargo);
+            if (!State.loadout.AddMaterial(cargo, quantity))
                 return NoCargoSpace();
             Current.specialtyTaken = true;
-            return PickedUp($"Packed {CargoStack.MaterialName(cargo).ToLowerInvariant()}.");
+            return PickedUp(GameText.Get("event.itemTaken", "Picked up {0} ×{1}", CargoStack.MaterialName(cargo), quantity),
+                new ExpeditionItemChange(cargo, quantity));
         }
 
-        private EnemyProgress AvailableLoot()
-        {
-            if (State.loadout == null)
-                return null;
-            return Current.enemies.Find(enemy => enemy.health == 0 && !enemy.lootTaken && enemy.position == State.player &&
-                (!Board.Enemies[enemy.placement].hardOnly || State.difficulty == ExpeditionDifficulty.Hard));
-        }
+        private bool HasEnemyLoot(EnemyProgress enemy) => State.loadout != null && enemy.health == 0 && !enemy.lootTaken &&
+            (!Board.Enemies[enemy.placement].hardOnly || State.difficulty == ExpeditionDifficulty.Hard);
 
-        private bool CollectLoot()
+        private bool CollectLoot(EnemyProgress enemy = null)
         {
-            EnemyProgress enemy = AvailableLoot();
-            if (enemy == null || !State.loadout.AddMaterial(enemy.kind == EnemyKind.GiantShawarma ? CargoKind.Specimen : CargoKind.Parts, 1))
+            enemy ??= Current.enemies.Find(entry => entry.position == State.player && HasEnemyLoot(entry));
+            if (enemy == null)
+                return NoCargoSpace();
+            CargoKind cargo = enemy.kind == EnemyKind.GiantShawarma ? CargoKind.Specimen : CargoKind.Parts;
+            int quantity = ItemCatalog.Current.PickupQuantity(cargo);
+            if (!State.loadout.AddMaterial(cargo, quantity))
                 return NoCargoSpace();
             enemy.lootTaken = true;
-            return PickedUp("Packed material from the encounter.");
+            return PickedUp("Packed material from the encounter.", new ExpeditionItemChange(cargo, quantity));
         }
 
         private bool BuySupplyPack()
         {
-            if (State.vouchers < 4 || State.health == State.HealthLimit)
+            RegionalSupply stock = SupplyStock;
+            int cost = SupplyVoucherCost;
+            if (State.vouchers < cost)
             {
-                Message = State.vouchers < 4 ? "A supply pack costs 4 vouchers." : "Health is already full.";
+                Message = GameText.Get("field.supplyCost", "A supply pack costs {0} vouchers.", cost);
                 return false;
             }
-            State.vouchers -= 4;
+
+            if (stock.quantity > 0)
+            {
+                if (State.loadout == null || !State.loadout.AddMaterial(stock.item, stock.quantity))
+                {
+                    Message = GameText.Get("supply.packFull", "There is no room in the backpack for this order.");
+                    return false;
+                }
+                State.vouchers -= cost;
+                Current.tradedSupplies = true;
+                return PickedUp(GameText.Get("supply.purchased", "Bought {0}.", SupplyName),
+                    new ExpeditionItemChange(stock.item, stock.quantity));
+            }
+
+            if (State.health == State.HealthLimit)
+            {
+                Message = "Health is already full.";
+                return false;
+            }
+            State.vouchers -= cost;
             Current.tradedSupplies = true;
-            Recover(3);
-            return PickedUp("Bought and used a supply pack. Restored up to 3 HP.");
+            Recover(FieldBalance.supplyRecovery);
+            var phrase = new JournalPhrase(JournalPhraseKind.SupplyUsed, amount: FieldBalance.supplyRecovery);
+            return PickedUp(phrase.Present(""), phrase: phrase);
         }
 
         public string TrialOffer => ResearchSamples.Describe(State.researchFormula);
 
         private bool AcceptTrial()
         {
+            if (TrialClaimBlock is string reason)
+            {
+                Message = reason;
+                return false;
+            }
             Current.trialTaken = true;
             State.hasTrialDrink = true;
-            return PickedUp($"Trial drink acquired · {TrialOffer}.");
+            return PickedUp(GameText.Get("field.trialCollected", "Trial drink acquired · {0}.", TrialOffer), new ExpeditionItemChange(State.researchFormula, 1));
         }
     }
 }

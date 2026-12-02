@@ -1,74 +1,44 @@
+using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Dandelion.Expedition
 {
-    public sealed class ServicePortraitPanel : MonoBehaviour
+    public sealed class ServicePortraitPanel : MonoBehaviour, IPointerClickHandler
     {
-        private Image portrait;
-        private Text speaker;
-        private Text line;
+        [SerializeField] private Image portrait;
+        [SerializeField] private Text speaker;
+        [SerializeField] private Text line;
+        [SerializeField] private Text prompt;
+        private Action advance;
 
-        public static ServicePortraitPanel Create(Transform parent, Font font, Vector2 min, Vector2 max)
+        public void Present(ServiceDialogue dialogue, int index, Action next)
         {
-            RectTransform card = Region("Service portrait", parent, min, max);
-            var panel = card.gameObject.AddComponent<ServicePortraitPanel>();
-            Image background = card.gameObject.AddComponent<Image>();
-            background.color = new Color(.075f, .125f, .14f, 1f);
-            background.raycastTarget = false;
-
-            RectTransform frame = Region("Portrait frame", card, new Vector2(.025f, .075f), new Vector2(.36f, .925f));
-            Image plate = frame.gameObject.AddComponent<Image>();
-            plate.color = new Color(.041f, .07f, .088f);
-            plate.raycastTarget = false;
-            panel.portrait = Region("Portrait image", frame, new Vector2(.04f, .02f), new Vector2(.96f, .98f)).gameObject.AddComponent<Image>();
-            panel.portrait.raycastTarget = false;
-            panel.portrait.preserveAspect = true;
-
-            panel.speaker = Label("Speaker", card, font, 19, new Vector2(.40f, .64f), new Vector2(.96f, .91f), true);
-            panel.line = Label("Dialogue", card, font, 16, new Vector2(.40f, .10f), new Vector2(.96f, .60f), false);
-            card.gameObject.SetActive(false);
-            return panel;
+            Present(dialogue.portrait, dialogue.Speaker, dialogue.Line(index), next);
         }
 
-        public void Present(ServiceDialogue dialogue, bool firstVisit)
+        public void Present(Sprite image, string name, string message, Action next)
         {
-            if (dialogue == null || dialogue.portrait == null)
-            {
-                gameObject.SetActive(false);
-                return;
-            }
-            portrait.sprite = dialogue.portrait;
-            speaker.text = dialogue.speaker;
-            line.text = firstVisit ? dialogue.introduction : dialogue.greeting;
+            portrait.sprite = image;
+            portrait.raycastTarget = next != null;
+            speaker.text = name;
+            line.text = message;
+            prompt.text = next == null ? "" : GameText.Get("service.nextLine", "Click portrait to continue");
+            advance = next;
             gameObject.SetActive(true);
         }
 
-        private static RectTransform Region(string name, Transform parent, Vector2 min, Vector2 max)
+        public void Hide()
         {
-            var child = new GameObject(name, typeof(RectTransform));
-            var rect = (RectTransform)child.transform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            return rect;
+            advance = null;
+            gameObject.SetActive(false);
         }
 
-        private static Text Label(string name, RectTransform parent, Font font, int size, Vector2 min, Vector2 max, bool heading)
+        public void OnPointerClick(PointerEventData eventData)
         {
-            Text label = Region(name, parent, min, max).gameObject.AddComponent<Text>();
-            label.font = font;
-            label.fontSize = size;
-            label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 12;
-            label.resizeTextMaxSize = size;
-            label.color = heading ? new Color(.99f, .78f, .42f) : new Color(.83f, .91f, .92f);
-            label.fontStyle = heading ? FontStyle.Bold : FontStyle.Normal;
-            label.alignment = heading ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft;
-            label.raycastTarget = false;
-            return label;
+            if (eventData.button == PointerEventData.InputButton.Left)
+                advance?.Invoke();
         }
     }
 }

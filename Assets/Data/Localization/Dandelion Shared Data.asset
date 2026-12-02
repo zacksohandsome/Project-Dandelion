@@ -1,0 +1,2885 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Dandelion Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Dandelion
+  m_TableCollectionNameGuidString: 6013ce756f58b6c488ba8101402f72ba
+  m_Entries:
+  - m_Id: 1534619648
+    m_Key: gear.BasicTool.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1589145600
+    m_Key: gear.BasicTool.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593339904
+    m_Key: gear.ServiceTool.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1593339905
+    m_Key: gear.ServiceTool.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534208
+    m_Key: gear.SalvageTool.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534209
+    m_Key: gear.SalvageTool.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534210
+    m_Key: gear.WorkVest.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534211
+    m_Key: gear.WorkVest.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534212
+    m_Key: gear.CrewBadge.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534213
+    m_Key: gear.CrewBadge.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534214
+    m_Key: gear.HeatApron.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534215
+    m_Key: gear.HeatApron.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534216
+    m_Key: gear.LinkCharm.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534217
+    m_Key: gear.LinkCharm.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534218
+    m_Key: cargo.Cloth.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534219
+    m_Key: cargo.Cloth.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534220
+    m_Key: cargo.Parts.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534221
+    m_Key: cargo.Parts.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534222
+    m_Key: cargo.Specimen.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534223
+    m_Key: cargo.Specimen.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534224
+    m_Key: cargo.Strap.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534225
+    m_Key: cargo.Strap.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534226
+    m_Key: cargo.HeatCloth.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534227
+    m_Key: cargo.HeatCloth.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534228
+    m_Key: cargo.Spring.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534229
+    m_Key: cargo.Spring.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534230
+    m_Key: cargo.ClipTrap.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534231
+    m_Key: cargo.ClipTrap.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534232
+    m_Key: cargo.DullingPowder.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534233
+    m_Key: cargo.DullingPowder.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534234
+    m_Key: rarity.Common
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534235
+    m_Key: rarity.Uncommon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534236
+    m_Key: rarity.Rare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534237
+    m_Key: gear.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534238
+    m_Key: gear.mitigation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534239
+    m_Key: gear.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534240
+    m_Key: gear.chain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534241
+    m_Key: gear.equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534242
+    m_Key: cargo.pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534243
+    m_Key: depot.ledger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534244
+    m_Key: field.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534245
+    m_Key: workshop.recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534246
+    m_Key: workshop.odds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534247
+    m_Key: PROJECT DANDELION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534248
+    m_Key: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534249
+    m_Key: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534250
+    m_Key: Receiving depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534251
+    m_Key: The campaign profile could not be opened.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534252
+    m_Key: Back to Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534253
+    m_Key: A dispatch is in progress. Continue from the last completed turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534254
+    m_Key: Your shift is ready at the receiving depot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534255
+    m_Key: Your entry test is still in progress.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534256
+    m_Key: Start a shift at the underground returns center.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534257
+    m_Key: The campaign profile could not be read.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534258
+    m_Key: Recover previous save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534259
+    m_Key: Recover the previous depot profile?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534260
+    m_Key: Recovery could not be saved. You can retry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534261
+    m_Key: New game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534262
+    m_Key: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534263
+    m_Key: Replace the current campaign with a new game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534264
+    m_Key: The new campaign could not be saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534265
+    m_Key: The dispatcher can send you to the receiving floors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534266
+    m_Key: Salvage research unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534267
+    m_Key: Continue dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534268
+    m_Key: Abandon dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534269
+    m_Key: Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534270
+    m_Key: Dispatcher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534271
+    m_Key: Warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534272
+    m_Key: Insurance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534273
+    m_Key: Insurance desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534274
+    m_Key: Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534275
+    m_Key: Training & storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534276
+    m_Key: Replay entry test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534277
+    m_Key: Switch district
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534278
+    m_Key: Switch difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534279
+    m_Key: Depart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534280
+    m_Key: Change loadout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534281
+    m_Key: "Cleared \xB7 available for another dispatch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534282
+    m_Key: Available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534283
+    m_Key: Easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534284
+    m_Key: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534285
+    m_Key: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534286
+    m_Key: Weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534287
+    m_Key: Armor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534288
+    m_Key: Charm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534289
+    m_Key: Spare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534290
+    m_Key: Unarmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534291
+    m_Key: Empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534292
+    m_Key: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534293
+    m_Key: Equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534294
+    m_Key: Packed as spare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534295
+    m_Key: In storage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534296
+    m_Key: Insured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534297
+    m_Key: Uninsured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534298
+    m_Key: Equip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534299
+    m_Key: Unequip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534300
+    m_Key: Leave spare at depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534301
+    m_Key: Pack as spare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534302
+    m_Key: Sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534303
+    m_Key: Dismantle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534304
+    m_Key: Request basic tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534305
+    m_Key: The warehouse is empty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534306
+    m_Key: Insure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534307
+    m_Key: Next blueprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534308
+    m_Key: Craft ordinary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534309
+    m_Key: Craft with specimen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534310
+    m_Key: Upgrade selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534311
+    m_Key: No upgrade available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534312
+    m_Key: Previous gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534313
+    m_Key: Next gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534314
+    m_Key: Back to depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534315
+    m_Key: Field pockets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534316
+    m_Key: Trap pocket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534317
+    m_Key: Supply pocket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534318
+    m_Key: Back to training
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534319
+    m_Key: Retained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534320
+    m_Key: Charm active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534321
+    m_Key: That cargo action is unavailable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534322
+    m_Key: "\u2191 \u2193 select  \u2022  Tab close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534323
+    m_Key: "\u2191 \u2193 select  \u2022  E equip  \u2022  P swap with retained 
+      \u2022  Delete discard  \u2022  Tab close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534324
+    m_Key: "\u2191 \u2193 select  \u2022  E equip  \u2022  Delete discard  \u2022 
+      Tab close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534325
+    m_Key: "WASD / arrows / keypad move  \u2022  Space wait  \u2022  F aim  \u2022 
+      E interact  \u2022  1 trial drink  \u2022  Q menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534326
+    m_Key: "WASD move  \u2022  F / click aim  \u2022  E interact  \u2022  M map 
+      \u2022  L log  \u2022  Tab backpack  \u2022  F1 controls  \u2022  Q depot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534327
+    m_Key: General receiving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534328
+    m_Key: Live holding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534329
+    m_Key: Faulty equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534330
+    m_Key: After-hours inspection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534331
+    m_Key: Receiving trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534332
+    m_Key: Four-legged chicken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534333
+    m_Key: Pallet tug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534334
+    m_Key: Live shawarma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534335
+    m_Key: Giant shawarma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534336
+    m_Key: Freight robot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534337
+    m_Key: Abandon this dispatch? Insurance and the retained slot will settle as
+      a loss.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534338
+    m_Key: The policy survives evacuation. A death claim consumes it. Retained cargo
+      takes priority.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534339
+    m_Key: Picked-up clip traps and dulling powder fill their own pockets first.
+      Each unlocked pocket holds one stack.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534340
+    m_Key: That action is unavailable.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534341
+    m_Key: Save failed. Choose the action again to retry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1597534342
+    m_Key: Dispatch closed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728512
+    m_Key: Loadout updated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728513
+    m_Key: Spare updated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728514
+    m_Key: Gear sold.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728515
+    m_Key: Parts recovered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728516
+    m_Key: Basic tool issued.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728517
+    m_Key: Policy active.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728518
+    m_Key: Upgrade saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728519
+    m_Key: Crafted gear added to the warehouse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728520
+    m_Key: Attack increased.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728521
+    m_Key: Max health increased.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728522
+    m_Key: Backpack expanded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728523
+    m_Key: Retained slot unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728524
+    m_Key: Trap pocket unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728525
+    m_Key: Supply pocket unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728526
+    m_Key: Attack at cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728527
+    m_Key: Health at cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728528
+    m_Key: Pack at cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728529
+    m_Key: "Unlock retained \xB7 3 cloth + 10 credits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728530
+    m_Key: "Trap pocket \xB7 unlocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728531
+    m_Key: "Supply pocket \xB7 unlocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728532
+    m_Key: title.recover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728533
+    m_Key: depot.dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728534
+    m_Key: depot.departure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728535
+    m_Key: warehouse.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728536
+    m_Key: warehouse.dismantle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728537
+    m_Key: insurance.price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728538
+    m_Key: workshop.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728539
+    m_Key: workshop.premium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728540
+    m_Key: workshop.craftBoosted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728541
+    m_Key: workshop.craftOrdinary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728542
+    m_Key: training.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728543
+    m_Key: training.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728544
+    m_Key: training.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728545
+    m_Key: training.pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728546
+    m_Key: training.trapPocket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728547
+    m_Key: training.supplyPocket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728548
+    m_Key: Unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728549
+    m_Key: Recovery salts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728550
+    m_Key: Rush tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728551
+    m_Key: Glide tonic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728552
+    m_Key: no side effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728553
+    m_Key: formula.slide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728554
+    m_Key: formula.effect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728555
+    m_Key: Evacuate from General receiving.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728556
+    m_Key: Evacuate from Live holding.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728557
+    m_Key: Evacuate from Live holding with the giant shawarma's salvage tool.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1601728558
+    m_Key: Unavailable district.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477153681408
+    m_Key: UNDERGROUND RETURNS CENTER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207360
+    m_Key: Recovering
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207361
+    m_Key: Charging
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207362
+    m_Key: Pursuing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207363
+    m_Key: Patrolling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207364
+    m_Key: Evasion reduced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207365
+    m_Key: field.hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207366
+    m_Key: field.inspect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207367
+    m_Key: EXPEDITION TRIAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207368
+    m_Key: field.slide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477208207369
+    m_Key: field.weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401664
+    m_Key: Strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401665
+    m_Key: Invalid target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401666
+    m_Key: field.aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401667
+    m_Key: Interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401668
+    m_Key: "\u2191 \u2193 select  \u2022  Enter / E confirm  \u2022  Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401669
+    m_Key: field.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401670
+    m_Key: "1\u20133 change shortcut  \u2022  F1 / Esc close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401671
+    m_Key: field.noQuickItem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401672
+    m_Key: Trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477212401673
+    m_Key: Powder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595968
+    m_Key: Trial drink
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595969
+    m_Key: map.floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595970
+    m_Key: map.legend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595971
+    m_Key: M / Esc  Close map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595972
+    m_Key: sign only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595973
+    m_Key: map.doorSign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595974
+    m_Key: Arrival bay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595975
+    m_Key: Containment hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595976
+    m_Key: Equipment hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595977
+    m_Key: Inspection hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595978
+    m_Key: Live freight pens
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595979
+    m_Key: Receiving hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595980
+    m_Key: Service passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595981
+    m_Key: Upper passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1477216595982
+    m_Key: "Supply station \xB7 safe door"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965508415488
+    m_Key: workshop.selection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192704
+    m_Key: RECEIVING  /  ENTRY TEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192705
+    m_Key: RECEIVING  /  EVACUATION TEST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192706
+    m_Key: 'Retry  [R]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192707
+    m_Key: Continue to depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192708
+    m_Key: "Save failed \xB7 select Continue again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192709
+    m_Key: Reach the evacuation gate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192710
+    m_Key: Stand on the pickup and press E.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192711
+    m_Key: That cell is blocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192712
+    m_Key: Entry test complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192713
+    m_Key: Evacuation complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192714
+    m_Key: Shift ended
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192715
+    m_Key: entry.status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192716
+    m_Key: Pass the broken barrier and reach the green evacuation marker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192717
+    m_Key: Orange stripes mark the next charge. Press Space and watch what the box
+      hits.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192718
+    m_Key: Move up into the receiving lane to get the tug's attention.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192719
+    m_Key: Press the cyan floor switch. Its drop plate can break the barrier at the
+      gate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192720
+    m_Key: "Aim with direction or mouse  \u2022  F / click strike  \u2022  Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192721
+    m_Key: "Choose adjacent cell  \u2022  F / click place  \u2022  Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192722
+    m_Key: entry.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192723
+    m_Key: ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192724
+    m_Key: empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192725
+    m_Key: Fast
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192726
+    m_Key: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192727
+    m_Key: entry.tug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192728
+    m_Key: Evacuated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192729
+    m_Key: Trap picked up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192730
+    m_Key: Trap placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192731
+    m_Key: Box moved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192732
+    m_Key: Cart is winding up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192733
+    m_Key: Floor switch pressed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192734
+    m_Key: Press dropped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192735
+    m_Key: The drop plate broke the barrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192736
+    m_Key: Trap triggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192737
+    m_Key: Basic attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192738
+    m_Key: Cart charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192739
+    m_Key: Drop plate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192740
+    m_Key: you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192741
+    m_Key: cart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192742
+    m_Key: entry.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192743
+    m_Key: npc.Dispatch.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192744
+    m_Key: npc.Dispatch.introduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192745
+    m_Key: npc.Dispatch.greeting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192746
+    m_Key: npc.Warehouse.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192747
+    m_Key: npc.Warehouse.introduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192748
+    m_Key: npc.Warehouse.greeting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192749
+    m_Key: npc.Insurance.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192750
+    m_Key: npc.Insurance.introduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192751
+    m_Key: npc.Insurance.greeting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192752
+    m_Key: npc.Workshop.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192753
+    m_Key: npc.Workshop.introduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192754
+    m_Key: npc.Workshop.greeting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192755
+    m_Key: npc.Training.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192756
+    m_Key: npc.Training.introduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192757
+    m_Key: npc.Training.greeting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192758
+    m_Key: npc.Research.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192759
+    m_Key: npc.Research.introduction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192760
+    m_Key: npc.Research.greeting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192761
+    m_Key: The dispatch checkpoint could not be loaded. Press Q to return to the
+      depot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192762
+    m_Key: Q depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192763
+    m_Key: "Save failed. R retry this checkpoint  \u2022  Q return to the last saved
+      turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192764
+    m_Key: The last completed save is still available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192765
+    m_Key: Two-floor trial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192766
+    m_Key: "A / B layout  \u2022  X difficulty  \u2022  Enter new run  \u2022  C
+      continue  \u2022  P previous checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192767
+    m_Key: No compatible previous checkpoint could be restored.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192768
+    m_Key: No previous checkpoint is available.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192769
+    m_Key: trial.recover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192770
+    m_Key: trial.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192771
+    m_Key: trial.unreadable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192772
+    m_Key: trial.incompatible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192773
+    m_Key: Select a layout and difficulty, then press Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192774
+    m_Key: trial.replace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192775
+    m_Key: trial.options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192776
+    m_Key: field.evacuated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192777
+    m_Key: Salvage tool recovered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192778
+    m_Key: field.defeated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192779
+    m_Key: field.trialOffer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192780
+    m_Key: field.tradeHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192781
+    m_Key: field.regionalHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192782
+    m_Key: field.trialReady
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192783
+    m_Key: Receiving clerk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192784
+    m_Key: Animal handler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192785
+    m_Key: Maintenance technician
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192786
+    m_Key: Night inspector
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192787
+    m_Key: Supply attendant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192788
+    m_Key: The salvage tool is on the boss's last tile. Stand there and press E to
+      recover it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192789
+    m_Key: E collects the field supply.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192790
+    m_Key: The boss gate is one-way. The final exit works while the boss is alive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192791
+    m_Key: E collects vouchers on the yellow marker. The green marker is the lift.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192792
+    m_Key: Use either side of the cargo shelves to reach the evacuation marker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192793
+    m_Key: Collect field supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192794
+    m_Key: Recover salvage tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192795
+    m_Key: Collect 6 vouchers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192796
+    m_Key: Pack 3 cloth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192797
+    m_Key: Pack encounter material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192798
+    m_Key: "Buy supply pack \xB7 4 vouchers \xB7 +3 HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192799
+    m_Key: field.packMaterial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192800
+    m_Key: field.researcher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192801
+    m_Key: field.feedback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192802
+    m_Key: Combat log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192803
+    m_Key: No events this dispatch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192804
+    m_Key: field.logControls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192805
+    m_Key: field.eventDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192806
+    m_Key: Find the freight lift. The supply station is marked in cyan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192807
+    m_Key: Restored the last complete turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192808
+    m_Key: Cargo discarded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965525192809
+    m_Key: Retained stack updated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387008
+    m_Key: Equipment changed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387009
+    m_Key: Took the freight lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387010
+    m_Key: The gate ahead is one-way. You can evacuate while the boss is still active.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387011
+    m_Key: Freight lift arrived. Follow the green evacuation marker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387012
+    m_Key: That way is blocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387013
+    m_Key: The crate cannot move that way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387014
+    m_Key: The strike hits nothing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387015
+    m_Key: Heavy switch pressed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387016
+    m_Key: Heavy press released
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387017
+    m_Key: The heavy press fired.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387018
+    m_Key: Choose a visible enemy next to you for dulling powder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387019
+    m_Key: Crate moved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387020
+    m_Key: Crate moved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387021
+    m_Key: Decoy triggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387022
+    m_Key: The backpack is full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387023
+    m_Key: Packed dulling powder. Press G to target a nearby enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387024
+    m_Key: Packed a clip trap. Press T to choose a tile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387025
+    m_Key: A clip trap cannot be placed there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387026
+    m_Key: Clip trap placed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387027
+    m_Key: Clip trap placed. It can hit either side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387028
+    m_Key: Switch pressed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387029
+    m_Key: Drop plate released
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387030
+    m_Key: Switch pressed. The drop plate fired.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387031
+    m_Key: Clip trap triggered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387032
+    m_Key: Clip trap triggered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387033
+    m_Key: Nothing to collect or trade here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387034
+    m_Key: Packed 3 cloth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387035
+    m_Key: Recovered the giant shawarma's salvage tool.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387036
+    m_Key: Collected 6 vouchers and packed 3 cloth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387037
+    m_Key: Collected 6 supply vouchers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387038
+    m_Key: Packed material from the encounter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387039
+    m_Key: A supply pack costs 4 vouchers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387040
+    m_Key: Health is already full.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3965529387041
+    m_Key: Bought and used a supply pack. Restored up to 3 HP.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221230034944
+    m_Key: Choose a district and difficulty, check your loadout, then depart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977984
+    m_Key: Check stored gear, change your loadout, or sell and dismantle equipment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977985
+    m_Key: Check coverage and insure gear before a dispatch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977986
+    m_Key: Craft new gear from salvaged materials or upgrade equipment you own.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977987
+    m_Key: Train attack or health, expand the backpack, and unlock field pockets.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977988
+    m_Key: Practice movement, waiting, and using the drop plate to clear the exit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977989
+    m_Key: Return to the title screen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977990
+    m_Key: Resume the current dispatch from the last completed turn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32221271977991
+    m_Key: End the current dispatch and settle it as a loss.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284167331840
+    m_Key: Craft equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109056
+    m_Key: Upgrade equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109057
+    m_Key: Back to blueprints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109058
+    m_Key: Choose a piece of equipment you own, then improve it with parts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109059
+    m_Key: Return to the receiving depot services.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 33284184109060
+    m_Key: workshop.blueprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413636444160
+    m_Key: inventory.stored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221376
+    m_Key: inventory.gearCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221377
+    m_Key: Material
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221378
+    m_Key: Backpack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221379
+    m_Key: E use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221380
+    m_Key: E equip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221381
+    m_Key: P swap with retained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 35413653221382
+    m_Key: Delete discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36292452184064
+    m_Key: "W/S or \u2191/\u2193 select  \u2022  Enter / E confirm  \u2022  Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 36292468961280
+    m_Key: "W/S or \u2191/\u2193 select  \u2022  Tab close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203664728064
+    m_Key: field.health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203681505280
+    m_Key: Low health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203681505281
+    m_Key: field.location
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203681505282
+    m_Key: inventory.gearStats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 37203681505283
+    m_Key: inventory.loadoutStats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38418184171520
+    m_Key: event.itemTaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38418196754432
+    m_Key: event.itemUsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38418196754433
+    m_Key: field.eventTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972415070208
+    m_Key: Successful evacuation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458816
+    m_Key: settlement.saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458817
+    m_Key: settlement.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458818
+    m_Key: settlement.retained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458819
+    m_Key: settlement.totals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458820
+    m_Key: Deposited cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458821
+    m_Key: No new cargo deposited.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458822
+    m_Key: Trial complete.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 64972423458823
+    m_Key: Return to trial menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853080498176
+    m_Key: journal.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275392
+    m_Key: journal.enemyDodged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275393
+    m_Key: journal.playerDodged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275394
+    m_Key: journal.windup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275395
+    m_Key: journal.charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275396
+    m_Key: journal.recover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275397
+    m_Key: journal.hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275398
+    m_Key: field.trialUsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275399
+    m_Key: field.windupWarning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275400
+    m_Key: field.enemyHurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275401
+    m_Key: field.enemyDefeated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275402
+    m_Key: field.playerHurt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275403
+    m_Key: field.enemyDazed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275404
+    m_Key: field.trialCollected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275405
+    m_Key: unarmed strike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275406
+    m_Key: Floor hazard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275407
+    m_Key: Heavy press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275408
+    m_Key: Decoy supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275409
+    m_Key: Clip trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275410
+    m_Key: You
+    m_Metadata:
+      m_Items: []
+  - m_Id: 65853097275411
+    m_Key: Moved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041789960192
+    m_Key: entry.objective
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931712
+    m_Key: entry.step.complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931713
+    m_Key: entry.step.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931714
+    m_Key: entry.step.bypass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931715
+    m_Key: entry.step.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931716
+    m_Key: entry.step.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931717
+    m_Key: entry.step.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931718
+    m_Key: entry.step.switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931719
+    m_Key: entry.step.lineup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931720
+    m_Key: entry.step.enter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68041810931721
+    m_Key: entry.step.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68425921097728
+    m_Key: entry.step.tugBlocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 68425988206592
+    m_Key: entry.step.followBypass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69339935436800
+    m_Key: training.retain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416032030720
+    m_Key: field.powderUsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945280
+    m_Key: field.gearEffectActive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945281
+    m_Key: item.effect.heal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945282
+    m_Key: item.effect.evasion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945283
+    m_Key: item.effect.damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945284
+    m_Key: item.effect.trapTrigger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945285
+    m_Key: gear.trigger.equipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945286
+    m_Key: gear.trigger.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945287
+    m_Key: gear.trigger.hit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945288
+    m_Key: gear.trigger.switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416094945289
+    m_Key: gear.effect.nextAttack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139584
+    m_Key: gear.effect.chain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139585
+    m_Key: gear.effect.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139586
+    m_Key: gear.effect.stacks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139587
+    m_Key: gear.effect.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139588
+    m_Key: item.condition.wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 71416099139589
+    m_Key: item.condition.half
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607237103616
+    m_Key: workshop.noBlueprints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607291629568
+    m_Key: workshop.previewStats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823872
+    m_Key: formula.GlideTonic.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823873
+    m_Key: formula.RecoverySalts.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823874
+    m_Key: formula.RushTonic.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823875
+    m_Key: formula.GlideTonic.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823876
+    m_Key: formula.RecoverySalts.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823877
+    m_Key: formula.RushTonic.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823878
+    m_Key: field.collectVouchers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823879
+    m_Key: field.collectCloth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823880
+    m_Key: field.buySupplies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823881
+    m_Key: field.supplyCost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823882
+    m_Key: journal.vouchersTaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 73607295823883
+    m_Key: journal.supplyUsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248033579008
+    m_Key: depot.service.dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248096493568
+    m_Key: depot.service.warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248096493569
+    m_Key: depot.service.workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248096493570
+    m_Key: depot.service.insurance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102248096493571
+    m_Key: depot.service.training
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887174205440
+    m_Key: workshop.home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731392
+    m_Key: workshop.canCraft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731393
+    m_Key: workshop.needMaterials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731394
+    m_Key: workshop.blueprints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731395
+    m_Key: workshop.chooseGear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731396
+    m_Key: workshop.reviewRecipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731397
+    m_Key: workshop.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731398
+    m_Key: workshop.confirmTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731399
+    m_Key: workshop.confirmBoosted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102887228731400
+    m_Key: workshop.confirmOrdinary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103449861058560
+    m_Key: workshop.boostedRecipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103449911390208
+    m_Key: workshop.ordinaryRecipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103449911390209
+    m_Key: workshop.materialShort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103449911390210
+    m_Key: workshop.materialAmount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385148907520
+    m_Key: warehouse.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073344
+    m_Key: warehouse.gear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073345
+    m_Key: warehouse.supplies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073346
+    m_Key: warehouse.materials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073347
+    m_Key: warehouse.supplyAmounts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073348
+    m_Key: warehouse.entryCount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073349
+    m_Key: warehouse.emptyCategory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073350
+    m_Key: warehouse.packOne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104385174073351
+    m_Key: warehouse.storeOne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948620095488
+    m_Key: depot.departureManifest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261312
+    m_Key: warehouse.packed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261313
+    m_Key: warehouse.inStorage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261314
+    m_Key: warehouse.unpackGear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261315
+    m_Key: warehouse.packGear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261316
+    m_Key: warehouse.transferQuantity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261317
+    m_Key: warehouse.packQuantity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261318
+    m_Key: warehouse.storeQuantity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261319
+    m_Key: warehouse.less
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261320
+    m_Key: warehouse.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104948645261321
+    m_Key: warehouse.packSlots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004506767360
+    m_Key: cargo.sectionEquipped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681920
+    m_Key: cargo.sectionPockets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681921
+    m_Key: cargo.carried
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681922
+    m_Key: cargo.useButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681923
+    m_Key: cargo.unequipButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681924
+    m_Key: cargo.equipButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681925
+    m_Key: cargo.retainButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681926
+    m_Key: cargo.dropButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681927
+    m_Key: field.collectGroundCargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681928
+    m_Key: Cargo placed on the ground.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 106004569681929
+    m_Key: Already carrying a trial drink.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107642608971776
+    m_Key: field.groundBagHere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107642634137600
+    m_Key: field.findBagOrLift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107642634137601
+    m_Key: field.lootList
+    m_Metadata:
+      m_Items: []
+  - m_Id: 107642634137602
+    m_Key: field.pickupSelection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 138764122353664
+    m_Key: field.trapOccupiedByLoot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139669219602432
+    m_Key: cargo.RecoveryPotion.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139669240573952
+    m_Key: cargo.RecoveryPotion.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139669240573953
+    m_Key: Counterfeit recovery potion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 139669240573954
+    m_Key: The recovery potion was counterfeit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983274074112
+    m_Key: abandon.retained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657024
+    m_Key: abandon.insured
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657025
+    m_Key: abandon.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657026
+    m_Key: abandon.items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657027
+    m_Key: abandon.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657028
+    m_Key: abandon.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657029
+    m_Key: abandon.keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140983286657030
+    m_Key: abandon.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169374987612160
+    m_Key: mouse.interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138112
+    m_Key: mouse.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138113
+    m_Key: mouse.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138114
+    m_Key: mouse.aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138115
+    m_Key: mouse.pack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138116
+    m_Key: mouse.map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138117
+    m_Key: mouse.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138118
+    m_Key: mouse.shortcuts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138119
+    m_Key: mouse.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138120
+    m_Key: mouse.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138121
+    m_Key: mouse.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138122
+    m_Key: mouse.read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138123
+    m_Key: mouse.trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138124
+    m_Key: mouse.accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138125
+    m_Key: mouse.pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138126
+    m_Key: mouse.signBody
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138127
+    m_Key: mouse.shortcutSetting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138128
+    m_Key: mouse.bind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138129
+    m_Key: map.signService
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138130
+    m_Key: map.signSupply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138131
+    m_Key: map.signArrival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138132
+    m_Key: map.signUpper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138133
+    m_Key: map.signArea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138134
+    m_Key: depot.ledgerSimple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138135
+    m_Key: depot.service.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138136
+    m_Key: shop.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138137
+    m_Key: shop.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138138
+    m_Key: shop.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138139
+    m_Key: shop.unitPrice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138140
+    m_Key: shop.quantityCost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138141
+    m_Key: shop.buyPack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138142
+    m_Key: shop.buyStock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138143
+    m_Key: shop.destPack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138144
+    m_Key: shop.destStock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138145
+    m_Key: shop.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138146
+    m_Key: shop.bought
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138147
+    m_Key: warehouse.packFull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138148
+    m_Key: warehouse.unequipPack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138149
+    m_Key: warehouse.unequipStock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138150
+    m_Key: warehouse.swapPack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138151
+    m_Key: warehouse.swapStock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138152
+    m_Key: warehouse.movedPack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138153
+    m_Key: warehouse.movedStock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138154
+    m_Key: depot.materialIcon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169375042138155
+    m_Key: depot.departureArtManifest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 170649271693312
+    m_Key: workshop.upgradeMaterials
+    m_Metadata:
+      m_Items: []
+  - m_Id: 170649288470528
+    m_Key: mouse.switchLayout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 170649288470529
+    m_Key: mouse.newRun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906048
+    m_Key: mouse.trap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906049
+    m_Key: field.trapFloor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906050
+    m_Key: field.trapMissing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906051
+    m_Key: field.trapRefuge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906052
+    m_Key: field.trapExit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906053
+    m_Key: field.trapReach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906054
+    m_Key: field.trapBlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906055
+    m_Key: field.pressEmpty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906056
+    m_Key: field.pressHits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906057
+    m_Key: settlement.toWarehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906058
+    m_Key: settlement.toNextPack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906059
+    m_Key: settlement.cargoDestination
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906060
+    m_Key: shop.quantityTotal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906061
+    m_Key: shop.redirect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906062
+    m_Key: depot.requestTool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906063
+    m_Key: depot.turnAttack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906064
+    m_Key: depot.departureCompact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906065
+    m_Key: depot.attackPreview
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906066
+    m_Key: training.expandTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906067
+    m_Key: training.unlockRetained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906068
+    m_Key: training.unlockTrap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906069
+    m_Key: training.unlockSupply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906070
+    m_Key: training.packShort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906071
+    m_Key: training.zennCost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906072
+    m_Key: training.costs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906073
+    m_Key: "depot.attackOpen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906074
+    m_Key: "depot.attackLegend"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906075
+    m_Key: "depot.backToDispatch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906076
+    m_Key: "warehouse.actionQuantity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906077
+    m_Key: "warehouse.dismantleSupply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906078
+    m_Key: "warehouse.sellSupply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906079
+    m_Key: "warehouse.confirmDismantleSupply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906080
+    m_Key: "warehouse.confirmSellSupply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906081
+    m_Key: "warehouse.supplySold"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906082
+    m_Key: "npc.Shop.speaker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906083
+    m_Key: "npc.Shop.introduction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906084
+    m_Key: "npc.Shop.greeting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906085
+    m_Key: "npc.fieldSupply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906086
+    m_Key: "WASD / arrows / keypad move  \u2022  Space wait  \u2022  F aim  \u2022  E interact  \u2022  1 trial drink  \u2022  Q menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906087
+    m_Key: "WASD move  \u2022  F / click aim  \u2022  E interact  \u2022  M map  \u2022  L log  \u2022  Tab backpack  \u2022  F1 controls  \u2022  Q depot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906088
+    m_Key: "Safe work station"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906089
+    m_Key: "Research sample"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906090
+    m_Key: "{0} \u2192 {1} \u2212{2} HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906091
+    m_Key: "field.activatePress"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906092
+    m_Key: "field.pressReady"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906093
+    m_Key: "field.pressSpent"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906094
+    m_Key: "map.safeStationSign"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906095
+    m_Key: "map.safeAreaName"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906096
+    m_Key: "depot.districtCaption"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906097
+    m_Key: "workshop.craftResult"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906098
+    m_Key: "field.findLiftSafe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906099
+    m_Key: "field.inspectHazard"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906100
+    m_Key: "field.inspectClipTrap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906101
+    m_Key: "field.inspectCrateSwitch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906102
+    m_Key: "field.inspectDropPlate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906103
+    m_Key: "field.inspectHeavySwitch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906104
+    m_Key: "field.routeStopped"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906105
+    m_Key: npc.Dispatch.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906106
+    m_Key: npc.Dispatch.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906107
+    m_Key: npc.Dispatch.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906108
+    m_Key: npc.Warehouse.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906109
+    m_Key: npc.Warehouse.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906110
+    m_Key: npc.Warehouse.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906111
+    m_Key: npc.Insurance.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906112
+    m_Key: npc.Insurance.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906113
+    m_Key: npc.Insurance.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906114
+    m_Key: npc.Workshop.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906115
+    m_Key: npc.Workshop.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906116
+    m_Key: npc.Workshop.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906117
+    m_Key: npc.Training.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906118
+    m_Key: npc.Training.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906119
+    m_Key: npc.Training.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906120
+    m_Key: npc.Research.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906121
+    m_Key: npc.Research.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906122
+    m_Key: npc.Research.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906123
+    m_Key: npc.Shop.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906124
+    m_Key: npc.Shop.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906125
+    m_Key: npc.Shop.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906126
+    m_Key: npc.ReceivingClerk.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906127
+    m_Key: npc.ReceivingClerk.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906128
+    m_Key: npc.ReceivingClerk.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906129
+    m_Key: npc.ReceivingClerk.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906130
+    m_Key: npc.AnimalHandler.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906131
+    m_Key: npc.AnimalHandler.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906132
+    m_Key: npc.AnimalHandler.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906133
+    m_Key: npc.AnimalHandler.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906134
+    m_Key: npc.MaintenanceTechnician.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906135
+    m_Key: npc.MaintenanceTechnician.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906136
+    m_Key: npc.MaintenanceTechnician.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906137
+    m_Key: npc.MaintenanceTechnician.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906138
+    m_Key: npc.NightInspector.speaker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906139
+    m_Key: npc.NightInspector.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906140
+    m_Key: npc.NightInspector.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906141
+    m_Key: npc.NightInspector.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906142
+    m_Key: service.startDispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906143
+    m_Key: service.dispatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906144
+    m_Key: service.warehouse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906145
+    m_Key: service.insurance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906146
+    m_Key: service.training
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906147
+    m_Key: service.expansion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906148
+    m_Key: service.shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906149
+    m_Key: service.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906150
+    m_Key: service.loadout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906151
+    m_Key: service.trainingStats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906152
+    m_Key: service.nextLine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906153
+    m_Key: service.viewSupplies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906154
+    m_Key: service.viewSample
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906155
+    m_Key: service.fieldTrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906156
+    m_Key: service.fieldSample
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906157
+    m_Key: service.fieldConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906158
+    m_Key: service.fieldOpen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906159
+    m_Key: supply.firstAid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906160
+    m_Key: supply.healsNow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906161
+    m_Key: supply.offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906162
+    m_Key: supply.packFull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906163
+    m_Key: supply.purchased
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906164
+    m_Key: supply.purchaseDetails
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906165
+    m_Key: supply.fieldHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906166
+    m_Key: service.talkResearcher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906167
+    m_Key: service.researcherHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906168
+    m_Key: service.sampleClaimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906169
+    m_Key: service.sampleCarried
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906170
+    m_Key: service.fieldBack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906171
+    m_Key: formula.recoveryNotice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906172
+    m_Key: settlement.sampleRecovered
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3674972079446032681
+  references:
+    version: 2
+    RefIds:
+    - rid: 3674972079446032681
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796104728464

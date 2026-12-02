@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Dandelion.Prototype;
+using UnityEngine;
+
+namespace Dandelion.Expedition
+{
+    [CreateAssetMenu(menuName = "Dandelion/Item Catalog")]
+    public sealed class ItemCatalog : ScriptableObject
+    {
+        [Serializable]
+        public sealed class GearBalance
+        {
+            [Min(0)] public int attack;
+            [Min(0)] public int attackPerRarity;
+            [Min(0)] public int attackPerRank;
+            [Min(0)] public int defense;
+            [Tooltip("Each step adds one defense for that many combined rarity and rank points."), Min(0)]
+            public int defenseStep;
+            [Min(0)] public int health;
+            [Min(0)] public int healthPerRarity;
+            [Min(0)] public int healthPerRank;
+            [Range(0f, 1f)] public float directProtection;
+            [Range(0f, 1f)] public float hazardProtection;
+            [Min(0)] public int creditValue;
+            [Range(0, 97)] public int upgradeLimit = 2;
+            [Range(0, 1)] public int extraRanksPerRarity = 1;
+        }
+
+        [Serializable]
+        public sealed class CraftRecipe
+        {
+            public bool available;
+            [Min(0)] public int parts = 2;
+            [Min(1)] public int boostSpecimens = 1;
+        }
+
+        [Serializable]
+        public sealed class EconomyBalance
+        {
+            [Min(0)] public int gearValueBonusPerRarity = 50;
+            [Min(0)] public int gearValuePerRank = 10;
+            [Range(0, 100)] public int insurancePercent = 20;
+            [Range(0, 100)] public int resalePercent = 50;
+            [Min(0)] public int dismantleParts = 1;
+            [Min(0)] public int dismantlePartsPerRarity = 1;
+            [Min(0)] public int dismantlePartsPerRank = 1;
+            [Min(0)] public int upgradeParts = 1;
+            [Min(0)] public int upgradePartsPerRank = 1;
+            [Range(0, 100)] public int commonChance = 60;
+            [Range(0, 100)] public int uncommonChance = 30;
+            [Range(0, 100)] public int boostedCommonChance = 45;
+            [Range(0, 100)] public int boostedUncommonChance = 35;
+            [Min(0)] public int trainingCost = 8;
+            [Min(0)] public int trainingCostPerRank = 4;
+            [Min(0)] public int packExpansionCost = 3;
+            [Min(0)] public int packExpansionCostPerSlot = 1;
+            [Min(0)] public int retainedCloth = 3;
+            [Min(0)] public int retainedCredits = 10;
+            [Min(0)] public int pocketCredits = 10;
+            [Min(0)] public int trapPocketParts = 2;
+            [Min(0)] public int supplyPocketCloth = 3;
+            [Range(0, 100)] public int voucherExchangePercent = 50;
+        }
+
+        [Serializable]
+        private sealed class GearEntry
+        {
+            public GearKind kind;
+            public Sprite icon;
+            public AttackPattern attackPattern;
+            public GearBalance balance = new();
+            public CraftRecipe recipe = new();
+            public GearEffect[] effects = Array.Empty<GearEffect>();
+        }
+
+        [Serializable]
+        private sealed class CargoEntry
+        {
+            public CargoKind kind;
+            public Sprite icon;
+            [Range(1, CargoStack.MaximumStoredQuantity)] public int stackLimit = 9;
+            [Range(1, CargoStack.MaximumStoredQuantity)] public int pickupQuantity = 1;
+            [Min(0)] public int shopPrice;
+            [Min(0)] public int resalePrice;
+            [Min(0)] public int dismantleParts;
+            public ItemEffect[] effects = Array.Empty<ItemEffect>();
+        }
+
+        [Serializable]
+        private sealed class FormulaEntry
+        {
+            public ResearchFormula kind;
+            public Sprite icon;
+            public ItemEffect[] effects = Array.Empty<ItemEffect>();
+        }
+
+        [SerializeField] private EconomyBalance economy = new();
+        [SerializeField] private GearEntry[] gear = Array.Empty<GearEntry>();
+        [SerializeField] private CargoEntry[] cargo = Array.Empty<CargoEntry>();
+        [SerializeField] private FormulaEntry[] formulas = Array.Empty<FormulaEntry>();
+
+        private static ItemCatalog catalog;
+
+        public static ItemCatalog Current
+        {
+            get
+            {
+                if (catalog == null)
+                    catalog = Resources.Load<ItemCatalog>("Expedition Item Catalog");
+                return catalog;
+            }
+        }
+
+        private GearEntry FindGear(GearKind kind) => Array.Find(gear, entry => entry != null && entry.kind == kind);
+
+        public Sprite Icon(GearKind kind) => FindGear(kind)?.icon;
+        public GearBalance Balance(GearKind kind) => FindGear(kind)?.balance ??
+            throw new InvalidOperationException($"Expedition Item Catalog is missing balance data for {kind}.");
+        public CraftRecipe Recipe(GearKind kind) => kind != GearKind.BasicTool && FindGear(kind)?.recipe is { available: true } recipe ? recipe : null;
+        public IEnumerable<GearKind> CraftableGear() => gear.Where(entry => entry != null).Select(entry => entry.kind)
+            .Distinct().Where(kind => Enum.IsDefined(typeof(GearKind), kind) && Recipe(kind) != null);
+        public AttackPattern Pattern(GearKind kind) => FindGear(kind)?.attackPattern;
+        public GearEffect[] Effects(GearKind kind) => FindGear(kind)?.effects ?? Array.Empty<GearEffect>();
+        public EconomyBalance Economy => economy;
+
+        private CargoEntry FindCargo(CargoKind kind) => Array.Find(cargo, entry => entry != null && entry.kind == kind);
+
+        public Sprite Icon(CargoKind kind) => FindCargo(kind)?.icon;
+        public int ShopPrice(CargoKind kind) => FindCargo(kind)?.shopPrice ?? 0;
+        public int ResalePrice(CargoKind kind) => FindCargo(kind)?.resalePrice ?? 0;
+        public int DismantleParts(CargoKind kind) => FindCargo(kind)?.dismantleParts ?? 0;
+        public int StackLimit(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.stackLimit ?? 9, 1, CargoStack.MaximumStoredQuantity);
+        public int PickupQuantity(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.pickupQuantity ?? 1, 1, CargoStack.MaximumStoredQuantity);
+        public ItemEffect[] Effects(CargoKind kind) => FindCargo(kind)?.effects ?? Array.Empty<ItemEffect>();
+
+        private FormulaEntry FindFormula(ResearchFormula kind) => Array.Find(formulas, entry => entry != null && entry.kind == kind);
+
+        public Sprite Icon(ResearchFormula kind) => FindFormula(kind)?.icon;
+        public ItemEffect[] Effects(ResearchFormula kind) => FindFormula(kind)?.effects ?? Array.Empty<ItemEffect>();
+
+        private void OnValidate()
+        {
+            foreach (GearEntry entry in gear)
+            {
+                if (entry?.effects == null)
+                    continue;
+                var ids = new HashSet<string>();
+                foreach (GearEffect effect in entry.effects)
+                {
+                    if (effect == null || (!string.IsNullOrEmpty(effect.id) && ids.Add(effect.id)))
+                        continue;
+                    effect.id = Guid.NewGuid().ToString("N");
+                    ids.Add(effect.id);
+                }
+            }
+        }
+
+        public static string Description(GearKind kind) => GameText.Get($"gear.{kind}.description", "");
+
+        public static string Description(CargoKind kind)
+        {
+            kind = CargoStack.ApparentKind(kind);
+            string description = GameText.Get($"cargo.{kind}.description", "");
+            string effects = ItemEffectText.Describe(Current.Effects(kind));
+            if (description.Length == 0 || effects.Length == 0)
+                return description + effects;
+            return description + "\n\n" + effects;
+        }
+
+        public static void ShowIcon(UnityEngine.UI.Image image, Sprite sprite)
+        {
+            if (image == null)
+                return;
+            image.sprite = sprite;
+            image.enabled = sprite != null;
+        }
+    }
+}

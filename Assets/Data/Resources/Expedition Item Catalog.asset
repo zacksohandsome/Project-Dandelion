@@ -1,0 +1,337 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b67502148d2749240b4bb95c331baa23, type: 3}
+  m_Name: Expedition Item Catalog
+  m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.ItemCatalog
+  economy:
+    gearValueBonusPerRarity: 50
+    gearValuePerRank: 10
+    insurancePercent: 20
+    resalePercent: 50
+    dismantleParts: 1
+    dismantlePartsPerRarity: 1
+    dismantlePartsPerRank: 1
+    upgradeParts: 1
+    upgradePartsPerRank: 1
+    commonChance: 60
+    uncommonChance: 30
+    boostedCommonChance: 45
+    boostedUncommonChance: 35
+    trainingCost: 8
+    trainingCostPerRank: 4
+    packExpansionCost: 3
+    packExpansionCostPerSlot: 1
+    retainedCloth: 3
+    retainedCredits: 10
+    pocketCredits: 10
+    trapPocketParts: 2
+    supplyPocketCloth: 3
+    voucherExchangePercent: 50
+  gear:
+  - kind: 0
+    icon: {fileID: 21300000, guid: 84ea3ed5f1a47c641849324cfe291650, type: 3}
+    attackPattern: {fileID: 11400000, guid: 96b950fae92877d41b9cad280490b881, type: 2}
+    balance:
+      attack: 2
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 0
+      upgradeLimit: 0
+      extraRanksPerRarity: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+    effects: []
+  - kind: 1
+    icon: {fileID: 21300000, guid: 185d592617973724abbfa8f59d10b174, type: 3}
+    attackPattern: {fileID: 11400000, guid: be7d198d591759d48901087a505abb3a, type: 2}
+    balance:
+      attack: 2
+      attackPerRarity: 1
+      attackPerRank: 1
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 50
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+    recipe:
+      available: 1
+      parts: 2
+      boostSpecimens: 1
+    effects: []
+  - kind: 2
+    icon: {fileID: 21300000, guid: a16b3a479135e3f4c992a1bafd790ba7, type: 3}
+    attackPattern: {fileID: 11400000, guid: c199498ca692b134790a42eaa7e72ab7, type: 2}
+    balance:
+      attack: 2
+      attackPerRarity: 1
+      attackPerRank: 1
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 100
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+    recipe:
+      available: 1
+      parts: 2
+      boostSpecimens: 1
+    effects: []
+  - kind: 3
+    icon: {fileID: 21300000, guid: dd7ca68c50af945468ea292c53e9e807, type: 3}
+    attackPattern: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 1
+      defenseStep: 2
+      health: 1
+      healthPerRarity: 1
+      healthPerRank: 1
+      directProtection: 0.35
+      hazardProtection: 0
+      creditValue: 75
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+    recipe:
+      available: 1
+      parts: 2
+      boostSpecimens: 1
+    effects: []
+  - kind: 5
+    icon: {fileID: 21300000, guid: dcfe0ea6b5e9bf445844481b344a0744, type: 3}
+    attackPattern: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 1
+      defenseStep: 2
+      health: 1
+      healthPerRarity: 1
+      healthPerRank: 1
+      directProtection: 0
+      hazardProtection: 0.5
+      creditValue: 75
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+    recipe:
+      available: 1
+      parts: 2
+      boostSpecimens: 1
+    effects: []
+  - kind: 4
+    icon: {fileID: 21300000, guid: 6e60583d515ebb9448fc6b458302c33a, type: 3}
+    attackPattern: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 1
+      healthPerRarity: 1
+      healthPerRank: 1
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 40
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+    recipe:
+      available: 1
+      parts: 2
+      boostSpecimens: 1
+    effects:
+    - id: waiting-attack
+      trigger: 1
+      condition: 0
+      effect: 0
+      strength: 1
+      rarityIncrease: 1
+      rankIncrease: 0
+      durationTurns: 0
+      refreshOnTrigger: 1
+      stackCap: 1
+  - kind: 6
+    icon: {fileID: 21300000, guid: 1a10722963dcdd249ba2d191f5d504f1, type: 3}
+    attackPattern: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 1
+      healthPerRarity: 1
+      healthPerRank: 1
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 40
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+    recipe:
+      available: 1
+      parts: 2
+      boostSpecimens: 1
+    effects:
+    - id: chain-increase
+      trigger: 0
+      condition: 0
+      effect: 1
+      strength: 0.25
+      rarityIncrease: 0.1
+      rankIncrease: 0
+      durationTurns: 0
+      refreshOnTrigger: 1
+      stackCap: 1
+  cargo:
+  - kind: 1
+    icon: {fileID: 21300000, guid: 871c7e09f453601488040c3f99b4a149, type: 3}
+    stackLimit: 9
+    pickupQuantity: 3
+    shopPrice: 0
+    effects: []
+  - kind: 2
+    icon: {fileID: 21300000, guid: 87a69e737d4b1414ebca7b08475cad31, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 0
+    effects: []
+  - kind: 3
+    icon: {fileID: 21300000, guid: a8c6a110dfabb334d93ada711a5e0322, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 0
+    effects: []
+  - kind: 4
+    icon: {fileID: 21300000, guid: 1710caf05fd6e344cb17f6878609ad9a, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 0
+    effects: []
+  - kind: 5
+    icon: {fileID: 21300000, guid: 176b5f0a1f0d5224a9c163daa20f70aa, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 0
+    effects: []
+  - kind: 6
+    icon: {fileID: 21300000, guid: 2e6647c11d398374ca483362bcf96c44, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 0
+    effects: []
+  - kind: 7
+    icon: {fileID: 21300000, guid: a8d7d24d20aaa094cb467e5600c20036, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 8
+    resalePrice: 4
+    dismantleParts: 1
+    effects:
+    - trigger: 1
+      condition: 0
+      effect: 3
+      amount: 2
+      durationTurns: 1
+  - kind: 8
+    icon: {fileID: 21300000, guid: 24e5f063a663edd468268f08f5c889a2, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 5
+    resalePrice: 2
+    dismantleParts: 1
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 2
+      amount: 40
+      durationTurns: 3
+  - kind: 9
+    icon: {fileID: 21300000, guid: fd958932992ba7d4da470ab2e6b37d50, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 6
+    resalePrice: 3
+    dismantleParts: 1
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 0
+      amount: 3
+      durationTurns: 1
+  - kind: 10
+    icon: {fileID: 21300000, guid: 84078b994ef0e0b4e88a0114740ba93d, type: 3}
+    stackLimit: 9
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 1
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 3
+      amount: 3
+      durationTurns: 1
+  formulas:
+  - kind: 0
+    icon: {fileID: 21300000, guid: 1f115e562f2e61048bf007b22f04df46, type: 3}
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 0
+      amount: 3
+      durationTurns: 1
+    - trigger: 0
+      condition: 0
+      effect: 1
+      amount: 2
+      durationTurns: 1
+  - kind: 1
+    icon: {fileID: 21300000, guid: c2967310f18c30641ac15bec423a57e3, type: 3}
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 0
+      amount: 2
+      durationTurns: 1
+  - kind: 2
+    icon: {fileID: 21300000, guid: 5d7c83c0559204341bfcad64f8f520ef, type: 3}
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 0
+      amount: 5
+      durationTurns: 1
+    - trigger: 0
+      condition: 0
+      effect: 1
+      amount: 4
+      durationTurns: 1

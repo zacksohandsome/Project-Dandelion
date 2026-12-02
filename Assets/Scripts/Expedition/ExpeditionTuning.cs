@@ -4,15 +4,12 @@ using UnityEngine;
 namespace Dandelion.Expedition
 {
     public enum EnemyBehavior { Strike, Pursue, Patrol, Wait }
-    public enum CharmTrigger { Equipped, Wait, DirectHit, SwitchFired }
-    public enum CharmEffect { NextAttack, ChainIncrease }
 
     [CreateAssetMenu(menuName = "Dandelion/Expedition Tuning")]
     public sealed class ExpeditionTuning : ScriptableObject
     {
+        public ExpeditionFieldBalance field = new();
         [Range(0, 50)] public int playerEvasion;
-        [Range(0, 50)] public int powderReduction = 40;
-        [Range(1, 12)] public int powderTurns = 3;
         public EnemyTuning[] enemies =
         {
             new() { kind = EnemyKind.Chicken },
@@ -21,14 +18,31 @@ namespace Dandelion.Expedition
             new() { kind = EnemyKind.GiantShawarma },
             new() { kind = EnemyKind.TestRobot }
         };
-        public CharmTuning[] charms =
-        {
-            new() { kind = GearKind.CrewBadge, trigger = CharmTrigger.Wait, effect = CharmEffect.NextAttack, strength = 1f, rarityIncrease = 1f },
-            new() { kind = GearKind.LinkCharm, trigger = CharmTrigger.Equipped, effect = CharmEffect.ChainIncrease, strength = .25f, rarityIncrease = .1f }
-        };
-
         public EnemyTuning ForEnemy(EnemyKind kind) => Array.Find(enemies, entry => entry != null && entry.kind == kind);
-        public CharmTuning ForCharm(GearKind kind) => Array.Find(charms, entry => entry != null && entry.kind == kind);
+    }
+
+    [Serializable]
+    public sealed class ExpeditionFieldBalance
+    {
+        [Min(1)] public int vouchersPerPickup = 6;
+        [Min(0)] public int supplyVoucherCost = 4;
+        [Min(1)] public int supplyRecovery = 3;
+        public RegionalSupply[] regionalSupplies = Array.Empty<RegionalSupply>();
+        [Min(1)] public int floorHazardDamage = 4;
+        [Min(1)] public int heavyPressDamage = 3;
+        [Min(1)] public int heavyPressRange = 3;
+        [Min(1)] public int dropPlateDamage = 3;
+        [Min(0)] public float chainIncreasePerLink = .25f;
+        [Min(1)] public float chainMultiplierCap = 2f;
+    }
+
+    [Serializable]
+    public struct RegionalSupply
+    {
+        public CargoDistrict district;
+        public CargoKind item;
+        [Min(1)] public int quantity;
+        [Min(0)] public int voucherCost;
     }
 
     [Serializable]
@@ -40,16 +54,4 @@ namespace Dandelion.Expedition
         public EnemyBehavior[] behaviorOrder = { EnemyBehavior.Strike, EnemyBehavior.Pursue, EnemyBehavior.Patrol };
     }
 
-    [Serializable]
-    public sealed class CharmTuning
-    {
-        public GearKind kind;
-        public CharmTrigger trigger;
-        public CharmEffect effect;
-        [Min(0)] public float strength;
-        [Min(0)] public float rarityIncrease;
-        [Tooltip("Zero keeps the effect until consumed by an attack or unequipped."), Min(0)] public int durationTurns;
-        public bool refreshOnTrigger = true;
-        [Range(1, 8)] public int stackCap = 1;
-    }
 }

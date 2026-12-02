@@ -15,37 +15,111 @@ MonoBehaviour:
   services:
   - role: 0
     speaker: "Mara \xB7 Dispatch supervisor"
-    portrait: {fileID: 21300000, guid: 389664adc64e6c94fa8597801f87a4e4, type: 3}
-    introduction: Check the district clearance, choose a difficulty, and look over
-      your gear before you sign out.
+    portrait: {fileID: 21300000, guid: 4de034a159df42499b7273b6ca1b19f7, type: 3}
+    introduction: Check the route sheet and look over your gear before you sign out.
     greeting: Pick today's route. I'll keep the board updated.
+    personality: "Practical, brisk, and dry about warehouse mishaps."
+    lines:
+    - "Back already? Which district are you headed to today?"
+    - "I have your route sheet here. Sign before you go so I know where to send the recovery crew."
+    - "The warehouse says they fixed the freight cart. I asked about the brakes. They meant the horn."
   - role: 1
-    speaker: "Ming \xB7 Warehouse quartermaster"
-    portrait: {fileID: 21300000, guid: fab95c84b1cba124bb237e2f3ff35caa, type: 3}
+    speaker: "Emi \xB7 Warehouse quartermaster"
+    portrait: {fileID: 21300000, guid: 66a3d7fd8e69413e855945bb462adbe0, type: 3}
+    fieldPortrait: {fileID: 21300000, guid: fab95c84b1cba124bb237e2f3ff35caa, type: 3}
     introduction: Choose a tool and protective gear here. If you can spare the backpack
       room, take a backup.
     greeting: Everything that made it out is on the shelf.
+    personality: "Warm and motherly. Teases returning workers while helping them get organized."
+    lines:
+    - "Oh, look who is back. Set your pack down and take your time."
+    - "It is that beat-up and you still want to keep it? All right, Mom will… ahem. I will put it away for you."
+    - "You packed it to the brim again. Come on, pick out what you need for this run."
   - role: 2
     speaker: "Nell \xB7 Insurance clerk"
-    portrait: {fileID: 21300000, guid: 9271d016954326243b6eb2cbbd20785d, type: 3}
+    portrait: {fileID: 21300000, guid: 7d5c7e6c02f547819c1d6686431497d2, type: 3}
+    fieldPortrait: {fileID: 21300000, guid: 9271d016954326243b6eb2cbbd20785d, type: 3}
     introduction: Take out a policy before leaving. Emergency recovery returns insured
       gear once; the claim uses up the policy.
     greeting: Paperwork first. Then I'd like you to come back in one piece.
+    personality: "Meticulous about paperwork and openly concerned for the worker."
+    lines:
+    - "Your policy is in order. Still, be careful down there."
+    - "I can cover the gear. As for you, I expect you to walk back in one piece."
+    - "If things look wrong, pull out. We can go over the policy when you get back."
   - role: 3
     speaker: "Rosa \xB7 Workshop mechanic"
-    portrait: {fileID: 21300000, guid: fbe29b1b0e9fa0e4581cc20f6b20a6f0, type: 3}
+    portrait: {fileID: 21300000, guid: 922909c07d124cbb8c840b768c889f94, type: 3}
     introduction: I can make gear from parts. Extra material changes the rarity odds.
       Check the preview before you commit.
     greeting: Let me see what you've dragged in.
+    personality: "Curious and hands-on. Every odd part invites an experiment."
+    lines:
+    - "Wait, does that thing move on its own? Set it on the bench. I want a look."
+    - "Ever wonder what happens if we put this spring in backwards?"
+    - "Huh. Those connectors actually fit. Give me one more minute."
   - role: 4
-    speaker: "Rosa \xB7 Training & storage"
-    portrait: {fileID: 21300000, guid: fbe29b1b0e9fa0e4581cc20f6b20a6f0, type: 3}
+    speaker: "Iris · Fitness coach"
+    portrait: {fileID: 21300000, guid: f7c0f58d178f4502bc244653fbd227ce, type: 3}
+    fieldPortrait: {fileID: 21300000, guid: fbe29b1b0e9fa0e4581cc20f6b20a6f0, type: 3}
     introduction: XP pays for training. Cloth expands your pack. Field pockets hold
       traps and supplies in their own slots.
     greeting: Give the pack a shake before you leave.
+    personality: "Encouraging and demanding. Values steady practice and clean form."
+    lines:
+    - "Want to get stronger? Come on. Let us put in a little work today."
+    - "Get the movement steady first. A solid stance makes for a solid hit."
+    - "Still got some energy? Good. One more set."
   - role: 5
     speaker: "Kit \xB7 Field researcher"
-    portrait: {fileID: 21300000, guid: a3c015090a4966744997d428e63da3d6, type: 3}
+    portrait: {fileID: 21300000, guid: 476bd37faff340e190dac3fc2c17bf22, type: 3}
     introduction: One free sample for this dispatch. Read the effect before taking
       it; any unused dose comes back at the exit.
     greeting: The label tells you what I know. There's one dose left.
+    personality: "Curious about results, candid about quirks, and eager to hear firsthand reports."
+    lines:
+    - "Here is today’s sample. Read the label first. I want to know how it feels when you try it."
+    - "Someone told me their feet felt light. Turns out they meant they could not stop."
+    - "One sample each. Come back and tell me how it felt. The stranger the description, the better."
+  - role: 6
+    speaker: "Aya · Supply shopkeeper"
+    portrait: {fileID: 21300000, guid: c408a1cfb7c640a696460207584d0b3f, type: 3}
+    introduction: I stock potions, traps, and powders for your shift. I can send an order to the warehouse if your pack is full.
+    greeting: Stock up before you head underground.
+    personality: "Upbeat salesperson who recommends items by practical use."
+    lines:
+    - "Heading out? Take something for recovery. You will be glad you bought it when you get hurt."
+    - "Always getting chased? I recommend a clip trap. Pick a spot along the way where they will have to pass."
+    - "Pack full? I can send the order to the warehouse. Pick it up for your next run."
+  - role: 7
+    speaker: "Receiving clerk"
+    portrait: {fileID: 21300000, guid: f3be7cc247cc4c6983febab6e9996be9, type: 3}
+    personality: "Brisk and good-humored. Takes warehouse oddities in stride."
+    lines:
+    - "Supplies are here. Just put the vouchers on the table."
+    - "Twenty boxes came in today. By the time I counted twenty-one, it had walked off."
+    - "Take a breather if you need one. I still have half a manifest to check."
+  - role: 8
+    speaker: "Animal handler"
+    portrait: {fileID: 21300000, guid: 2e5fff0534fa44d19b39ae00bc1af28a, type: 3}
+    personality: "Patient, observant, and quiet around the animals."
+    lines:
+    - "I have supplies. Keep your voice down a little. They only just settled."
+    - "The four-legged one insists on using three today. I have no idea who it is sulking at."
+    - "If you smell like feed, dust yourself off before you go."
+  - role: 9
+    speaker: "Maintenance technician"
+    portrait: {fileID: 21300000, guid: 7420bb46f94d406b8f9a161fd015c9d3, type: 3}
+    personality: "Focused and wry. Treats malfunctioning equipment like difficult coworkers."
+    lines:
+    - "Take a breather. Supplies are here. Let me get this last bolt loose."
+    - "If another freight cart moves on its own, tell me which one. I need to update the work order."
+    - "Who wrote “occasionally noisy”? It just yelled louder than I did."
+  - role: 10
+    speaker: "Night inspector"
+    portrait: {fileID: 21300000, guid: 1ce1eb0a28b14663b035b22bcbcc106d, type: 3}
+    personality: "Soft-spoken and watchful. Uses dry humor and trusts her Shiba on quiet rounds."
+    lines:
+    - "Someone is still down here? I have supplies left. Come on over. The dog just wants to sniff you."
+    - "The log says it is just me and this one on patrol. If a third voice says hello, we keep walking."
+    - "Knock twice on the way out. Then both of us will know you made it out all right."

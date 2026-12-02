@@ -269,7 +269,8 @@ namespace Dandelion.Prototype
             else
                 return;
 
-            Emit(RoomCue.Damage, target, $"{source} → {(target == Player ? "you" : "cart")} −{amount} HP");
+            Emit(RoomCue.Damage, target, GameText.Get("entry.damage", "{0} → {1} −{2} HP",
+                GameText.Ui(source), GameText.Ui(target == Player ? "you" : "cart"), amount));
         }
 
         private bool CanStep(Vector2Int from, Vector2Int to) => GridGeometry.CanStep(from, to, Blocks);

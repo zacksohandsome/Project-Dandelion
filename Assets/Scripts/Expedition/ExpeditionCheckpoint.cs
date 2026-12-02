@@ -74,8 +74,9 @@ namespace Dandelion.Expedition
                 ExpeditionState candidate = JsonUtility.FromJson<ExpeditionState>(content);
                 if (candidate != null)
                     candidate.version = ExpeditionState.CurrentVersion;
-                if (candidate == null || !candidate.IsValid())
+                if (candidate == null || !candidate.IsValid(allowRebalancedHealth: true))
                     return CheckpointStatus.Unreadable;
+                candidate.loadout?.LimitHealth(candidate);
                 state = candidate;
                 return CheckpointStatus.Ready;
             }

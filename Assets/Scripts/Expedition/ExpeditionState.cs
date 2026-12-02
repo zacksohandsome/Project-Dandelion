@@ -36,6 +36,8 @@ namespace Dandelion.Expedition
         public bool waitAttackReady;
         public int charmStacks;
         public int charmExpiryTurn;
+        public int itemEffectsRevision;
+        public List<ActiveGearEffect> gearEffects = new();
         public bool bossDefeated;
         public bool bossToolTaken;
         public string dispatchId;
@@ -49,34 +51,42 @@ namespace Dandelion.Expedition
 
         public int Roll(int exclusiveMaximum) => DeterministicRoll.Next(ref randomState, exclusiveMaximum);
 
-        public bool IsValid()
+        public bool IsValid(bool allowRebalancedHealth = false)
         {
             if (version != CurrentVersion || configuration is < 0 or > 1 || floor is < 0 or > 1 ||
-                floors == null || floors.Count != 2 || turn < 0 || health < 0 || health > HealthLimit ||
+                floors == null || floors.Count != 2 || turn < 0 || health < 0 ||
                 vouchers < 0 || experience < 0 || randomState == 0 || slideTurns < 0 ||
                 !Enum.IsDefined(typeof(ExpeditionDifficulty), difficulty) || !Enum.IsDefined(typeof(ExpeditionResult), result) ||
                 !Enum.IsDefined(typeof(CargoDistrict), district) || !Enum.IsDefined(typeof(ResearchFormula), researchFormula) ||
                 layoutRevision is < 0 or > 1 ||
                 mechanismsRevision is < 0 or > 1 || (mechanismsRevision != 0 && layoutRevision == 0) ||
                 (district == CargoDistrict.Trial && layoutRevision != 0) || charmStacks is < 0 or > 8 || charmExpiryTurn < 0 ||
+                itemEffectsRevision is < 0 or > 1 ||
                 (health == 0) != (result == ExpeditionResult.Defeated) ||
-                (string.IsNullOrEmpty(dispatchId) != (loadout == null)) || (loadout != null && !loadout.IsValid()))
+                (string.IsNullOrEmpty(dispatchId) != (loadout == null)) || (loadout != null && !loadout.IsValid()) ||
+                ((!allowRebalancedHealth || loadout == null) && health > HealthLimit))
                 return false;
             if (recentEvents != null && (recentEvents.Count > HistoryLimit || recentEvents.Exists(entry =>
                 entry == null || entry.turn < 1 || entry.turn > turn || entry.floor is < 0 or > 1 || entry.damage < 0 ||
-                !float.IsFinite(entry.multiplier) || entry.multiplier < 1f || !Enum.IsDefined(typeof(Dandelion.Prototype.RoomCue), entry.cue))))
+                !float.IsFinite(entry.multiplier) || entry.multiplier < 1f || !entry.item.IsValid() || !entry.phrase.IsValid() ||
+                !Enum.IsDefined(typeof(Dandelion.Prototype.RoomCue), entry.cue))))
+                return false;
+            if (gearEffects != null && gearEffects.Exists(effect => effect == null || !effect.IsValid()))
                 return false;
 
             foreach (FloorProgress progress in floors)
             {
                 if (progress == null || progress.enemies == null || progress.discoveredRooms < 0 || progress.sightedRooms < 0)
                     return false;
+                if (progress.groundCargo != null && progress.groundCargo.Exists(cargo => cargo == null || !cargo.IsValid()))
+                    return false;
                 if ((mechanismsRevision == 0 && progress.mechanisms != null) ||
                     (progress.mechanisms != null && !progress.mechanisms.IsValid()))
                     return false;
                 foreach (EnemyProgress enemy in progress.enemies)
                 {
-                    if (enemy == null || !Enum.IsDefined(typeof(EnemyKind), enemy.kind) || enemy.health < 0 || enemy.warning == null)
+                    if (enemy == null || !Enum.IsDefined(typeof(EnemyKind), enemy.kind) || enemy.health < 0 || enemy.warning == null ||
+                        enemy.evasionPenalty is < 0 or > 50)
                         return false;
                 }
             }
@@ -88,8 +98,12 @@ namespace Dandelion.Expedition
     public sealed class FloorProgress
     {
         public List<EnemyProgress> enemies = new();
+        public List<GroundCargo> groundCargo = new();
+        public List<Vector2Int> placedTraps = new();
+        public List<Vector2Int> Traps => mechanisms?.traps ?? (placedTraps ??= new List<Vector2Int>());
         public int discoveredRooms;
         public int sightedRooms;
+        public bool refugeVisited;
         public bool voucherTaken;
         public bool clothTaken;
         public bool specialtyTaken;
@@ -101,11 +115,23 @@ namespace Dandelion.Expedition
     }
 
     [Serializable]
+    public sealed class GroundCargo
+    {
+        public Vector2Int cell;
+        [SerializeReference] public CargoStack stack;
+        public bool isFormula;
+        public ResearchFormula formula;
+
+        public bool IsValid() => isFormula ? stack == null && Enum.IsDefined(typeof(ResearchFormula), formula) : stack != null && stack.IsValid();
+    }
+
+    [Serializable]
     public sealed class FloorMechanisms
     {
         public Vector2Int crate;
         public bool supplyTaken;
         public bool decoyTaken;
+        public bool recoveryTaken;
         public bool powderTaken;
         public List<Vector2Int> traps = new();
 
@@ -126,6 +152,7 @@ namespace Dandelion.Expedition
         public bool lootTaken;
         public int patrolIndex;
         public int dazedUntilTurn;
+        public int evasionPenalty;
         public Vector2Int warningOrigin;
         public List<Vector2Int> warning = new();
     }

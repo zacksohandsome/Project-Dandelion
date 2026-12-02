@@ -1,25 +1,34 @@
 using System.Collections.Generic;
 using Dandelion.Expedition;
+using UnityEngine;
 
 namespace Dandelion.Campaign
 {
+    public enum DispatchLossOutcome { Retained, Insured, Lost }
+
     public static class CampaignRules
     {
-        public const int CraftParts = 2;
-        public const int RetainCloth = 3;
-        public const int RetainCredits = 10;
-        public const int PocketCredits = 10;
-        public const int TrapPocketParts = 2;
-        public const int SupplyPocketCloth = 3;
+        private static ItemCatalog.EconomyBalance Economy => ItemCatalog.Current.Economy;
+        public static int RetainCloth => Economy.retainedCloth;
+        public static int RetainCredits => Economy.retainedCredits;
+        public static int PocketCredits => Economy.pocketCredits;
+        public static int TrapPocketParts => Economy.trapPocketParts;
+        public static int SupplyPocketCloth => Economy.supplyPocketCloth;
 
-        public static int GrowthCost(int rank) => 8 + rank * 4;
-        public static int PackCost(int capacity) => capacity - 3;
-        private static (int Common, int Uncommon) CraftOdds(bool extra) => extra ? (45, 35) : (60, 30);
+        public static int GrowthCost(int rank) => Economy.trainingCost + rank * Economy.trainingCostPerRank;
+        public static int PackCost(int capacity) => Economy.packExpansionCost + (capacity - ExpeditionLoadout.InitialCapacity) * Economy.packExpansionCostPerSlot;
+
+        private static (int Common, int Uncommon) CraftOdds(bool extra)
+        {
+            int common = Mathf.Clamp(extra ? Economy.boostedCommonChance : Economy.commonChance, 0, 100);
+            int uncommon = Mathf.Clamp(extra ? Economy.boostedUncommonChance : Economy.uncommonChance, 0, 100 - common);
+            return (common, uncommon);
+        }
 
         public static string Odds(bool extra)
         {
             var (common, uncommon) = CraftOdds(extra);
-            return $"{common}% common / {uncommon}% uncommon / {100 - common - uncommon}% rare";
+            return GameText.Get("workshop.odds", "{0}% common / {1}% uncommon / {2}% rare", common, uncommon, 100 - common - uncommon);
         }
 
         public static GearRarity ResolveRarity(int roll, bool extra)
@@ -41,19 +50,66 @@ namespace Dandelion.Campaign
                 case GearSlot.Armor: progress.armorId = id; break;
                 case GearSlot.Charm: progress.charmId = id; break;
             }
-            if (!string.IsNullOrEmpty(id) && progress.spareId == id)
-                progress.spareId = null;
+            if (!string.IsNullOrEmpty(id))
+                progress.UnpackGear(id);
             return true;
         }
 
         public static bool SelectSpare(CampaignProgress progress, string id)
         {
             if (progress.HasDispatch || (!string.IsNullOrEmpty(id) &&
-                (progress.FindGear(id) == null || id == progress.weaponId || id == progress.armorId || id == progress.charmId)))
+                (progress.FindGear(id) == null || id == progress.weaponId || id == progress.armorId || id == progress.charmId ||
+                 (string.IsNullOrEmpty(progress.spareId) && !progress.GearPacked(id) && progress.DraftPackUsed >= progress.packCapacity))))
                 return false;
+            if (!string.IsNullOrEmpty(id))
+                progress.PackedGear.Remove(id);
             progress.spareId = id;
             return true;
         }
+
+        public static bool PackGear(CampaignProgress progress, string id, bool pack)
+        {
+            if (progress.HasDispatch || progress.FindGear(id) == null)
+                return false;
+            if (!pack)
+            {
+                if (!progress.GearPacked(id))
+                    return false;
+                progress.UnpackGear(id);
+                return true;
+            }
+            if (progress.GearPacked(id) || progress.DraftPackUsed >= progress.packCapacity ||
+                id == progress.weaponId || id == progress.armorId || id == progress.charmId)
+                return false;
+            progress.PackedGear.Add(id);
+            return true;
+        }
+
+        public static bool EquipStoredGear(CampaignProgress progress, string id, bool fromPack)
+        {
+            Gear item = progress.FindGear(id);
+            if (item == null || progress.HasDispatch || progress.GearPacked(id) != fromPack)
+                return false;
+            string old = EquippedId(progress, item.Slot);
+            if (old == id || !SelectGear(progress, id, item.Slot))
+                return false;
+            return !fromPack || string.IsNullOrEmpty(old) || PackGear(progress, old, true);
+        }
+
+        public static bool UnequipStoredGear(CampaignProgress progress, GearSlot slot, bool toPack)
+        {
+            string id = EquippedId(progress, slot);
+            if (string.IsNullOrEmpty(id) || progress.HasDispatch || (toPack && progress.DraftPackUsed >= progress.packCapacity))
+                return false;
+            return SelectGear(progress, null, slot) && (!toPack || PackGear(progress, id, true));
+        }
+
+        public static string EquippedId(CampaignProgress progress, GearSlot slot) => slot switch
+        {
+            GearSlot.Weapon => progress.weaponId,
+            GearSlot.Armor => progress.armorId,
+            _ => progress.charmId
+        };
 
         public static bool Insure(CampaignProgress progress, string id)
         {
@@ -70,8 +126,8 @@ namespace Dandelion.Campaign
             Gear gear = progress.FindGear(id);
             if (progress.HasDispatch || gear == null || gear.level >= gear.UpgradeLimit)
                 return false;
-            int cost = gear.level + 1;
-            int premiumDelta = gear.insured ? gear.PremiumAt(cost) - gear.Premium : 0;
+            int cost = gear.UpgradeParts;
+            int premiumDelta = gear.UpgradePremium;
             if (progress.parts < cost || progress.credits < premiumDelta)
                 return false;
             progress.parts -= cost;
@@ -86,24 +142,31 @@ namespace Dandelion.Campaign
             if (progress.HasDispatch || gear == null || gear.kind == GearKind.BasicTool)
                 return false;
             if (dismantle)
-                progress.parts += 1 + (int)gear.rarity + gear.level;
+                progress.parts += gear.DismantleYield;
             else
                 progress.credits += gear.SalePrice;
             RemoveGear(progress, id);
             return true;
         }
 
-        public static bool Craft(CampaignProgress progress, GearKind kind, bool extra)
+        public static bool CanCraft(CampaignProgress progress, ItemCatalog.CraftRecipe recipe, bool extra) =>
+            !progress.HasDispatch && recipe != null && progress.parts >= recipe.parts &&
+            (!extra || progress.specimens >= recipe.boostSpecimens);
+
+        public static bool Craft(CampaignProgress progress, GearKind kind, bool extra) => Craft(progress, kind, extra, out _);
+
+        public static bool Craft(CampaignProgress progress, GearKind kind, bool extra, out Gear crafted)
         {
-            if (progress.HasDispatch || kind is not (GearKind.ServiceTool or GearKind.SalvageTool or GearKind.WorkVest or
-                GearKind.HeatApron or GearKind.CrewBadge or GearKind.LinkCharm) ||
-                progress.parts < CraftParts || (extra && progress.specimens == 0))
+            crafted = null;
+            ItemCatalog.CraftRecipe recipe = ItemCatalog.Current.Recipe(kind);
+            if (!CanCraft(progress, recipe, extra))
                 return false;
-            progress.parts -= CraftParts;
+            progress.parts -= recipe.parts;
             if (extra)
-                progress.specimens--;
+                progress.specimens -= recipe.boostSpecimens;
             int roll = DeterministicRoll.Next(ref progress.craftRandom, 100);
-            progress.warehouse.Add(progress.CreateGear(kind, ResolveRarity(roll, extra)));
+            crafted = progress.CreateGear(kind, ResolveRarity(roll, extra));
+            progress.warehouse.Add(crafted);
             return true;
         }
 
@@ -181,19 +244,57 @@ namespace Dandelion.Campaign
             _ => "Unavailable district."
         };
 
+        public static IEnumerable<(CargoStack Item, DispatchLossOutcome Outcome)> DispatchLosses(CampaignProgress progress, ExpeditionState state)
+        {
+            var shown = new HashSet<string>();
+            CargoStack retained = state.loadout.retained;
+            if (retained != null)
+            {
+                if (retained.gear != null)
+                    shown.Add(retained.gear.id);
+                yield return (retained, DispatchLossOutcome.Retained);
+            }
+            foreach (string id in progress.dispatchedGear)
+            {
+                Gear gear = progress.FindGear(id);
+                if (gear != null && shown.Add(id))
+                    yield return (CargoStack.ForGear(gear), gear.insured ? DispatchLossOutcome.Insured : DispatchLossOutcome.Lost);
+            }
+            foreach (Gear gear in state.loadout.AllGear())
+                if (shown.Add(gear.id))
+                    yield return (CargoStack.ForGear(gear), DispatchLossOutcome.Lost);
+            foreach (FloorProgress floor in state.floors)
+            {
+                if (floor.groundCargo == null)
+                    continue;
+                foreach (GroundCargo cargo in floor.groundCargo)
+                    if (cargo.stack?.gear is Gear gear && shown.Add(gear.id))
+                        yield return (cargo.stack, DispatchLossOutcome.Lost);
+            }
+        }
+
         public static void Settle(CampaignProgress progress, ExpeditionState state)
         {
             var returned = new HashSet<string>();
-            var claims = new HashSet<string>();
             var retained = state.loadout.retained;
             bool evacuated = state.result == ExpeditionResult.Evacuated;
+            var receipt = new ExpeditionSettlement { result = state.result, experience = state.experience, retained = retained };
             if (evacuated)
             {
+                progress.ClearCarriedSupplies();
                 foreach (Gear gear in state.loadout.AllGear())
-                    ReturnGear(progress, gear, returned);
+                    ReturnGear(progress, gear, returned, receipt);
                 foreach (CargoStack stack in state.loadout.pack)
-                    DepositMaterial(progress, stack);
-                progress.credits += state.vouchers / 2;
+                    if (CampaignSupplyStorage.IsSupply(stack.kind))
+                        progress.PackedSupplies.Add(CarrySupply(stack, receipt));
+                    else
+                        DepositMaterial(progress, stack, receipt);
+                progress.nextTrapPocket = CarrySupply(state.loadout.trapPocket, receipt);
+                progress.nextSupplyPocket = CarrySupply(state.loadout.supplyPocket, receipt);
+                receipt.hasRecoveredSample = state.hasTrialDrink;
+                receipt.recoveredSample = state.researchFormula;
+                receipt.credits = (int)((long)state.vouchers * Economy.voucherExchangePercent / 100);
+                progress.credits += receipt.credits;
                 progress.clearCount++;
                 if (state.district != CargoDistrict.Trial)
                     progress.clearedDistricts |= 1 << (int)state.district;
@@ -202,25 +303,39 @@ namespace Dandelion.Campaign
             }
             if (retained != null)
             {
-                if (retained.gear != null) ReturnGear(progress, retained.gear, returned);
-                else DepositMaterial(progress, retained);
+                if (retained.gear != null) ReturnGear(progress, retained.gear, returned, receipt);
+                else if (evacuated && CampaignSupplyStorage.IsSupply(retained.kind))
+                    progress.nextRetainedSupply = CarrySupply(retained, receipt);
+                else DepositMaterial(progress, retained, receipt);
             }
 
-            int lost = 0;
-            foreach (string id in progress.dispatchedGear)
+            if (evacuated)
             {
-                if (returned.Contains(id))
-                    continue;
-                Gear gear = progress.FindGear(id);
-                if (!evacuated && gear.insured)
+                foreach (string id in progress.dispatchedGear)
                 {
-                    gear.insured = false;
-                    claims.Add(id);
-                }
-                else
-                {
+                    if (returned.Contains(id))
+                        continue;
                     RemoveGear(progress, id);
-                    lost++;
+                    receipt.lost++;
+                }
+            }
+            else
+            {
+                foreach (var loss in DispatchLosses(progress, state))
+                {
+                    if (loss.Outcome == DispatchLossOutcome.Retained)
+                        continue;
+                    Gear gear = loss.Item.gear;
+                    if (loss.Outcome == DispatchLossOutcome.Insured)
+                    {
+                        gear.insured = false;
+                        receipt.claims++;
+                    }
+                    else
+                    {
+                        RemoveGear(progress, gear.id);
+                        receipt.lost++;
+                    }
                 }
             }
 
@@ -228,20 +343,38 @@ namespace Dandelion.Campaign
             progress.bossUnlocked |= state.bossDefeated;
             progress.activeCheckpoint = null;
             progress.dispatchedGear.Clear();
+            while (progress.DraftPackUsed > progress.packCapacity &&
+                (progress.PackedGear.Count > 0 || !string.IsNullOrEmpty(progress.spareId)))
+            {
+                if (progress.PackedGear.Count > 0)
+                    progress.PackedGear.RemoveAt(progress.PackedGear.Count - 1);
+                else
+                    progress.spareId = null;
+            }
             progress.settledDispatch = state.dispatchId;
-            progress.settlementSummary = evacuated
-                ? $"Evacuated · +{state.experience} XP · +{state.vouchers / 2} credits · cargo deposited"
-                : $"Shift lost · +{state.experience} XP · {claims.Count} claims · {lost} gear lost" +
-                    (retained == null ? "" : $" · retained {retained.Label}");
+            progress.settlement = receipt;
+            progress.settlementSummary = null;
         }
 
-        private static void ReturnGear(CampaignProgress progress, Gear gear, HashSet<string> handled)
+        private static CargoStack CarrySupply(CargoStack stack, ExpeditionSettlement receipt)
+        {
+            if (stack == null)
+                return null;
+            var copy = new CargoStack { kind = stack.kind, quantity = stack.quantity };
+            receipt.carried.Add(copy);
+            return copy;
+        }
+
+        private static void ReturnGear(CampaignProgress progress, Gear gear, HashSet<string> handled, ExpeditionSettlement receipt)
         {
             if (handled.Add(gear.id) && progress.FindGear(gear.id) == null)
+            {
                 progress.warehouse.Add(gear);
+                receipt.deposited.Add(CargoStack.ForGear(gear));
+            }
         }
 
-        private static void DepositMaterial(CampaignProgress progress, CargoStack stack)
+        private static void DepositMaterial(CampaignProgress progress, CargoStack stack, ExpeditionSettlement receipt)
         {
             switch (stack.kind)
             {
@@ -251,7 +384,15 @@ namespace Dandelion.Campaign
                 case CargoKind.Strap: progress.straps += stack.quantity; break;
                 case CargoKind.HeatCloth: progress.heatCloth += stack.quantity; break;
                 case CargoKind.Spring: progress.springs += stack.quantity; break;
+                case CargoKind.ClipTrap:
+                case CargoKind.DullingPowder:
+                case CargoKind.RecoveryPotion:
+                case CargoKind.CounterfeitRecoveryPotion:
+                    CampaignSupplyStorage.Deposit(progress, stack);
+                    break;
+                default: return;
             }
+            receipt.deposited.Add(stack);
         }
 
         private static void RemoveGear(CampaignProgress progress, string id)
@@ -260,7 +401,7 @@ namespace Dandelion.Campaign
             if (progress.weaponId == id) progress.weaponId = null;
             if (progress.armorId == id) progress.armorId = null;
             if (progress.charmId == id) progress.charmId = null;
-            if (progress.spareId == id) progress.spareId = null;
+            progress.UnpackGear(id);
         }
     }
 }

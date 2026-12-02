@@ -11,15 +11,38 @@ namespace Dandelion.Expedition
     public sealed partial class ExpeditionController
     {
         private const string FeedbackPreference = "Dandelion.Expedition.FastFeedback";
-        private const int LogRows = 6;
+        [SerializeField] private ItemListView logList;
+        [SerializeField] private ExpeditionRecentLog recentLog;
+        [SerializeField] private Image historyItemIcon;
+        [SerializeField] private Vector2 logMenuSize = new(760f, 550f);
+        [SerializeField, Min(0f)] private float floorArrivalPause = .45f;
         private readonly Queue<ExpeditionEvent> feedbackQueue = new();
         private Coroutine feedbackPlayback;
+        private Coroutine floorTransition;
         private GameObject feedbackPulse;
         private bool fastFeedback;
-        private int logOffset;
         private int chainCuesPending;
+        private float historyStart;
 
         private float CueSeconds => fastFeedback ? .045f : .15f;
+
+        private IEnumerator PresentFloorTransition(ExpeditionBoard previousBoard, ExpeditionEvent[] events)
+        {
+            mousePath.Clear();
+            holdUntilReleased = true;
+            acquiringDirection = false;
+            player.position = previousBoard.Center(previousBoard.Exit);
+            ExpeditionActorMotion actor = player.GetComponentInChildren<ExpeditionActorMotion>();
+            foreach (ExpeditionEvent entry in events)
+                if (actor != null && entry.cue == RoomCue.Move && entry.cell == previousBoard.Exit)
+                    actor.Present(entry.motion, entry.direction, fastFeedback);
+            int exitCue = (int)RoomCue.Exit;
+            if (roomAudio != null && exitCue < roomClips.Length && roomClips[exitCue] != null)
+                roomAudio.PlayOneShot(roomClips[exitCue]);
+            yield return new WaitForSecondsRealtime(floorArrivalPause);
+            floorTransition = null;
+            Refresh();
+        }
 
         private void QueueFeedback(ExpeditionEvent[] events)
         {
@@ -91,7 +114,7 @@ namespace Dandelion.Expedition
             text.color = entry.damage > 0 ? new Color(1f, .60f, .40f) : new Color(.74f, .94f, .93f);
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
-            text.text = entry.damage > 0 ? $"−{entry.damage}  ×{entry.multiplier:0.##}" : entry.label;
+            text.text = entry.damage > 0 ? $"−{entry.damage}  ×{entry.multiplier:0.##}" : entry.DisplayLabel;
             var outline = feedbackPulse.AddComponent<Outline>();
             outline.effectColor = new Color(.04f, .05f, .07f, .9f);
             outline.effectDistance = new Vector2(1.3f, -1.3f);
@@ -107,6 +130,9 @@ namespace Dandelion.Expedition
 
         private void ClearFeedback()
         {
+            if (floorTransition != null)
+                StopCoroutine(floorTransition);
+            floorTransition = null;
             if (feedbackPlayback != null)
                 StopCoroutine(feedbackPlayback);
             feedbackPlayback = null;
@@ -119,12 +145,9 @@ namespace Dandelion.Expedition
         {
             if (fieldPanel == FieldPanel.Log)
             {
-                int maxOffset = Mathf.Max(0, (turns.State.recentEvents?.Count ?? 0) - LogRows);
-                if (keyboard.upArrowKey.wasPressedThisFrame)
-                    logOffset = Mathf.Min(maxOffset, logOffset + LogRows);
-                if (keyboard.downArrowKey.wasPressedThisFrame)
-                    logOffset = Mathf.Max(0, logOffset - LogRows);
-                RenderLog();
+                int step = GridKeyboard.MenuStep(keyboard);
+                if (step != 0 && logList != null)
+                    logList.ScrollRows(step);
                 return true;
             }
             if (cargoOpen || map != null || aimed)
@@ -132,13 +155,27 @@ namespace Dandelion.Expedition
             if (keyboard.f2Key.wasPressedThisFrame)
             {
                 ToggleFeedbackSpeed();
-                history.text = fastFeedback ? "Combat feedback · Fast" : "Combat feedback · Normal";
+                SetHistoryItemIcon(null);
+                history.text = GameText.Get("field.feedback", "Combat feedback · {0}", GameText.Ui(fastFeedback ? "Fast" : "Normal"));
                 return true;
             }
             if (!keyboard.lKey.wasPressedThisFrame)
                 return false;
-            OpenCombatLog();
+            ToggleCombatLog();
             return true;
+        }
+
+        private void ToggleCombatLog()
+        {
+            if (fieldPanel == FieldPanel.Log)
+            {
+                CloseFieldPanel();
+                Refresh();
+                return;
+            }
+            if (inMenu || pendingSave || cargoOpen || map != null || aimed || fieldPanel != FieldPanel.None)
+                return;
+            OpenCombatLog();
         }
 
         private void ToggleFeedbackSpeed()
@@ -151,25 +188,68 @@ namespace Dandelion.Expedition
         private void OpenCombatLog()
         {
             OpenFieldPanel(FieldPanel.Log);
-            logOffset = 0;
+            if (evacuationPanel != null)
+                evacuationPanel.Hide();
+            if (logList != null)
+                ((RectTransform)menu.transform).sizeDelta = logMenuSize;
             RenderLog();
+            if (logList != null && logList.gameObject.activeSelf)
+                logList.ScrollToLatest();
         }
 
         private void RenderLog()
         {
             List<ExpeditionEvent> log = turns.State.recentEvents;
-            var text = new StringBuilder("Combat log\n\n");
-            int end = Mathf.Max(0, (log?.Count ?? 0) - logOffset);
-            int start = Mathf.Max(0, end - LogRows);
-            if (end == 0)
-                text.Append("No events this dispatch.");
-            for (int index = start; index < end; index++)
+            var text = new StringBuilder(GameText.Ui("Combat log") + "\n\n");
+            int end = log?.Count ?? 0;
+            if (logList != null && end > 0)
             {
-                ExpeditionEvent entry = log[index];
-                text.AppendLine($"T{entry.turn}   {entry.Description}");
+                var rows = new ItemListView.Entry[end];
+                ItemCatalog catalog = ItemCatalog.Current;
+                for (int index = 0; index < end; index++)
+                {
+                    ExpeditionEvent entry = log[index];
+                    rows[index] = new ItemListView.Entry(entry.Description,
+                        GameText.Get("field.eventTurn", "Turn {0}", entry.turn), catalog == null ? null : entry.item.Icon(catalog));
+                }
+                menuText.text = "";
+                logList.Show(GameText.Ui("Combat log"), rows, -1, null, false);
             }
-            menuText.text = text.ToString().TrimEnd();
-            guidance.text = $"↑ older  •  ↓ newer  •  L / Esc close  •  Feedback {(fastFeedback ? "Fast" : "Normal")}";
+            else
+            {
+                if (logList != null)
+                    logList.Hide();
+                if (end == 0)
+                    text.Append(GameText.Ui("No events this dispatch."));
+                for (int index = Mathf.Max(0, end - 6); index < end; index++)
+                    text.AppendLine($"T{log[index].turn}   {log[index].Description}");
+                menuText.text = text.ToString().TrimEnd();
+            }
+            guidance.text = GameText.Get("field.logControls", "W / ↑ older  •  S / ↓ newer  •  L / Esc close  •  Feedback {0}", GameText.Ui(fastFeedback ? "Fast" : "Normal"));
+        }
+
+        private void RefreshItemNotice(ExpeditionState state)
+        {
+            SetHistoryItemIcon(null);
+            if (state.result != ExpeditionResult.Exploring || state.recentEvents == null)
+                return;
+            ExpeditionEvent entry = state.recentEvents.FindLast(e => e.turn == state.turn && e.item.HasItem);
+            if (entry == null)
+                return;
+            history.text = entry.Description;
+            ItemCatalog catalog = ItemCatalog.Current;
+            if (catalog != null)
+                SetHistoryItemIcon(entry.item.Icon(catalog));
+        }
+
+        private void SetHistoryItemIcon(Sprite sprite)
+        {
+            if (historyItemIcon == null)
+                return;
+            ItemCatalog.ShowIcon(historyItemIcon, sprite);
+            Vector2 left = history.rectTransform.offsetMin;
+            left.x = historyStart + (sprite != null ? historyItemIcon.rectTransform.rect.width + 7f : 0f);
+            history.rectTransform.offsetMin = left;
         }
     }
 }

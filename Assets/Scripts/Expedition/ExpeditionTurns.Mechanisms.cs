@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Dandelion.Prototype;
 using UnityEngine;
 
@@ -5,13 +7,67 @@ namespace Dandelion.Expedition
 {
     public sealed partial class ExpeditionTurns
     {
-        private const float LinkIncrease = 0.25f;
-        private const float ChainLimit = 2f;
         private ReactionChain chain;
 
         private FloorMechanisms Mechanisms => Current.mechanisms;
-        public bool CanPlaceTrap => Mechanisms != null && State.loadout != null &&
+        public bool CanPlaceTrap => Board.SupportsTraps && State.loadout != null &&
             State.loadout.HasMaterial(CargoKind.ClipTrap);
+
+        public bool WillTriggerOnEntry(Vector2Int cell) => Board.Hazard == cell || Current.Traps.Contains(cell) ||
+            (Mechanisms != null && Board.CrateSwitch == cell && Board.DropPlate.HasValue);
+
+        public readonly struct MechanismInspection
+        {
+            public readonly string Text;
+            public readonly Vector2Int? Target;
+            public readonly bool Wide;
+
+            public MechanismInspection(string text, Vector2Int? target, bool wide = false)
+            {
+                Text = text;
+                Target = target;
+                Wide = wide;
+            }
+        }
+
+        public MechanismInspection InspectMechanism(Vector2Int cell)
+        {
+            if (!Board.IsDiscovered(Current, cell) && !Board.IsExposedBorder(Current, cell))
+                return default;
+            if (Board.Hazard == cell)
+                return new MechanismInspection(GameText.Get("field.inspectHazard",
+                    "Floor press · Steps cause {0} base damage on this tile.", FieldBalance.floorHazardDamage), cell);
+            if (Current.Traps.Contains(cell))
+                return new MechanismInspection(GameText.Get("field.inspectClipTrap",
+                    "Clip trap · Triggers once when stepped on by either side. {0}",
+                    ItemEffectText.Describe(ItemCatalog.Current.Effects(CargoKind.ClipTrap))), cell);
+            if (Mechanisms != null && Board.CrateSwitch == cell && Board.DropPlate is Vector2Int drop)
+                return new MechanismInspection(GameText.Get("field.inspectCrateSwitch",
+                    "Pressure switch · A step or crate drops the linked plate for {0} base damage.", FieldBalance.dropPlateDamage), drop);
+            if (Mechanisms != null && Board.DropPlate == cell)
+                return new MechanismInspection(GameText.Get("field.inspectDropPlate",
+                    "Drop plate · The linked switch drops it onto this tile for {0} base damage.", FieldBalance.dropPlateDamage), cell);
+            if (Board.HeavySwitch == cell)
+                return Current.heavyPressUsed
+                    ? new MechanismInspection(GameText.Get("field.pressSpent", "Heavy press · Already activated."), null)
+                    : new MechanismInspection(GameText.Get("field.inspectHeavySwitch",
+                        "Heavy press lever · Activate with E or a click. One use, {0} tiles, {1} base damage.",
+                        FieldBalance.heavyPressRange, FieldBalance.heavyPressDamage), Board.Hazard ?? cell, true);
+            return default;
+        }
+
+        public IEnumerable<Vector2Int> MechanismTargets(MechanismInspection inspection)
+        {
+            if (inspection.Target is not Vector2Int target)
+                yield break;
+            if (inspection.Wide)
+            {
+                foreach (Vector2Int cell in PressAreaAround(target))
+                    yield return cell;
+            }
+            else if (Board.IsDiscovered(Current, target) || Board.IsExposedBorder(Current, target))
+                yield return target;
+        }
 
         private sealed class ReactionChain
         {
@@ -47,78 +103,91 @@ namespace Dandelion.Expedition
             return true;
         }
 
-        private bool MechanismPickupAtPlayer() =>
-            (State.player == Board.TrapSupply && !Mechanisms.supplyTaken) ||
-            (State.player == Board.DecoySupply && !Mechanisms.decoyTaken) ||
-            (State.player == Board.PowderSupply && !Mechanisms.powderTaken);
+        private CargoKind? FieldSupplyAt(Vector2Int cell)
+        {
+            if (Mechanisms == null)
+                return null;
+            if (cell == Board.DecoySupply && !Mechanisms.decoyTaken)
+                return CargoKind.CounterfeitRecoveryPotion;
+            if (cell == Board.RecoverySupply && !Mechanisms.recoveryTaken)
+                return CargoKind.RecoveryPotion;
+            if (cell == Board.PowderSupply && !Mechanisms.powderTaken)
+                return CargoKind.DullingPowder;
+            return cell == Board.TrapSupply && !Mechanisms.supplyTaken ? CargoKind.ClipTrap : null;
+        }
 
         private bool CollectMechanismPickup()
         {
             Vector2Int cell = State.player;
-            if (cell == Board.DecoySupply)
-            {
-                Mechanisms.decoyTaken = true;
-                Emit(RoomCue.Trap, cell, "Decoy triggered");
-                DamageAt(cell, 3, 0, "Decoy supply");
-                return true;
-            }
-            bool powder = cell == Board.PowderSupply;
-            CargoKind item = powder ? CargoKind.DullingPowder : CargoKind.ClipTrap;
-            if (State.loadout == null || !State.loadout.AddMaterial(item, 1))
+            if (FieldSupplyAt(cell) is not CargoKind item)
+                return false;
+            int quantity = ItemCatalog.Current.PickupQuantity(item);
+            if (State.loadout == null || !State.loadout.AddMaterial(item, quantity))
             {
                 Message = "The backpack is full.";
                 return false;
             }
-            if (powder)
-                Mechanisms.powderTaken = true;
-            else
-                Mechanisms.supplyTaken = true;
-            Emit(RoomCue.PickUp, cell, $"Packed {CargoStack.MaterialName(item).ToLowerInvariant()}");
-            Message = powder ? "Packed dulling powder. Press G to target a nearby enemy." : "Packed a clip trap. Press T to choose a tile.";
-            return true;
+            switch (item)
+            {
+                case CargoKind.CounterfeitRecoveryPotion: Mechanisms.decoyTaken = true; break;
+                case CargoKind.RecoveryPotion: Mechanisms.recoveryTaken = true; break;
+                case CargoKind.DullingPowder: Mechanisms.powderTaken = true; break;
+                case CargoKind.ClipTrap: Mechanisms.supplyTaken = true; break;
+            }
+            var change = new ExpeditionItemChange(item, quantity);
+            return PickedUp(change.Description, change);
         }
 
         public bool CanPlaceTrapAt(Vector2Int target)
         {
-            return CanPlaceTrap && GridGeometry.Distance(State.player, target) == 1 && PlayerCanStep(target) &&
-                !Board.InRefuge(target) && target != Board.Exit && !HasCrate(target) && EnemyAt(target) == null &&
-                !Mechanisms.traps.Contains(target) && (target != Board.TrapSupply || Mechanisms.supplyTaken) &&
-                (target != Board.DecoySupply || Mechanisms.decoyTaken) && (target != Board.PowderSupply || Mechanisms.powderTaken);
+            return TrapPlacementMessage(target) == null;
         }
 
         private bool PlaceTrap(Vector2Int target)
         {
-            if (!CanPlaceTrapAt(target))
+            string blocked = TrapPlacementMessage(target);
+            if (blocked != null)
             {
-                Message = "A clip trap cannot be placed there.";
+                Message = blocked;
                 return false;
             }
             State.loadout.SpendMaterial(CargoKind.ClipTrap);
-            Mechanisms.traps.Add(target);
-            Emit(RoomCue.Trap, target, "Clip trap placed");
+            Current.Traps.Add(target);
+            Emit(RoomCue.Trap, target, "Clip trap placed", item: new ExpeditionItemChange(CargoKind.ClipTrap, -1));
             Message = "Clip trap placed. It can hit either side.";
             return true;
         }
 
+        public string TrapPlacementMessage(Vector2Int target)
+        {
+            if (!Board.SupportsTraps) return GameText.Get("field.trapFloor", "Traps are unavailable on this floor.");
+            if (!CanPlaceTrap) return GameText.Get("field.trapMissing", "No clip trap is available.");
+            if (Board.InRefuge(target)) return GameText.Get("field.trapRefuge", "Cannot place a trap in the safe area.");
+            if (target == Board.Exit) return GameText.Get("field.trapExit", "Cannot place a trap on the exit.");
+            if (GridGeometry.Distance(State.player, target) != 1 || !PlayerCanStep(target))
+                return GameText.Get("field.trapReach", "Choose a reachable adjacent tile.");
+            if (GroundLootAt(target).Any()) return GameText.Get("field.trapOccupiedByLoot", "Cannot place a trap on a tile with items.");
+            if (HasCrate(target) || EnemyAt(target) != null || Current.Traps.Contains(target))
+                return GameText.Get("field.trapBlocked", "Something already occupies this tile.");
+            return null;
+        }
+
         private void React(Vector2Int cell, int depth)
         {
-            if (Mechanisms == null)
-                return;
-
-            if (cell == Board.CrateSwitch && !chain.firedSwitch && Board.DropPlate is Vector2Int plate)
+            if (Mechanisms != null && cell == Board.CrateSwitch && !chain.firedSwitch && Board.DropPlate is Vector2Int plate)
             {
                 chain.firedSwitch = true;
-                TriggerCharm(CharmTrigger.SwitchFired);
+                TriggerGearEffects(GearEffectTrigger.SwitchFired);
                 Emit(RoomCue.Switch, cell, "Switch pressed");
                 Emit(RoomCue.Plate, plate, "Drop plate released");
                 Message = "Switch pressed. The drop plate fired.";
-                DamageAt(plate, 3, depth + 1, "Drop plate");
+                DamageAt(plate, FieldBalance.dropPlateDamage, depth + 1, "Drop plate");
             }
-            if (Mechanisms.traps.Remove(cell))
+            if (Current.Traps.Remove(cell))
             {
                 Emit(RoomCue.Trap, cell, "Clip trap triggered");
                 Message = "Clip trap triggered.";
-                DamageAt(cell, 2, depth, "Clip trap");
+                ApplyItemEffects(ItemCatalog.Current.Effects(CargoKind.ClipTrap), ItemEffectTrigger.TrapTriggered, cell, "Clip trap", depth);
             }
         }
 
@@ -126,15 +195,15 @@ namespace Dandelion.Expedition
         {
             float multiplier = ChainMultiplier(depth);
             if (cell == State.player)
-                HurtPlayer(source, damage, true, multiplier);
+                HurtPlayer(JournalSubject.Text(source), damage, true, multiplier);
             else if (EnemyAt(cell) is EnemyProgress enemy)
                 HurtEnemy(enemy, ExpeditionDamage.Resolve(damage, EnemyDefense(enemy), multiplier: multiplier), multiplier, source);
         }
 
         private float ChainMultiplier(int depth)
         {
-            float bonus = Tuned ? CharmStrength(CharmEffect.ChainIncrease) : State.loadout?.charm?.ChainBonus ?? 0f;
-            return Mathf.Min(ChainLimit, 1f + depth * (LinkIncrease + bonus));
+            float bonus = GearEffectStrength(GearEffectKind.ChainIncrease);
+            return Mathf.Min(FieldBalance.chainMultiplierCap, 1f + depth * (FieldBalance.chainIncreasePerLink + bonus));
         }
 
         private void PushEnemy(EnemyProgress enemy, Vector2Int direction, bool heavy, int depth)
@@ -161,19 +230,11 @@ namespace Dandelion.Expedition
         {
             Vector2Int prior = enemy.position;
             enemy.position = target;
-            React(target, depth);
-            if (enemy.kind != EnemyKind.TestRobot || Mechanisms == null)
-                return;
-
-            for (int y = 0; y < 2 && enemy.health > 0 && State.health > 0; y++)
+            foreach (Vector2Int cell in EnemyFootprint.EnteredCells(enemy, prior))
             {
-                for (int x = 0; x < 2 && enemy.health > 0 && State.health > 0; x++)
-                {
-                    var cell = target + new Vector2Int(x, y);
-                    Vector2Int relative = cell - prior;
-                    if (cell != target && (relative.x is < 0 or > 1 || relative.y is < 0 or > 1))
-                        React(cell, depth);
-                }
+                if (enemy.health <= 0 || State.health <= 0)
+                    break;
+                React(cell, depth);
             }
         }
     }

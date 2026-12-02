@@ -15,6 +15,20 @@ namespace Dandelion.Expedition
             return relative.x >= 0 && relative.y >= 0 && relative.x < size && relative.y < size;
         }
 
+        public static IEnumerable<Vector2Int> EnteredCells(EnemyProgress enemy, Vector2Int previousAnchor)
+        {
+            int size = Size(enemy);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var cell = enemy.position + new Vector2Int(x, y);
+                    if (!Occupies(enemy, previousAnchor, cell))
+                        yield return cell;
+                }
+            }
+        }
+
         public static bool Fits(EnemyProgress enemy, Vector2Int destination, Func<Vector2Int, bool> blocks)
         {
             int size = Size(enemy);
