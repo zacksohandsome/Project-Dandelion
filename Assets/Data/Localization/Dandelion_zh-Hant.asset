@@ -3001,6 +3001,58 @@ MonoBehaviour:
     m_Localized: "每次行動機會結束後"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906193
+    m_Localized: "{0}（{1}）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906194
+    m_Localized: "生命 {0}/{1} · 防禦 {2} · 迴避 {3}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906195
+    m_Localized: "生效中的狀態"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906196
+    m_Localized: "無"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906197
+    m_Localized: "{0} · {1} · 剩餘 {2} 回合"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906198
+    m_Localized: "抗性與免疫"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906199
+    m_Localized: "{0} · 免疫"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906200
+    m_Localized: "{0} · {1}% 抗性"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906201
+    m_Localized: "敵人詳情 · Esc 關閉"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906202
+    m_Localized: "每次行動機會扣 {0} 生命"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906203
+    m_Localized: "{0}% 發作機率"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906204
+    m_Localized: "攻擊 {0:+0;-0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906205
+    m_Localized: "迴避 {0:+0;-0}%"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

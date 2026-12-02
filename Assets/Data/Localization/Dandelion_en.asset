@@ -2999,6 +2999,58 @@ MonoBehaviour:
     m_Localized: "After each action opportunity"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906193
+    m_Localized: "{0} ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906194
+    m_Localized: "HP {0}/{1} · DEF {2} · EVA {3}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906195
+    m_Localized: "Active statuses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906196
+    m_Localized: "None"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906197
+    m_Localized: "{0} · {1} · {2} turns remaining"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906198
+    m_Localized: "Resistance and immunity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906199
+    m_Localized: "{0} · immune"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906200
+    m_Localized: "{0} · {1}% resistance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906201
+    m_Localized: "Enemy details · Esc close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906202
+    m_Localized: "−{0} HP per action"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906203
+    m_Localized: "{0}% trigger chance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906204
+    m_Localized: "{0:+0;-0} attack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906205
+    m_Localized: "{0:+0;-0}% evasion"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

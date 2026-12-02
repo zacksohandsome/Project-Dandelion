@@ -125,7 +125,7 @@ namespace Dandelion.Expedition
                 ItemCatalog.ShowIcon(shortcutIcons[i], ShortcutIcon(action));
             }
             foreach (Button button in dialogButtons)
-                button.gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts or FieldPanel.Log or FieldPanel.Controls);
+                button.gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts or FieldPanel.Log or FieldPanel.Controls or FieldPanel.EnemyDetails);
             dialogButtons[0].interactable = !fieldServiceDetails ||
                 interactionChoices[selectedInteraction].Kind != ExpeditionInteraction.Researcher || turns.TrialClaimBlock == null;
             dialogButtons[0].gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts ||

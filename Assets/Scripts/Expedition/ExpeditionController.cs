@@ -122,6 +122,8 @@ namespace Dandelion.Expedition
                 RenderLog();
             else if (fieldPanel == FieldPanel.Controls)
                 RenderControls();
+            else if (fieldPanel == FieldPanel.EnemyDetails)
+                RenderEnemyDetails();
             else if (map != null)
             {
                 CloseMap();
@@ -512,6 +514,7 @@ namespace Dandelion.Expedition
                 state.district != CargoDistrict.Trial, turns.UsesRoomExploration, lootBagMarker != null,
                 mousePath, aimed ? null : turns.HeavyPressArea(), turns.MechanismTargets(mechanismInspection), showSafeArea: turns.UsesSafeAreas);
             RefreshGroundBags();
+            RefreshStatusStrips();
             if (fieldHud != null)
             {
                 fieldHud.Present(state, turns.HasActiveGearEffect);

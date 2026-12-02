@@ -96114,6 +96114,8 @@ MonoBehaviour:
   signHeading: {fileID: 1799020004}
   signConfirm: {fileID: 1799020009}
   signMenuSize: {x: 820, y: 380}
+  statusStripPrefab: {fileID: 6168281627601435812, guid: b997514e6f0740b45a006326bd36981a, type: 3}
+  enemyDetailsSize: {x: 760, y: 510}
   floorArrivalPause: .45
   stepSeconds: 0.1
   chargeCellSeconds: 0.055

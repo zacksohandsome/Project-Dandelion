@@ -2952,6 +2952,58 @@ MonoBehaviour:
     m_Key: status.triggerEnd
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906193
+    m_Key: status.summary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906194
+    m_Key: status.enemyStats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906195
+    m_Key: status.active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906196
+    m_Key: status.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906197
+    m_Key: status.detailsLine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906198
+    m_Key: status.resistances
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906199
+    m_Key: status.detailImmune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906200
+    m_Key: status.detailResistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906201
+    m_Key: status.closeDetails
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906202
+    m_Key: status.poisonMagnitude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906203
+    m_Key: status.procMagnitude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906204
+    m_Key: status.attackMagnitude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906205
+    m_Key: status.evasionMagnitude
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

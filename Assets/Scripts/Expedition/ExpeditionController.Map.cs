@@ -48,6 +48,12 @@ namespace Dandelion.Expedition
 
         private void LateUpdate()
         {
+            FollowExpeditionCamera();
+            PositionStatusStrips();
+        }
+
+        private void FollowExpeditionCamera()
+        {
             if (inMenu || turns?.State == null || worldCamera == null || !worldCamera.orthographic || !turns.UsesRoomExploration)
                 return;
 

@@ -11,7 +11,7 @@ namespace Dandelion.Expedition
 {
     public sealed partial class ExpeditionController
     {
-        private enum FieldPanel { None, Interactions, Controls, Log, Sign, Shortcuts }
+        private enum FieldPanel { None, Interactions, Controls, Log, Sign, Shortcuts, EnemyDetails }
 
         [SerializeField] private Text fieldHeader;
         [SerializeField] private ServiceRoster serviceRoster;
@@ -96,6 +96,7 @@ namespace Dandelion.Expedition
                 return false;
             }
             bool click = mouse.leftButton.wasPressedThisFrame;
+            bool details = mouse.rightButton.wasPressedThisFrame;
             bool pointerMoved = (screen - lastPointer).sqrMagnitude > 1f;
             lastPointer = screen;
             Vector3 world = worldCamera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -worldCamera.transform.position.z));
@@ -107,7 +108,12 @@ namespace Dandelion.Expedition
                 RefreshInspection();
                 return false;
             }
-            pointerOverWorld = pointerMoved || click || pointerOverWorld;
+            pointerOverWorld = pointerMoved || click || details || pointerOverWorld;
+            if (details && turns.VisibleEnemyAt(pointerCell) is EnemyProgress enemy)
+            {
+                OpenEnemyDetails(enemy);
+                return true;
+            }
             if (click)
             {
                 HandleWorldClick(pointerCell);
@@ -170,12 +176,13 @@ namespace Dandelion.Expedition
             string statusText = enemy.recovering ? "Recovering" : enemy.warning.Count != 0 ? "Charging" :
                 enemy.chasing ? "Pursuing" : "Patrolling";
             statusText = GameText.Ui(statusText);
-            if (enemy.dazedUntilTurn > turns.State.turn)
-                statusText += " · " + GameText.Ui("Evasion reduced");
             bool targeted = aimed && aimAction == ExpeditionAction.Attack && EnemyFootprint.Hit(enemy, turns.AttackCells(direction));
             string hit = targeted ? "  •  " + GameText.Get("field.hit", "Hit {0}%", 100 - evasion) : "";
             inspect.text = GameText.Get("field.inspect", "{0}  •  HP {1}/{2}  •  DEF {3}  •  EVA {4}%  •  {5}",
                 ExpeditionTurns.Name(enemy.kind), enemy.health, ExpeditionBoard.Health(enemy.kind), turns.EnemyDefense(enemy), evasion, statusText) + hit;
+            string summary = StatusSummary(enemy);
+            if (!string.IsNullOrEmpty(summary))
+                inspect.text += "\n" + summary;
             inspect.transform.parent.gameObject.SetActive(true);
         }
 
@@ -493,6 +500,8 @@ namespace Dandelion.Expedition
                     RebindSlot(slot);
                 return true;
             }
+            if (fieldPanel == FieldPanel.EnemyDetails)
+                return true;
             if (UpdateLogInput(keyboard))
                 return true;
             if (turns.State.result != ExpeditionResult.Exploring || !keyboard.f1Key.wasPressedThisFrame || cargoOpen || map != null)
@@ -554,7 +563,7 @@ namespace Dandelion.Expedition
                 logList.Hide();
                 ((RectTransform)menu.transform).sizeDelta = menuSize;
             }
-            if (fieldPanel == FieldPanel.Sign)
+            if (fieldPanel is FieldPanel.Sign or FieldPanel.EnemyDetails)
                 ((RectTransform)menu.transform).sizeDelta = menuSize;
             if (pickupListOpen)
             {
@@ -573,6 +582,7 @@ namespace Dandelion.Expedition
                 fieldServiceDetails = false;
             }
             fieldPanel = FieldPanel.None;
+            detailedEnemy = null;
             if (signScroll != null)
                 signScroll.gameObject.SetActive(false);
             holdUntilReleased = true;
