@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dandelion.Expedition;
 using UnityEngine;
 using UnityEngine.UI;
@@ -32,19 +34,10 @@ namespace Dandelion.Campaign
             GameText.Get(progress.GearPacked(gear.id) ? "warehouse.packed" : "warehouse.inStorage",
                 progress.GearPacked(gear.id) ? "In the expedition pack" : "In the warehouse");
 
-        private (CargoKind Kind, int Quantity)[] StoredMaterials() => new[]
-        {
-            (CargoKind.Cloth, progress.cloth), (CargoKind.Parts, progress.parts), (CargoKind.Specimen, progress.specimens),
-            (CargoKind.Strap, progress.straps), (CargoKind.HeatCloth, progress.heatCloth), (CargoKind.Spring, progress.springs)
-        };
+        private IEnumerable<(CargoKind Kind, int Quantity)> StoredMaterials() => ((CargoKind[])Enum.GetValues(typeof(CargoKind)))
+            .Where(CampaignProgress.IsMaterial).Select(kind => (kind, progress.MaterialQuantity(kind)));
 
-        private int StoredQuantity(CargoKind kind)
-        {
-            foreach (var material in StoredMaterials())
-                if (material.Kind == kind)
-                    return material.Quantity;
-            return 0;
-        }
+        private int StoredQuantity(CargoKind kind) => progress.MaterialQuantity(kind);
 
         private void BindWarehouseFilters()
         {

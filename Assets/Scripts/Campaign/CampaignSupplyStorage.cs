@@ -86,7 +86,7 @@ namespace Dandelion.Campaign
             return true;
         }
 
-        private static void Remove(List<CargoStack> source, CargoKind kind, int quantity)
+        internal static void Remove(List<CargoStack> source, CargoKind kind, int quantity)
         {
             int remaining = quantity;
             for (int index = source.Count - 1; index >= 0 && remaining > 0; index--)
@@ -105,7 +105,7 @@ namespace Dandelion.Campaign
         public static void Deposit(CampaignProgress progress, CargoStack stack) =>
             Add(progress.StoredSupplies, stack.kind, stack.quantity, CargoStack.MaximumStoredQuantity);
 
-        private static void Add(List<CargoStack> stacks, CargoKind kind, int quantity, int limit)
+        internal static void Add(List<CargoStack> stacks, CargoKind kind, int quantity, int limit)
         {
             foreach (CargoStack stack in stacks)
             {

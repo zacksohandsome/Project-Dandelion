@@ -34,6 +34,49 @@ namespace Dandelion.Expedition
             public bool available;
             [Min(0)] public int parts = 2;
             [Min(1)] public int boostSpecimens = 1;
+            public MaterialAmount[] materials = Array.Empty<MaterialAmount>();
+
+            public IEnumerable<MaterialAmount> Requirements(bool boosted)
+            {
+                var quantities = new Dictionary<CargoKind, int>();
+                Add(CargoKind.Parts, parts);
+                if (materials != null)
+                    foreach (MaterialAmount amount in materials)
+                        Add(amount.kind, amount.quantity);
+                if (boosted)
+                    Add(CargoKind.Specimen, boostSpecimens);
+                return quantities.Select(pair => new MaterialAmount { kind = pair.Key, quantity = pair.Value });
+
+                void Add(CargoKind kind, int quantity)
+                {
+                    if (quantity <= 0 || kind == CargoKind.Gear || !Enum.IsDefined(typeof(CargoKind), kind))
+                        return;
+                    quantities.TryGetValue(kind, out int existing);
+                    quantities[kind] = (int)Math.Min(int.MaxValue, (long)existing + quantity);
+                }
+            }
+        }
+
+        [Serializable]
+        public struct MaterialAmount
+        {
+            public CargoKind kind;
+            [Min(1)] public int quantity;
+        }
+
+        [Serializable]
+        public struct EnemyDrop
+        {
+            public CargoKind kind;
+            [Range(1, CargoStack.MaximumStoredQuantity)] public int quantity;
+            [Range(0, 100)] public int chance;
+        }
+
+        [Serializable]
+        private sealed class DropTable
+        {
+            public EnemyKind enemy;
+            public EnemyDrop[] drops = Array.Empty<EnemyDrop>();
         }
 
         [Serializable]
@@ -85,6 +128,8 @@ namespace Dandelion.Expedition
             [Min(0)] public int shopPrice;
             [Min(0)] public int resalePrice;
             [Min(0)] public int dismantleParts;
+            [Tooltip("Show source enemies when used as a recipe ingredient.")]
+            public bool exclusiveDrop;
             public ItemEffect[] effects = Array.Empty<ItemEffect>();
         }
 
@@ -100,6 +145,7 @@ namespace Dandelion.Expedition
         [SerializeField] private GearEntry[] gear = Array.Empty<GearEntry>();
         [SerializeField] private CargoEntry[] cargo = Array.Empty<CargoEntry>();
         [SerializeField] private FormulaEntry[] formulas = Array.Empty<FormulaEntry>();
+        [SerializeField] private DropTable[] enemyDrops = Array.Empty<DropTable>();
 
         private static ItemCatalog catalog;
 
@@ -134,6 +180,20 @@ namespace Dandelion.Expedition
         public int StackLimit(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.stackLimit ?? 9, 1, CargoStack.MaximumStoredQuantity);
         public int PickupQuantity(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.pickupQuantity ?? 1, 1, CargoStack.MaximumStoredQuantity);
         public ItemEffect[] Effects(CargoKind kind) => FindCargo(kind)?.effects ?? Array.Empty<ItemEffect>();
+
+        internal EnemyDrop[] Drops(EnemyKind kind) => Array.Find(enemyDrops,
+            table => table != null && table.enemy == kind)?.drops;
+
+        public string MaterialSource(CargoKind kind)
+        {
+            if (FindCargo(kind)?.exclusiveDrop != true)
+                return "";
+            string[] sources = enemyDrops.Where(table => table?.drops != null &&
+                Array.Exists(table.drops, drop => drop.kind == kind && drop.chance > 0 && drop.quantity > 0))
+                .Select(table => ExpeditionTurns.Name(table.enemy)).Distinct().ToArray();
+            return sources.Length == 0 ? "" :
+                GameText.Get("workshop.materialSource", "Drops from {0}", string.Join(" / ", sources));
+        }
 
         private FormulaEntry FindFormula(ResearchFormula kind) => Array.Find(formulas, entry => entry != null && entry.kind == kind);
 

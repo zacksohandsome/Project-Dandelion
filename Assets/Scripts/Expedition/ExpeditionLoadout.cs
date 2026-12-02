@@ -8,7 +8,11 @@ namespace Dandelion.Expedition
     public enum GearSlot { Weapon, Armor, Charm }
     public enum GearKind { BasicTool, ServiceTool, SalvageTool, WorkVest, CrewBadge, HeatApron, LinkCharm }
     public enum GearRarity { Common, Uncommon, Rare }
-    public enum CargoKind { Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring, ClipTrap, DullingPowder, RecoveryPotion, CounterfeitRecoveryPotion }
+    public enum CargoKind
+    {
+        Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring, ClipTrap, DullingPowder, RecoveryPotion,
+        CounterfeitRecoveryPotion, PalletDrivePin, RobotControlRelay
+    }
 
     [Serializable]
     public sealed class Gear
@@ -90,6 +94,8 @@ namespace Dandelion.Expedition
             CargoKind.ClipTrap => "Clip trap",
             CargoKind.DullingPowder => "Dulling powder",
             CargoKind.RecoveryPotion or CargoKind.CounterfeitRecoveryPotion => "Recovery potion",
+            CargoKind.PalletDrivePin => "Pallet drive pin",
+            CargoKind.RobotControlRelay => "Robot control relay",
             _ => material.ToString()
         });
         public bool IsValid() => kind == CargoKind.Gear ? quantity == 1 && gear != null && gear.IsValid() :

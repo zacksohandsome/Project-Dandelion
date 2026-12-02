@@ -34,6 +34,7 @@ namespace Dandelion.Campaign
         public int craftRandom;
         public List<Gear> warehouse = new();
         public List<CargoStack> storedSupplies = new();
+        public List<CargoStack> storedMaterials = new();
         public List<CargoStack> packedSupplies = new();
         [SerializeReference] public CargoStack nextTrapPocket;
         [SerializeReference] public CargoStack nextSupplyPocket;
@@ -51,9 +52,47 @@ namespace Dandelion.Campaign
 
         public bool HasDispatch => !string.IsNullOrEmpty(activeCheckpoint);
         public List<CargoStack> StoredSupplies => storedSupplies ??= new List<CargoStack>();
+        private List<CargoStack> AdditionalMaterials => storedMaterials ??= new List<CargoStack>();
         public List<CargoStack> PackedSupplies => packedSupplies ??= new List<CargoStack>();
         public List<string> PackedGear => packedGear ??= new List<string>();
         public int DraftPackUsed => PackedSupplies.Count + PackedGear.Count + (string.IsNullOrEmpty(spareId) ? 0 : 1);
+
+        public static bool IsMaterial(CargoKind kind) =>
+            kind != CargoKind.Gear && Enum.IsDefined(typeof(CargoKind), kind) && !CampaignSupplyStorage.IsSupply(kind);
+
+        private static bool IsAdditionalMaterial(CargoKind kind) => IsMaterial(kind) &&
+            kind is not (CargoKind.Cloth or CargoKind.Parts or CargoKind.Specimen or CargoKind.Strap or CargoKind.HeatCloth or CargoKind.Spring);
+
+        public int MaterialQuantity(CargoKind kind) => kind switch
+        {
+            CargoKind.Cloth => cloth,
+            CargoKind.Parts => parts,
+            CargoKind.Specimen => specimens,
+            CargoKind.Strap => straps,
+            CargoKind.HeatCloth => heatCloth,
+            CargoKind.Spring => springs,
+            _ => CampaignSupplyStorage.Count(CampaignSupplyStorage.IsSupply(kind) ? StoredSupplies : AdditionalMaterials, kind)
+        };
+
+        internal void ChangeMaterialQuantity(CargoKind kind, int change)
+        {
+            switch (kind)
+            {
+                case CargoKind.Cloth: cloth += change; break;
+                case CargoKind.Parts: parts += change; break;
+                case CargoKind.Specimen: specimens += change; break;
+                case CargoKind.Strap: straps += change; break;
+                case CargoKind.HeatCloth: heatCloth += change; break;
+                case CargoKind.Spring: springs += change; break;
+                default:
+                    List<CargoStack> stacks = CampaignSupplyStorage.IsSupply(kind) ? StoredSupplies : AdditionalMaterials;
+                    if (change > 0)
+                        CampaignSupplyStorage.Add(stacks, kind, change, CargoStack.MaximumStoredQuantity);
+                    else if (change < 0)
+                        CampaignSupplyStorage.Remove(stacks, kind, -change);
+                    break;
+            }
+        }
 
         public bool GearPacked(string id) => !string.IsNullOrEmpty(id) && (spareId == id || PackedGear.Contains(id));
 
@@ -145,6 +184,7 @@ namespace Dandelion.Campaign
                     return false;
             }
             if (!StoredSupplies.TrueForAll(ValidSupply) || !PackedSupplies.TrueForAll(ValidSupply) || DraftPackUsed > packCapacity ||
+                !AdditionalMaterials.TrueForAll(item => item != null && IsAdditionalMaterial(item.kind) && item.IsValid()) ||
                 !PackedGear.TrueForAll(id => !string.IsNullOrEmpty(id) && ids.Contains(id)) ||
                 !ValidSelection(weaponId, GearSlot.Weapon) || !ValidSelection(armorId, GearSlot.Armor) ||
                 !ValidSelection(charmId, GearSlot.Charm) || (!string.IsNullOrEmpty(spareId) && !ids.Contains(spareId)) ||

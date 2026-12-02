@@ -3004,6 +3004,34 @@ MonoBehaviour:
     m_Key: status.evasionMagnitude
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906206
+    m_Key: cargo.PalletDrivePin.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906207
+    m_Key: cargo.PalletDrivePin.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906208
+    m_Key: cargo.RobotControlRelay.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906209
+    m_Key: cargo.RobotControlRelay.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906210
+    m_Key: workshop.materialSource
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906211
+    m_Key: workshop.ingredientSource
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906212
+    m_Key: workshop.noMaterials
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

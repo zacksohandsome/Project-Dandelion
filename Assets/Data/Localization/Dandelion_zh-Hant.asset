@@ -3053,6 +3053,34 @@ MonoBehaviour:
     m_Localized: "迴避 {0:+0;-0}%"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906206
+    m_Localized: "棧板拖車驅動銷"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906207
+    m_Localized: "從棧板拖車取得的驅動銷。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906208
+    m_Localized: "搬運機控制繼電器"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906209
+    m_Localized: "從搬運機取得的控制繼電器。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906210
+    m_Localized: "由{0}掉落"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906211
+    m_Localized: "{0} · {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906212
+    m_Localized: "無需素材"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

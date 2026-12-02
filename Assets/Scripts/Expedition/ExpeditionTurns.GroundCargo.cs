@@ -12,6 +12,24 @@ namespace Dandelion.Expedition
 
         private GroundCargo GroundCargoHere() => GroundItems.Find(item => item.cell == State.player);
 
+        private void DropEnemyMaterials(EnemyProgress enemy)
+        {
+            if (State.loadout == null || ItemCatalog.Current.Drops(enemy.kind) is not ItemCatalog.EnemyDrop[] drops)
+                return;
+            enemy.lootTaken = true;
+            foreach (ItemCatalog.EnemyDrop drop in drops)
+            {
+                if (drop.kind == CargoKind.Gear || !System.Enum.IsDefined(typeof(CargoKind), drop.kind) || drop.quantity <= 0 ||
+                    !Chance(drop.chance))
+                    continue;
+                GroundItems.Add(new GroundCargo
+                {
+                    cell = enemy.position,
+                    stack = new CargoStack { kind = drop.kind, quantity = System.Math.Min(drop.quantity, CargoStack.MaximumStoredQuantity) }
+                });
+            }
+        }
+
         public bool UnequipGear(GearSlot slot)
         {
             ExpeditionLoadout loadout = State.loadout;

@@ -687,6 +687,7 @@ namespace Dandelion.Expedition
             if (enemy.health > 0)
                 return;
             enemy.warning.Clear();
+            DropEnemyMaterials(enemy);
             int experience = enemy.kind == EnemyKind.GiantShawarma ? 3 : 1;
             State.experience += experience;
             State.bossDefeated |= enemy.kind == EnemyKind.GiantShawarma;

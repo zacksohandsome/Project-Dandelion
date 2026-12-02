@@ -490,10 +490,24 @@ namespace Dandelion.Campaign
             }
             GearKind kind = recipe.Value;
             string name = new Gear { kind = kind }.Name;
-            Show(GameText.Get("workshop.confirmTitle", "Confirm crafting · {0}", name), GearBlueprintDetails(kind),
+            Show(GameText.Get("workshop.confirmTitle", "Confirm crafting · {0}", name), GearBlueprintDetails(kind) + IngredientSources(kind),
                 CraftCommand(kind, false), CraftCommand(kind, true),
                 new Command("Back to blueprints", () => Navigate(Page.WorkshopBlueprints)));
             PresentRecipeCards(kind);
+        }
+
+        private static string IngredientSources(GearKind kind)
+        {
+            ItemCatalog catalog = ItemCatalog.Current;
+            ItemCatalog.CraftRecipe recipe = catalog.Recipe(kind);
+            if (recipe == null)
+                return "";
+            return string.Concat(recipe.Requirements(true).Select(requirement =>
+            {
+                string source = catalog.MaterialSource(requirement.kind);
+                return string.IsNullOrEmpty(source) ? "" :
+                    "\n" + GameText.Get("workshop.ingredientSource", "{0} · {1}", CargoStack.MaterialName(requirement.kind), source);
+            }));
         }
 
         private static string GearBlueprintDetails(GearKind kind)

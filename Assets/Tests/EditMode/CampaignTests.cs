@@ -368,6 +368,42 @@ namespace Dandelion.Tests
             return run;
         }
 
+        [Test]
+        public void ExclusiveRecipeRequiresAndConsumesItsOwnMaterial()
+        {
+            CampaignProgress progress = CampaignProgress.New(731);
+            ItemCatalog.CraftRecipe recipe = ItemCatalog.Current.Recipe(GearKind.LinkCharm);
+            int initialParts = progress.parts;
+
+            Assert.That(CampaignRules.CanCraft(progress, recipe, false), Is.False);
+            Assert.That(CampaignRules.Craft(progress, GearKind.LinkCharm, false), Is.False);
+            Assert.That(progress.parts, Is.EqualTo(initialParts));
+            progress.storedMaterials.Add(new CargoStack { kind = CargoKind.PalletDrivePin, quantity = 2 });
+
+            Assert.That(CampaignRules.CanCraft(progress, recipe, false), Is.True);
+            Assert.That(CampaignRules.Craft(progress, GearKind.LinkCharm, false), Is.True);
+            Assert.That(progress.parts, Is.EqualTo(initialParts - recipe.parts));
+            Assert.That(progress.MaterialQuantity(CargoKind.PalletDrivePin), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void RepeatedAndBoostedIngredientsUseOneCombinedCost()
+        {
+            var recipe = new ItemCatalog.CraftRecipe
+            {
+                parts = 2,
+                boostSpecimens = 3,
+                materials = new[]
+                {
+                    new ItemCatalog.MaterialAmount { kind = CargoKind.Parts, quantity = 4 },
+                    new ItemCatalog.MaterialAmount { kind = CargoKind.Specimen, quantity = 2 }
+                }
+            };
+
+            Assert.That(recipe.Requirements(false).Single(item => item.kind == CargoKind.Parts).quantity, Is.EqualTo(6));
+            Assert.That(recipe.Requirements(true).Single(item => item.kind == CargoKind.Specimen).quantity, Is.EqualTo(5));
+        }
+
         private CampaignProgress Read()
         {
             Assert.That(store.Read(out CampaignProgress profile), Is.EqualTo(CheckpointStatus.Ready));

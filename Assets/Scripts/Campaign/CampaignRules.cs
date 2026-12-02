@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Dandelion.Expedition;
 using UnityEngine;
 
@@ -150,8 +151,8 @@ namespace Dandelion.Campaign
         }
 
         public static bool CanCraft(CampaignProgress progress, ItemCatalog.CraftRecipe recipe, bool extra) =>
-            !progress.HasDispatch && recipe != null && progress.parts >= recipe.parts &&
-            (!extra || progress.specimens >= recipe.boostSpecimens);
+            !progress.HasDispatch && recipe != null &&
+            recipe.Requirements(extra).All(requirement => progress.MaterialQuantity(requirement.kind) >= requirement.quantity);
 
         public static bool Craft(CampaignProgress progress, GearKind kind, bool extra) => Craft(progress, kind, extra, out _);
 
@@ -159,11 +160,13 @@ namespace Dandelion.Campaign
         {
             crafted = null;
             ItemCatalog.CraftRecipe recipe = ItemCatalog.Current.Recipe(kind);
-            if (!CanCraft(progress, recipe, extra))
+            if (progress.HasDispatch || recipe == null)
                 return false;
-            progress.parts -= recipe.parts;
-            if (extra)
-                progress.specimens -= recipe.boostSpecimens;
+            ItemCatalog.MaterialAmount[] requirements = recipe.Requirements(extra).ToArray();
+            if (requirements.Any(requirement => progress.MaterialQuantity(requirement.kind) < requirement.quantity))
+                return false;
+            foreach (ItemCatalog.MaterialAmount requirement in requirements)
+                progress.ChangeMaterialQuantity(requirement.kind, -requirement.quantity);
             int roll = DeterministicRoll.Next(ref progress.craftRandom, 100);
             crafted = progress.CreateGear(kind, ResolveRarity(roll, extra));
             progress.warehouse.Add(crafted);
@@ -376,22 +379,9 @@ namespace Dandelion.Campaign
 
         private static void DepositMaterial(CampaignProgress progress, CargoStack stack, ExpeditionSettlement receipt)
         {
-            switch (stack.kind)
-            {
-                case CargoKind.Cloth: progress.cloth += stack.quantity; break;
-                case CargoKind.Parts: progress.parts += stack.quantity; break;
-                case CargoKind.Specimen: progress.specimens += stack.quantity; break;
-                case CargoKind.Strap: progress.straps += stack.quantity; break;
-                case CargoKind.HeatCloth: progress.heatCloth += stack.quantity; break;
-                case CargoKind.Spring: progress.springs += stack.quantity; break;
-                case CargoKind.ClipTrap:
-                case CargoKind.DullingPowder:
-                case CargoKind.RecoveryPotion:
-                case CargoKind.CounterfeitRecoveryPotion:
-                    CampaignSupplyStorage.Deposit(progress, stack);
-                    break;
-                default: return;
-            }
+            if (!CampaignProgress.IsMaterial(stack.kind) && !CampaignSupplyStorage.IsSupply(stack.kind))
+                return;
+            progress.ChangeMaterialQuantity(stack.kind, stack.quantity);
             receipt.deposited.Add(stack);
         }
 

@@ -3051,6 +3051,34 @@ MonoBehaviour:
     m_Localized: "{0:+0;-0}% evasion"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906206
+    m_Localized: "Pallet drive pin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906207
+    m_Localized: "A drive pin from a pallet tug."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906208
+    m_Localized: "Robot control relay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906209
+    m_Localized: "A control relay from a freight robot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906210
+    m_Localized: "Drops from {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906211
+    m_Localized: "{0} · {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906212
+    m_Localized: "No materials needed"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
