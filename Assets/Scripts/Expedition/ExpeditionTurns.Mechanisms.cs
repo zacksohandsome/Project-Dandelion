@@ -97,7 +97,7 @@ namespace Dandelion.Expedition
                 return false;
 
             Mechanisms.crate = target;
-            Emit(RoomCue.Box, target, "Crate moved");
+            Travel(target, direction, ExpeditionTravel.Crate);
             Message = "Crate moved.";
             React(target, depth);
             return true;
@@ -222,13 +222,16 @@ namespace Dandelion.Expedition
             if (enemy.health > 0)
             {
                 enemy.warning.Clear();
-                MoveEnemyAndReact(enemy, target, depth);
+                MoveEnemyAndReact(enemy, target, depth, ExpeditionTravel.Shove);
             }
         }
 
-        private void MoveEnemyAndReact(EnemyProgress enemy, Vector2Int target, int depth)
+        private void MoveEnemyAndReact(EnemyProgress enemy, Vector2Int target, int depth, ExpeditionTravel travel)
         {
             Vector2Int prior = enemy.position;
+            ExpeditionEvent step = Travel(target, target - prior, travel, enemy.placement);
+            if (travel == ExpeditionTravel.Shove)
+                step.warning = System.Array.Empty<Vector2Int>();
             enemy.position = target;
             foreach (Vector2Int cell in EnemyFootprint.EnteredCells(enemy, prior))
             {

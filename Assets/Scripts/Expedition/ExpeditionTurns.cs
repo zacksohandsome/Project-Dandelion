@@ -40,11 +40,11 @@ namespace Dandelion.Expedition
             return cues;
         }
 
-        private void Emit(RoomCue cue, Vector2Int cell, string label, int damage = 0, float multiplier = 1f, bool silent = false,
+        private ExpeditionEvent Emit(RoomCue cue, Vector2Int cell, string label, int damage = 0, float multiplier = 1f, bool silent = false,
             ActorMotion motion = ActorMotion.None, int actorIndex = -1, Vector2Int direction = default, ExpeditionItemChange item = default,
             JournalPhrase phrase = default)
         {
-            feedback.Add(new ExpeditionEvent
+            var entry = new ExpeditionEvent
             {
                 floor = State.floor,
                 cue = cue,
@@ -58,7 +58,21 @@ namespace Dandelion.Expedition
                 direction = direction,
                 item = item,
                 phrase = phrase
-            });
+            };
+            feedback.Add(entry);
+            return entry;
+        }
+
+        private ExpeditionEvent Travel(Vector2Int target, Vector2Int direction, ExpeditionTravel travel, int actorIndex = -1)
+        {
+            RoomCue cue = travel == ExpeditionTravel.Crate ? RoomCue.Box : RoomCue.Move;
+            ActorMotion motion = travel is ExpeditionTravel.Step or ExpeditionTravel.Charge or ExpeditionTravel.Contact
+                ? ActorMotion.Step : ActorMotion.None;
+            bool silent = cue == RoomCue.Move && (travel != ExpeditionTravel.Step || actorIndex >= 0);
+            ExpeditionEvent entry = Emit(cue, target, cue == RoomCue.Box ? "Crate moved" : "", silent: silent,
+                motion: motion, actorIndex: actorIndex, direction: direction);
+            entry.travel = travel;
+            return entry;
         }
 
         private void RecordEvents()
@@ -340,12 +354,20 @@ namespace Dandelion.Expedition
                 Message = "The crate cannot move that way.";
                 return false;
             }
-            Emit(RoomCue.Move, cell, "Moved", motion: ActorMotion.Step, direction: direction);
+            ExpeditionEvent step = Travel(cell, direction, ExpeditionTravel.Step);
             State.player = cell;
+            int previousRooms = Current.discoveredRooms;
+            bool previouslyVisitedRefuge = Current.refugeVisited;
             Current.discoveredRooms |= Board.DiscoveryMask(cell);
             Current.sightedRooms |= Board.VisibleRooms(cell);
             DiscoverRefuge();
-            Current.enteredBossArea |= Board.InBossArea(cell);
+            if (previousRooms != Current.discoveredRooms || previouslyVisitedRefuge != Current.refugeVisited)
+                step.arrival = Board.CaptureDiscovery(Current);
+            if (!Current.enteredBossArea && Board.InBossArea(cell))
+            {
+                Current.enteredBossArea = true;
+                Emit(RoomCue.Gate, cell, "One-way gate closed");
+            }
             if (Board.Hazard == cell)
                 HurtPlayer(JournalSubject.Text("Floor hazard"), FieldBalance.floorHazardDamage, true);
             React(cell, 0);
@@ -557,16 +579,18 @@ namespace Dandelion.Expedition
             }
             if (enemy.warning.Count == 0)
                 return false;
-            Emit(RoomCue.Warning, enemy.position, "",
+            ExpeditionEvent warning = Emit(RoomCue.Warning, enemy.position, "",
                 motion: enemy.kind == EnemyKind.GiantShawarma ? ActorMotion.Windup : ActorMotion.None,
                 actorIndex: enemy.placement, direction: direction, phrase: new JournalPhrase(JournalPhraseKind.Windup, JournalSubject.Enemy(enemy.kind)));
+            warning.warning = enemy.warning.ToArray();
             Message = GameText.Get("field.windupWarning", "{0} is winding up. Dodge the marked tiles.", Name(enemy.kind));
             return true;
         }
 
         private void Charge(EnemyProgress enemy)
         {
-            Emit(RoomCue.Dash, enemy.position, "", phrase: new JournalPhrase(JournalPhraseKind.Charge, JournalSubject.Enemy(enemy.kind)));
+            Emit(RoomCue.Dash, enemy.position, "", actorIndex: enemy.placement,
+                phrase: new JournalPhrase(JournalPhraseKind.Charge, JournalSubject.Enemy(enemy.kind))).warning = System.Array.Empty<Vector2Int>();
             if (enemy.position == enemy.warningOrigin)
             {
                 Vector2Int direction = enemy.warning.Count > 0 ? GridGeometry.Direction(enemy.warning[0] - enemy.position) : Vector2Int.zero;
@@ -574,14 +598,23 @@ namespace Dandelion.Expedition
                 {
                     if (cell == State.player)
                     {
+                        Travel(cell, direction, ExpeditionTravel.Contact, enemy.placement);
                         HurtPlayerDirect(enemy, enemy.kind == EnemyKind.GiantShawarma ? 4 : 3);
+                        Travel(enemy.position, direction, ExpeditionTravel.Recoil, enemy.placement);
                         break;
                     }
-                    if (BlocksEnemy(enemy, cell) || (HasCrate(cell) && !PushCrate(direction, depth: 1)))
+                    if (BlocksEnemy(enemy, cell))
                         break;
-                    if (enemy.health == 0 || State.health == 0)
-                        break;
-                    MoveEnemyAndReact(enemy, cell, 0);
+                    if (HasCrate(cell))
+                    {
+                        Travel(cell, direction, ExpeditionTravel.Contact, enemy.placement);
+                        if (!PushCrate(direction, depth: 1) || enemy.health == 0 || State.health == 0)
+                        {
+                            Travel(enemy.position, direction, ExpeditionTravel.Recoil, enemy.placement);
+                            break;
+                        }
+                    }
+                    MoveEnemyAndReact(enemy, cell, 0, ExpeditionTravel.Charge);
                     if (enemy.health == 0 || State.health == 0)
                         break;
                 }
@@ -599,7 +632,7 @@ namespace Dandelion.Expedition
             if (offset == Vector2Int.zero || !GridGeometry.CanStep(enemy.position, target, BlocksPursuit) ||
                 !EnemyFootprint.Fits(enemy, target, cell => BlocksEnemy(enemy, cell) || HasCrate(cell)))
                 return false;
-            MoveEnemyAndReact(enemy, target, 0);
+            MoveEnemyAndReact(enemy, target, 0, ExpeditionTravel.Step);
             return true;
         }
 
@@ -622,9 +655,10 @@ namespace Dandelion.Expedition
         {
             if (enemy.health == 0)
                 return;
-            Emit(RoomCue.Damage, enemy.position, "", damage, multiplier,
-                phrase: new JournalPhrase(JournalPhraseKind.Hit, JournalSubject.Text(source), JournalSubject.Enemy(enemy.kind)));
             enemy.health = Mathf.Max(0, enemy.health - damage);
+            ExpeditionEvent hit = Emit(RoomCue.Damage, enemy.position, "", damage, multiplier, motion: ActorMotion.Hurt, actorIndex: enemy.placement,
+                phrase: new JournalPhrase(JournalPhraseKind.Hit, JournalSubject.Text(source), JournalSubject.Enemy(enemy.kind)));
+            hit.defeated = enemy.health == 0;
             Message = GameText.Get("field.enemyHurt", "{0} loses {1} HP.", Name(enemy.kind), damage);
             if (enemy.health > 0)
                 return;
@@ -638,9 +672,9 @@ namespace Dandelion.Expedition
         private void HurtPlayer(JournalSubject source, int damage, bool environment = false, float multiplier = 1f)
         {
             damage = ExpeditionDamage.Resolve(damage, State.Defense, State.loadout?.Mitigation(environment) ?? 0f, multiplier);
-            Emit(RoomCue.Damage, State.player, "", damage, multiplier, motion: ActorMotion.Hurt,
-                phrase: new JournalPhrase(JournalPhraseKind.Hit, source, JournalSubject.Text("You")));
             State.health = Mathf.Max(0, State.health - damage);
+            Emit(RoomCue.Damage, State.player, "", damage, multiplier, motion: ActorMotion.Hurt,
+                phrase: new JournalPhrase(JournalPhraseKind.Hit, source, JournalSubject.Text("You"))).playerHealth = State.health;
             Message = GameText.Get("field.playerHurt", "{0} hits you for {1} HP.", source.Name, damage);
         }
 

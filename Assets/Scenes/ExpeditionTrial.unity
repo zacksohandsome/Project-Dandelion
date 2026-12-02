@@ -96115,6 +96115,8 @@ MonoBehaviour:
   signConfirm: {fileID: 1799020009}
   signMenuSize: {x: 820, y: 380}
   floorArrivalPause: .45
+  stepSeconds: 0.1
+  chargeCellSeconds: 0.055
 --- !u!4 &2061062873
 Transform:
   m_ObjectHideFlags: 0

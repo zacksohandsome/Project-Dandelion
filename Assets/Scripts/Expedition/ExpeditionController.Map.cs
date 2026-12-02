@@ -51,7 +51,7 @@ namespace Dandelion.Expedition
             if (inMenu || turns?.State == null || worldCamera == null || !worldCamera.orthographic || !turns.UsesRoomExploration)
                 return;
 
-            ExpeditionBoard board = turns.Board;
+            ExpeditionBoard board = feedbackBoard != null ? feedbackBoard : turns.Board;
             worldCamera.orthographicSize = dispatchCameraSize;
             BoundsInt bounds = board.GroundBounds;
             Vector3 first = board.Center(new Vector2Int(bounds.xMin, bounds.yMin));

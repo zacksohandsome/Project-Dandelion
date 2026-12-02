@@ -2872,6 +2872,14 @@ MonoBehaviour:
     m_Key: settlement.sampleRecovered
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906173
+    m_Key: One-way gate closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906174
+    m_Key: field.routeWarning
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

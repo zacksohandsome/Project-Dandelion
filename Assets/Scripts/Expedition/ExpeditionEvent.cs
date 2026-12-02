@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace Dandelion.Expedition
 {
+    internal enum ExpeditionTravel { None, Step, Charge, Contact, Recoil, Shove, Crate }
+
     public enum ExpeditionItemType { None, Material, Gear, Formula }
 
     [Serializable]
@@ -70,6 +72,12 @@ namespace Dandelion.Expedition
         public Vector2Int direction;
         public ExpeditionItemChange item;
         public JournalPhrase phrase;
+
+        [NonSerialized] internal ExpeditionTravel travel;
+        [NonSerialized] internal FloorProgress arrival;
+        [NonSerialized] internal Vector2Int[] warning;
+        [NonSerialized] internal int? playerHealth;
+        [NonSerialized] internal bool defeated;
 
         public string DisplayLabel => phrase.Present(label);
         public string Description => item.HasItem ? item.Description : damage > 0

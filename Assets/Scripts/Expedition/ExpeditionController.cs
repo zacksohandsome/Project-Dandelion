@@ -45,6 +45,7 @@ namespace Dandelion.Expedition
         private bool inMenu;
         private bool confirmNew;
         private bool pendingSave;
+        private ExpeditionBoard pendingPreviousBoard;
         private bool aimed;
         private ExpeditionAction aimAction;
         private bool holdUntilReleased;
@@ -134,7 +135,7 @@ namespace Dandelion.Expedition
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (!Application.isFocused || floorTransition != null)
+            if (!Application.isFocused || feedbackBoard != null)
                 return;
             if (keyboard == null)
             {
@@ -171,8 +172,6 @@ namespace Dandelion.Expedition
             if (turns.State.result != ExpeditionResult.Exploring)
                 return;
             if (UpdateMapInput(keyboard))
-                return;
-            if (chainCuesPending > 0)
                 return;
             if (turns.State.loadout != null && keyboard.tabKey.wasPressedThisFrame)
             {
@@ -254,13 +253,15 @@ namespace Dandelion.Expedition
                 if (enemy.health > 0 && EnemyFootprint.Occupies(enemy, turns.State.player + movement))
                     holdUntilReleased = true;
             }
-            nextMove = Time.unscaledTime + 0.13f;
+            nextMove = Time.unscaledTime + .10f;
             Perform(ExpeditionAction.Move, movement);
+            if (feedbackBoard != null)
+                nextMove = 0f;
         }
 
         private void LeaveBoard()
         {
-            if (floorTransition != null)
+            if (feedbackBoard != null)
                 return;
             if (returnToDepot == null)
                 OpenMenu();
@@ -310,7 +311,7 @@ namespace Dandelion.Expedition
 
         private void ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1)
         {
-            if (pendingSave || inMenu || floorTransition != null)
+            if (pendingSave || inMenu || feedbackBoard != null)
                 return;
             ExpeditionBoard previousBoard = turns.Board;
             if (!turns.Act(action, offset, interaction, pickupIndex))
@@ -333,6 +334,8 @@ namespace Dandelion.Expedition
 
         private void SaveTurn(ExpeditionBoard previousBoard = null)
         {
+            if (previousBoard != null)
+                pendingPreviousBoard = previousBoard;
             using (CheckpointSaveMarker.Auto())
                 pendingSave = !checkpoint.Save(turns.State);
             if (pendingSave)
@@ -346,13 +349,14 @@ namespace Dandelion.Expedition
                 return;
             }
             ExpeditionEvent[] events = turns.TakeFeedback();
-            if (previousBoard != null && floorArrivalPause > 0f)
+            ExpeditionBoard board = pendingPreviousBoard != null ? pendingPreviousBoard : turns.Board;
+            pendingPreviousBoard = null;
+            if (events.Length > 0)
             {
-                floorTransition = StartCoroutine(PresentFloorTransition(previousBoard, events));
+                StartFeedback(board, events);
                 return;
             }
             Refresh();
-            QueueFeedback(events);
         }
 
         private void OpenMenu()
@@ -450,6 +454,7 @@ namespace Dandelion.Expedition
         {
             inMenu = false;
             pendingSave = false;
+            pendingPreviousBoard = null;
             aimed = false;
             if (cargoOpen)
                 CloseCargo();
@@ -495,7 +500,7 @@ namespace Dandelion.Expedition
 
         private void Refresh()
         {
-            if (floorTransition != null)
+            if (feedbackBoard != null)
                 return;
             ExpeditionState state = turns.State;
             foreach (ExpeditionBoard board in AllBoards)

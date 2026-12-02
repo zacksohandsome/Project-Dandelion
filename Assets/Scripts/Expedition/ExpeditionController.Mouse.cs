@@ -27,7 +27,7 @@ namespace Dandelion.Expedition
         private int shortcutEditSlot;
         private int shortcutEditChoice;
 
-        private bool FieldReady => !inMenu && !pendingSave && floorTransition == null && chainCuesPending == 0 &&
+        private bool FieldReady => !inMenu && !pendingSave && feedbackBoard == null &&
             turns.State.result == ExpeditionResult.Exploring;
         private bool TrialMenuActive => inMenu && returnToDepot == null;
 
@@ -253,8 +253,14 @@ namespace Dandelion.Expedition
 
         private void AdvanceMousePath()
         {
-            if (mousePath.Count == 0 || feedbackPlayback != null || Time.unscaledTime < nextMouseStep)
+            if (mousePath.Count == 0 || Time.unscaledTime < nextMouseStep)
                 return;
+            if (StopMousePathForWarning())
+            {
+                Refresh();
+                ShowRouteWarning();
+                return;
+            }
             Vector2Int old = turns.State.player;
             Vector2Int next = mousePath.Peek();
             if (MouseStepHazard(old, next) is Vector2Int hazard)
@@ -279,6 +285,23 @@ namespace Dandelion.Expedition
                 if (!pendingSave)
                     Refresh();
             }
+        }
+
+        private bool StopMousePathForWarning()
+        {
+            if (mousePath.Count == 0)
+                return false;
+            ExpeditionBoard board = turns.Board;
+            if (!turns.Current.enemies.Any(enemy => enemy.warning.Exists(cell => board.IsDiscovered(turns.Current, cell))))
+                return false;
+            mousePath.Clear();
+            return true;
+        }
+
+        private void ShowRouteWarning()
+        {
+            SetHistoryItemIcon(null);
+            history.text = GameText.Get("field.routeWarning", "Charge warning ahead. Automatic movement stopped.");
         }
 
         private Vector2Int? MouseStepHazard(Vector2Int from, Vector2Int next)

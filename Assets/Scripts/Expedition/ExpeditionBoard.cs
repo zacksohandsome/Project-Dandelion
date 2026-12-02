@@ -53,7 +53,9 @@ namespace Dandelion.Expedition
         private readonly HashSet<Vector3Int> coveredCells = new();
         private readonly List<Vector3Int> changedFogCells = new();
         private readonly List<TileBase> changedFogTiles = new();
+        private readonly Dictionary<int, IReadOnlyList<Vector2Int>> renderedWarnings = new();
         private (int Rooms, bool Refuge)? renderedDiscovery;
+        private bool hideUndiscoveredWarnings;
 
         public Vector2Int Entry => Cell(entry);
         public Vector2Int Exit => Cell(exit);
@@ -83,6 +85,10 @@ namespace Dandelion.Expedition
         public Vector2Int Cell(Transform marker) => Cell(marker.position);
         public Vector2Int Cell(Vector3 world) => (Vector2Int)GetComponent<Grid>().WorldToCell(world);
         public Vector3 Center(Vector2Int cell) => GetComponent<Grid>().GetCellCenterWorld((Vector3Int)cell);
+        internal Transform CrateActor => crate;
+
+        internal Vector3 EnemyCenter(int index, Vector2Int cell) => Center(cell) +
+            (enemyPlacements[index].kind == EnemyKind.TestRobot ? new Vector3(.5f, .5f) : Vector3.zero);
 
         public int DiscoveryMask(Vector2Int cell)
         {
@@ -213,19 +219,93 @@ namespace Dandelion.Expedition
             }
             if (vouchers != null)
                 vouchers.gameObject.SetActive(!showLootBags && (!progress.voucherTaken || (hasSpecialty && (!progress.specialtyTaken || !progress.clothTaken))));
-            warning.ClearAllTiles();
+            hideUndiscoveredWarnings = exploration;
+            renderedWarnings.Clear();
             foreach (EnemyProgress enemy in progress.enemies)
             {
                 Transform actor = enemyPlacements[enemy.placement].actor;
                 if (enemy.health > 0)
-                    actor.position = Center(enemy.position) + (enemy.kind == EnemyKind.TestRobot ? new Vector3(0.5f, 0.5f) : Vector3.zero);
-                actor.gameObject.SetActive(enemy.health > 0 && (progress.discoveredRooms & DiscoveryMask(enemy.position)) != 0);
-                foreach (Vector2Int cell in enemy.warning)
-                    if (!exploration || IsDiscovered(progress, cell))
-                        warning.SetTile((Vector3Int)cell, warningTile);
+                    actor.position = EnemyCenter(enemy.placement, enemy.position);
+                SetEnemyVisibility(enemy, progress.discoveredRooms);
+                if (enemy.warning.Count > 0)
+                    renderedWarnings.Add(enemy.placement, enemy.warning.ToArray());
             }
             DrawOverlays(targets, route, pressArea, inspectionArea);
             UpdateFog(progress);
+            DrawWarnings();
+        }
+
+        internal FloorProgress CaptureDiscovery(FloorProgress progress)
+        {
+            var arrival = new FloorProgress
+            {
+                discoveredRooms = progress.discoveredRooms,
+                refugeVisited = progress.refugeVisited,
+                mechanisms = progress.mechanisms == null ? null : new FloorMechanisms
+                {
+                    crate = progress.mechanisms.crate,
+                    supplyTaken = progress.mechanisms.supplyTaken,
+                    decoyTaken = progress.mechanisms.decoyTaken,
+                    recoveryTaken = progress.mechanisms.recoveryTaken,
+                    powderTaken = progress.mechanisms.powderTaken
+                }
+            };
+            foreach (EnemyProgress enemy in progress.enemies)
+                arrival.enemies.Add(new EnemyProgress { placement = enemy.placement, position = enemy.position, health = enemy.health });
+            return arrival;
+        }
+
+        internal void PresentDiscovery(FloorProgress arrival, bool showLootBags, bool showSafeArea)
+        {
+            showRefuge = showSafeArea;
+            UpdateRefugeLandmark();
+            UpdateFog(arrival);
+            RedrawMechanisms(arrival, showLootBags);
+            foreach (EnemyProgress enemy in arrival.enemies)
+                SetEnemyVisibility(enemy, arrival.discoveredRooms);
+            DrawWarnings();
+        }
+
+        private void SetEnemyVisibility(EnemyProgress enemy, int rooms) => enemyPlacements[enemy.placement].actor.gameObject
+            .SetActive(enemy.health > 0 && (rooms & DiscoveryMask(enemy.position)) != 0);
+
+        internal bool IsPresented(Vector2Int cell) => renderedDiscovery is { } discovery && IsDiscovered(discovery.Rooms, discovery.Refuge, cell);
+
+        private bool ShowsEnemyAt(Vector2Int cell) => renderedDiscovery is { } discovery && (discovery.Rooms & DiscoveryMask(cell)) != 0;
+
+        internal void ShowEnemyApproach(int index, Vector2Int cell)
+        {
+            if (ShowsEnemyAt(cell))
+                enemyPlacements[index].actor.gameObject.SetActive(true);
+        }
+
+        internal void PresentEnemyArrival(int index, Vector2Int cell) =>
+            enemyPlacements[index].actor.gameObject.SetActive(ShowsEnemyAt(cell));
+
+        internal void PresentCrateArrival(Vector2Int cell) => crate.gameObject.SetActive(IsPresented(cell));
+
+        internal void PresentTrap(Vector2Int cell, bool placed)
+        {
+            if (SupportsTraps)
+                placedTraps.SetTile((Vector3Int)cell, placed && IsPresented(cell) ? placedTrapTile : null);
+        }
+
+        internal void PresentWarning(int index, Vector2Int[] cells)
+        {
+            if (cells.Length > 0)
+                renderedWarnings[index] = cells;
+            else
+                renderedWarnings.Remove(index);
+            DrawWarnings();
+        }
+
+        private void DrawWarnings()
+        {
+            warning.ClearAllTiles();
+            foreach (IReadOnlyList<Vector2Int> cells in renderedWarnings.Values)
+                foreach (Vector2Int cell in cells)
+                    if (!hideUndiscoveredWarnings || IsPresented(cell))
+                        warning.SetTile((Vector3Int)cell, warningTile);
         }
 
         public void DrawOverlays(IEnumerable<Vector2Int> targets, IEnumerable<Vector2Int> route,
@@ -290,10 +370,12 @@ namespace Dandelion.Expedition
             return false;
         }
 
-        public bool IsDiscovered(FloorProgress progress, Vector2Int cell)
+        public bool IsDiscovered(FloorProgress progress, Vector2Int cell) => IsDiscovered(progress.discoveredRooms, progress.refugeVisited, cell);
+
+        private bool IsDiscovered(int rooms, bool visitedRefuge, Vector2Int cell)
         {
             int room = DiscoveryMask(cell);
-            return room == 0 || (progress.discoveredRooms & room) != 0 || (progress.refugeVisited && InRefuge(cell));
+            return room == 0 || (rooms & room) != 0 || (visitedRefuge && InRefuge(cell));
         }
 
         private void RedrawMechanisms(FloorProgress progress, bool showLootBags)

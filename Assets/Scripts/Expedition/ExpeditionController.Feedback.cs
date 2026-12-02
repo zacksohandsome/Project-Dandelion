@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -16,85 +17,211 @@ namespace Dandelion.Expedition
         [SerializeField] private Image historyItemIcon;
         [SerializeField] private Vector2 logMenuSize = new(760f, 550f);
         [SerializeField, Min(0f)] private float floorArrivalPause = .45f;
-        private readonly Queue<ExpeditionEvent> feedbackQueue = new();
+        [SerializeField, Min(.01f)] private float stepSeconds = .10f;
+        [SerializeField, Min(.01f)] private float chargeCellSeconds = .055f;
         private Coroutine feedbackPlayback;
-        private Coroutine floorTransition;
+        private ExpeditionBoard feedbackBoard;
         private GameObject feedbackPulse;
         private bool fastFeedback;
-        private int chainCuesPending;
         private float historyStart;
 
         private float CueSeconds => fastFeedback ? .045f : .15f;
+        private float TravelScale => fastFeedback ? .4f : 1f;
 
-        private IEnumerator PresentFloorTransition(ExpeditionBoard previousBoard, ExpeditionEvent[] events)
+        private void StartFeedback(ExpeditionBoard board, ExpeditionEvent[] events)
         {
-            mousePath.Clear();
-            holdUntilReleased = true;
-            acquiringDirection = false;
-            player.position = previousBoard.Center(previousBoard.Exit);
-            ExpeditionActorMotion actor = player.GetComponentInChildren<ExpeditionActorMotion>();
-            foreach (ExpeditionEvent entry in events)
-                if (actor != null && entry.cue == RoomCue.Move && entry.cell == previousBoard.Exit)
-                    actor.Present(entry.motion, entry.direction, fastFeedback);
-            int exitCue = (int)RoomCue.Exit;
-            if (roomAudio != null && exitCue < roomClips.Length && roomClips[exitCue] != null)
-                roomAudio.PlayOneShot(roomClips[exitCue]);
-            yield return new WaitForSecondsRealtime(floorArrivalPause);
-            floorTransition = null;
-            Refresh();
+            feedbackBoard = board;
+            if (board != turns.Board)
+            {
+                mousePath.Clear();
+                holdUntilReleased = true;
+                acquiringDirection = false;
+            }
+            feedbackPlayback = StartCoroutine(PlayFeedback(board, events));
         }
 
-        private void QueueFeedback(ExpeditionEvent[] events)
+        private IEnumerator PlayFeedback(ExpeditionBoard board, ExpeditionEvent[] events)
         {
-            foreach (ExpeditionEvent entry in events)
+            var motions = new List<(Transform Actor, Vector3 Origin, Vector3 Destination)>();
+            var stepAreas = new List<RectInt>();
+            for (int index = 0; index < events.Length; index++)
             {
-                feedbackQueue.Enqueue(entry);
-                if (IsChainCue(entry))
-                    chainCuesPending++;
+                ExpeditionEvent entry = events[index];
+                if (entry.warning != null)
+                    board.PresentWarning(entry.actorIndex, entry.warning);
+                PlayCueSound(entry);
+                if (entry.travel != ExpeditionTravel.None)
+                {
+                    int last = LastTravelEvent(board, events, index, stepAreas);
+                    yield return PresentTravel(board, events, index, last, motions);
+                    index = last;
+                    if (entry.travel != ExpeditionTravel.Crate)
+                        continue;
+                }
+                yield return PresentCue(board, entry);
             }
-            if (feedbackPlayback == null && feedbackQueue.Count > 0)
-                feedbackPlayback = StartCoroutine(PlayFeedback());
-        }
 
-        private IEnumerator PlayFeedback()
-        {
-            while (feedbackQueue.TryDequeue(out ExpeditionEvent entry))
-            {
-                int index = (int)entry.cue;
-                if (!entry.silent && roomAudio != null && index < roomClips.Length && roomClips[index] != null)
-                    roomAudio.PlayOneShot(roomClips[index]);
-                bool isChain = IsChainCue(entry);
-                bool pulse = (isChain || entry.damage > 0 || entry.cue == RoomCue.Evade) && ShowPulse(entry);
-                float motionSeconds = PresentActorMotion(entry);
-                float duration = pulse ? CueSeconds : (fastFeedback ? .018f : .055f);
-                yield return new WaitForSecondsRealtime(Mathf.Max(duration, motionSeconds));
-                RemovePulse();
-                if (isChain)
-                    chainCuesPending--;
-            }
+            if (board != turns.Board && floorArrivalPause > 0f)
+                yield return new WaitForSecondsRealtime(floorArrivalPause);
+            bool stoppedRoute = StopMousePathForWarning();
             feedbackPlayback = null;
+            feedbackBoard = null;
+            Refresh();
+            if (stoppedRoute)
+                ShowRouteWarning();
         }
 
-        private static bool IsChainCue(ExpeditionEvent entry) =>
-            entry.cue is RoomCue.Box or RoomCue.Switch or RoomCue.Plate or RoomCue.Trap || entry.multiplier > 1f;
-
-        private float PresentActorMotion(ExpeditionEvent entry)
+        private static int LastTravelEvent(ExpeditionBoard board, ExpeditionEvent[] events, int index, List<RectInt> stepAreas)
         {
-            if (entry.motion == ActorMotion.None || entry.floor != turns.State.floor)
-                return 0f;
-            if (entry.actorIndex >= turns.Board.Enemies.Length)
-                return 0f;
-            ExpeditionActorMotion actor = entry.actorIndex < 0 ? player.GetComponentInChildren<ExpeditionActorMotion>() :
-                turns.Board.Enemies[entry.actorIndex].actor.GetComponentInChildren<ExpeditionActorMotion>();
-            return actor == null ? 0f : actor.Present(entry.motion, entry.direction, fastFeedback);
+            if (events[index].travel == ExpeditionTravel.Charge)
+            {
+                while (index + 1 < events.Length && ContinuesCharge(events[index], events[index + 1]))
+                    index++;
+            }
+            else if (IsEnemyStep(events[index]))
+            {
+                stepAreas.Clear();
+                stepAreas.Add(StepArea(board, events[index]));
+                while (index + 1 < events.Length && IsEnemyStep(events[index + 1]))
+                {
+                    // A move into a cell vacated by another enemy must follow that enemy's move.
+                    RectInt area = StepArea(board, events[index + 1]);
+                    if (stepAreas.Exists(prior => prior.Overlaps(area)))
+                        break;
+                    stepAreas.Add(area);
+                    index++;
+                }
+            }
+            return index;
         }
 
-        private bool ShowPulse(ExpeditionEvent entry)
+        private IEnumerator PresentTravel(ExpeditionBoard board, ExpeditionEvent[] events, int first, int last,
+            List<(Transform Actor, Vector3 Origin, Vector3 Destination)> motions)
         {
-            if (worldCamera == null || entry.floor != turns.State.floor || fieldPanel != FieldPanel.None || map != null ||
-                cargoOpen || !turns.Board.IsDiscovered(turns.Current, entry.cell))
+            motions.Clear();
+            ExpeditionTravel travel = events[first].travel;
+            bool charge = travel == ExpeditionTravel.Charge;
+            for (int index = first; index <= last; index++)
+            {
+                ExpeditionEvent entry = events[index];
+                if (MovesEnemy(entry))
+                    board.ShowEnemyApproach(entry.actorIndex, entry.cell);
+                if (!charge || index == first)
+                    PresentActorMotion(board, entry, travel != ExpeditionTravel.Step && fastFeedback);
+                if (!charge || index == last)
+                    AddTravel(board, entry, motions);
+            }
+            float duration = TravelSeconds(travel) * (charge ? last - first + 1 : 1);
+            if (motions.Exists(motion => motion.Actor.gameObject.activeInHierarchy))
+                yield return Interpolate(motions, duration);
+            else
+                foreach (var motion in motions)
+                    motion.Actor.position = motion.Destination;
+            for (int index = charge ? last : first; index <= last; index++)
+                FinishTravel(board, events[index]);
+        }
+
+        private float TravelSeconds(ExpeditionTravel travel) => travel switch
+        {
+            ExpeditionTravel.Step => Mathf.Max(.01f, stepSeconds),
+            ExpeditionTravel.Charge or ExpeditionTravel.Contact or ExpeditionTravel.Recoil => Mathf.Max(.01f, chargeCellSeconds) * TravelScale,
+            _ => CueSeconds
+        };
+
+        private static bool IsEnemyStep(ExpeditionEvent entry) => entry.travel == ExpeditionTravel.Step && entry.actorIndex >= 0;
+
+        private static bool MovesEnemy(ExpeditionEvent entry) =>
+            entry.actorIndex >= 0 && (entry.travel is ExpeditionTravel.Step or ExpeditionTravel.Charge or ExpeditionTravel.Shove);
+
+        private static RectInt StepArea(ExpeditionBoard board, ExpeditionEvent step)
+        {
+            Vector2Int origin = step.cell - step.direction;
+            int size = board.Enemies[step.actorIndex].kind == EnemyKind.TestRobot ? 2 : 1;
+            return new RectInt(Vector2Int.Min(origin, step.cell),
+                Vector2Int.Max(origin, step.cell) - Vector2Int.Min(origin, step.cell) + Vector2Int.one * size);
+        }
+
+        private static bool ContinuesCharge(ExpeditionEvent current, ExpeditionEvent next) =>
+            current.travel == ExpeditionTravel.Charge && next.travel == ExpeditionTravel.Charge &&
+            current.actorIndex == next.actorIndex && next.cell - current.cell == current.direction;
+
+        private void AddTravel(ExpeditionBoard board, ExpeditionEvent entry,
+            List<(Transform Actor, Vector3 Origin, Vector3 Destination)> motions)
+        {
+            Transform actor = entry.travel == ExpeditionTravel.Crate ? board.CrateActor : ActorTransform(board, entry);
+            Vector3 destination = entry.actorIndex < 0 ? board.Center(entry.cell) : board.EnemyCenter(entry.actorIndex, entry.cell);
+            if (entry.travel == ExpeditionTravel.Contact)
+                destination = Vector3.Lerp(board.EnemyCenter(entry.actorIndex, entry.cell - entry.direction), destination, .42f);
+            motions.Add((actor, actor.position, destination));
+        }
+
+        private static IEnumerator Interpolate(List<(Transform Actor, Vector3 Origin, Vector3 Destination)> motions, float duration)
+        {
+            float start = Time.unscaledTime;
+            float progress;
+            do
+            {
+                yield return null;
+                progress = Mathf.Clamp01((Time.unscaledTime - start) / duration);
+                foreach (var motion in motions)
+                    motion.Actor.position = Vector3.Lerp(motion.Origin, motion.Destination, progress);
+            }
+            while (progress < 1f);
+        }
+
+        private void FinishTravel(ExpeditionBoard board, ExpeditionEvent entry)
+        {
+            if (entry.arrival != null)
+                board.PresentDiscovery(entry.arrival, lootBagMarker != null, turns.UsesSafeAreas);
+            if (entry.travel == ExpeditionTravel.Crate)
+                board.PresentCrateArrival(entry.cell);
+            if (MovesEnemy(entry))
+                board.PresentEnemyArrival(entry.actorIndex, entry.cell);
+        }
+
+        private void PlayCueSound(ExpeditionEvent entry)
+        {
+            int index = (int)entry.cue;
+            if (!entry.silent && roomAudio != null && index < roomClips.Length && roomClips[index] != null)
+                roomAudio.PlayOneShot(roomClips[index]);
+        }
+
+        private IEnumerator PresentCue(ExpeditionBoard board, ExpeditionEvent entry)
+        {
+            if (entry.cue == RoomCue.Trap)
+                board.PresentTrap(entry.cell, entry.item.HasItem);
+            if (entry.playerHealth is int health && fieldHud != null)
+                fieldHud.PresentHealth(health, turns.State.HealthLimit);
+            bool chain = entry.cue is RoomCue.Box or RoomCue.Switch or RoomCue.Plate or RoomCue.Trap or RoomCue.Gate || entry.multiplier > 1f;
+            bool pulse = (chain || entry.damage > 0 || entry.cue == RoomCue.Evade) && ShowPulse(board, entry);
+            float motionSeconds = PresentActorMotion(board, entry, fastFeedback);
+            float duration = pulse ? CueSeconds : (fastFeedback ? .018f : .055f);
+            if (entry.cue != RoomCue.Dash)
+                yield return new WaitForSecondsRealtime(Mathf.Max(duration, motionSeconds));
+            RemovePulse();
+            if (entry.defeated)
+            {
+                ActorTransform(board, entry).gameObject.SetActive(false);
+                board.PresentWarning(entry.actorIndex, Array.Empty<Vector2Int>());
+            }
+        }
+
+        private Transform ActorTransform(ExpeditionBoard board, ExpeditionEvent entry) =>
+            entry.actorIndex < 0 ? player : board.Enemies[entry.actorIndex].actor;
+
+        private float PresentActorMotion(ExpeditionBoard board, ExpeditionEvent entry, bool fast)
+        {
+            if (entry.motion == ActorMotion.None)
+                return 0f;
+            ExpeditionActorMotion actor = ActorTransform(board, entry).GetComponentInChildren<ExpeditionActorMotion>();
+            return actor == null ? 0f : actor.Present(entry.motion, entry.direction, fast);
+        }
+
+        private bool ShowPulse(ExpeditionBoard board, ExpeditionEvent entry)
+        {
+            if (worldCamera == null || fieldPanel != FieldPanel.None || map != null || cargoOpen || !board.IsPresented(entry.cell))
                 return false;
-            Vector3 screen = worldCamera.WorldToScreenPoint(turns.Board.Center(entry.cell));
+            Vector3 screen = worldCamera.WorldToScreenPoint(board.Center(entry.cell));
             if (screen.x < 0 || screen.x > Screen.width || screen.y < Screen.height * .15f || screen.y > Screen.height * .92f)
                 return false;
             Canvas canvas = guidance.GetComponentInParent<Canvas>();
@@ -130,14 +257,10 @@ namespace Dandelion.Expedition
 
         private void ClearFeedback()
         {
-            if (floorTransition != null)
-                StopCoroutine(floorTransition);
-            floorTransition = null;
             if (feedbackPlayback != null)
                 StopCoroutine(feedbackPlayback);
             feedbackPlayback = null;
-            feedbackQueue.Clear();
-            chainCuesPending = 0;
+            feedbackBoard = null;
             RemovePulse();
         }
 
@@ -173,7 +296,7 @@ namespace Dandelion.Expedition
                 Refresh();
                 return;
             }
-            if (inMenu || pendingSave || cargoOpen || map != null || aimed || fieldPanel != FieldPanel.None)
+            if (inMenu || pendingSave || feedbackBoard != null || cargoOpen || map != null || aimed || fieldPanel != FieldPanel.None)
                 return;
             OpenCombatLog();
         }
