@@ -52,6 +52,7 @@ namespace Dandelion.Expedition
         [Min(0)] public int defense;
         [Range(0, 50)] public int evasion;
         public EnemyBehavior[] behaviorOrder = { EnemyBehavior.Strike, EnemyBehavior.Pursue, EnemyBehavior.Patrol };
+        public StatusResistance[] resistances = Array.Empty<StatusResistance>();
     }
 
 }

@@ -222,17 +222,20 @@ namespace Dandelion.Expedition
         public bool SwapEquippedWithRetained(GearSlot slot)
         {
             Gear equipped = Equipped(slot);
-            if (!retainUnlocked || (equipped == null && retained == null) ||
-                (retained != null && (retained.kind != CargoKind.Gear || retained.gear.Slot != slot)))
+            if (!CanSwapEquippedWithRetained(slot))
                 return false;
             Equip(slot, retained?.gear);
             retained = equipped == null ? null : CargoStack.ForGear(equipped);
             return true;
         }
 
+        internal bool CanSwapEquippedWithRetained(GearSlot slot) => retainUnlocked &&
+            (Equipped(slot) != null || retained != null) &&
+            (retained == null || (retained.kind == CargoKind.Gear && retained.gear.Slot == slot));
+
         public bool EquipFromPack(int index)
         {
-            if (index < 0 || index >= pack.Count || pack[index].kind != CargoKind.Gear)
+            if (!CanEquipFromPack(index))
                 return false;
             Gear item = pack[index].gear;
             Gear equipped = Equipped(item.Slot);
@@ -244,10 +247,11 @@ namespace Dandelion.Expedition
             return true;
         }
 
+        internal bool CanEquipFromPack(int index) => index >= 0 && index < pack.Count && pack[index].kind == CargoKind.Gear;
+
         public bool SwapPackWithRetained(int index)
         {
-            if (!retainUnlocked || index < 0 || index > pack.Count ||
-                (index == pack.Count && (retained == null || pack.Count == capacity)))
+            if (!CanSwapPackWithRetained(index))
                 return false;
             if (index == pack.Count)
             {
@@ -263,6 +267,9 @@ namespace Dandelion.Expedition
             retained = selected;
             return true;
         }
+
+        internal bool CanSwapPackWithRetained(int index) => retainUnlocked && index >= 0 &&
+            (index < pack.Count || (index == pack.Count && retained != null && pack.Count < capacity));
 
         public IEnumerable<Gear> EquippedGear()
         {

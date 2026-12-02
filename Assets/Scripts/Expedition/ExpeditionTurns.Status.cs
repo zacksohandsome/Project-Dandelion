@@ -1,0 +1,197 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Dandelion.Prototype;
+using UnityEngine;
+
+namespace Dandelion.Expedition
+{
+    public sealed partial class ExpeditionTurns
+    {
+        private static readonly Vector2Int[] StatusDirections =
+        {
+            Vector2Int.up, Vector2Int.one, Vector2Int.right, new(1, -1),
+            Vector2Int.down, -Vector2Int.one, Vector2Int.left, new(-1, 1)
+        };
+
+        public int PlayerEvasion => Mathf.Clamp((Tuned ? Mathf.Clamp(tuning.playerEvasion, 0, 50) : 0) +
+            ExpeditionStatus.Modifier(State.statuses, StatusKind.EvasionUp, StatusKind.EvasionDown), 0, 100);
+
+        public IEnumerable<StatusResistance> Resistances(EnemyKind kind) =>
+            tuning == null ? Enumerable.Empty<StatusResistance>() :
+            tuning.ForEnemy(kind)?.resistances ?? Enumerable.Empty<StatusResistance>();
+
+        private List<ExpeditionStatus> Statuses(EnemyProgress enemy) => enemy == null
+            ? State.statuses ??= new List<ExpeditionStatus>()
+            : enemy.statuses ??= new List<ExpeditionStatus>();
+
+        private void ApplyStatus(StatusEffect effect, Vector2Int? target)
+        {
+            if (effect == null)
+                return;
+            EnemyProgress enemy = null;
+            if (effect.target == StatusTarget.Target && target is Vector2Int cell && cell != State.player)
+            {
+                enemy = EnemyAt(cell);
+                if (enemy == null)
+                    return;
+            }
+            else if (effect.target == StatusTarget.Target && !target.HasValue)
+                return;
+
+            if (enemy == null && State.health == 0)
+                return;
+            List<ExpeditionStatus> statuses = Statuses(enemy);
+            if (effect.operation != StatusOperation.Apply)
+            {
+                if (!Chance(effect.chance))
+                    return;
+                int removed = statuses.RemoveAll(status => effect.operation switch
+                {
+                    StatusOperation.Remove => status.kind == effect.kind,
+                    StatusOperation.ClearDebuffs => !ExpeditionStatus.IsBuff(status.kind),
+                    StatusOperation.ClearBuffs => ExpeditionStatus.IsBuff(status.kind),
+                    _ => false
+                });
+                if (removed > 0)
+                    StatusCue(enemy, GameText.Get("status.cleared", "{0}: statuses cleared", StatusSubject(enemy).Name));
+                return;
+            }
+
+            if (!Chance(effect.chance))
+                return;
+            StatusResistance resistance = enemy == null ? null :
+                Resistances(enemy.kind).FirstOrDefault(rule => rule != null && rule.kind == effect.kind);
+            if (resistance?.immune == true)
+            {
+                StatusCue(enemy, GameText.Get("status.immune", "{0} is immune to {1}", StatusSubject(enemy).Name, ExpeditionStatus.NameOf(effect.kind)));
+                return;
+            }
+            if (resistance != null && Chance(resistance.percent))
+            {
+                StatusCue(enemy, GameText.Get("status.resisted", "{0} resisted {1}", StatusSubject(enemy).Name, ExpeditionStatus.NameOf(effect.kind)));
+                return;
+            }
+            ExpeditionStatus.Merge(statuses, effect.kind, effect.strength, effect.turns);
+            StatusCue(enemy, GameText.Get("status.applied", "{0}: {1}", StatusSubject(enemy).Name, ExpeditionStatus.NameOf(effect.kind)));
+        }
+
+        private bool Chance(int percent) => percent >= 100 || (percent > 0 && State.Roll(100) < percent);
+
+        private static JournalSubject StatusSubject(EnemyProgress enemy) => enemy == null
+            ? JournalSubject.Text("You") : JournalSubject.Enemy(enemy.kind);
+
+        private void StatusCue(EnemyProgress enemy, string label)
+        {
+            Emit(RoomCue.Status, enemy == null ? State.player : enemy.position, label, silent: true,
+                actorIndex: enemy?.placement ?? -1);
+            Message = label;
+        }
+
+        private bool Paralyzed(EnemyProgress enemy)
+        {
+            if (!Chance(ExpeditionStatus.Strength(Statuses(enemy), StatusKind.Paralysis)))
+                return false;
+            StatusCue(enemy, GameText.Get("status.skip", "{0}: paralyzed, action skipped", StatusSubject(enemy).Name));
+            return true;
+        }
+
+        private Vector2Int ConfusedDirection(ExpeditionAction action, Vector2Int original)
+        {
+            if (action is not (ExpeditionAction.Move or ExpeditionAction.Attack) ||
+                !Chance(ExpeditionStatus.Strength(State.statuses, StatusKind.Confusion)))
+                return original;
+            Vector2Int[] alternatives = StatusDirections.Where(offset => offset != original &&
+                (action == ExpeditionAction.Move ? CanWalk(offset) : AttackCells(offset).Any())).ToArray();
+            if (alternatives.Length == 0)
+                return original;
+            StatusCue(null, GameText.Get("status.confused", "{0}: confusion changes the action", StatusSubject(null).Name));
+            return alternatives[State.Roll(alternatives.Length)];
+        }
+
+        private bool ConfusedEnemyAction(EnemyProgress enemy)
+        {
+            if (!Chance(ExpeditionStatus.Strength(enemy.statuses, StatusKind.Confusion)))
+                return false;
+            Vector2Int[] steps = StatusDirections.Where(offset => CanMoveEnemy(enemy, offset)).ToArray();
+            bool canStrike = enemy.kind is not (EnemyKind.PalletTug or EnemyKind.GiantShawarma) &&
+                GridGeometry.Distance(EnemyFootprint.ClosestCell(enemy, State.player), State.player) == 1 &&
+                GridGeometry.ClearLine(EnemyFootprint.ClosestCell(enemy, State.player), State.player, Board.Blocks);
+            int count = steps.Length + (canStrike ? 1 : 0);
+            StatusCue(enemy, GameText.Get("status.confused", "{0}: confusion changes the action", StatusSubject(enemy).Name));
+            if (count == 0)
+                return true;
+            int chosen = State.Roll(count);
+            if (chosen < steps.Length)
+                TryMoveEnemy(enemy, steps[chosen]);
+            else
+                TryEnemyStrike(enemy, 1);
+            return true;
+        }
+
+        private void EndStatusOpportunity(EnemyProgress enemy, ExpeditionStatus[] startingStatuses)
+        {
+            List<ExpeditionStatus> statuses = Statuses(enemy);
+            int poison = startingStatuses.Any(status => status.kind == StatusKind.Poison)
+                ? ExpeditionStatus.Strength(statuses, StatusKind.Poison) : 0;
+            if (poison > 0)
+            {
+                if (enemy == null && State.health > 0)
+                    DamagePlayer(JournalSubject.Text("Poison"), poison);
+                else if (enemy != null && enemy.health > 0)
+                    HurtEnemy(enemy, poison, source: "Poison");
+            }
+            foreach (ExpeditionStatus status in startingStatuses)
+                if (statuses.Contains(status) && --status.remaining == 0)
+                    statuses.Remove(status);
+        }
+
+        private bool PlayerOpportunity(Func<bool> perform, bool canAttempt)
+        {
+            feedback.Clear();
+            chain = new ReactionChain();
+            ExpeditionStatus[] startingStatuses = Statuses(null).ToArray();
+            int randomBefore = State.randomState;
+            if (!(canAttempt && Paralyzed(null)) && !perform())
+            {
+                State.randomState = randomBefore;
+                return false;
+            }
+            if (State.health > 0)
+                TriggerGearEffects(GearEffectTrigger.TurnEnd);
+            EndStatusOpportunity(null, startingStatuses);
+            EndTurn();
+            return true;
+        }
+
+        private void EnemyOpportunity(EnemyProgress enemy)
+        {
+            if (UsesSafeAreas && Board.InRefuge(State.player))
+            {
+                enemy.warning.Clear();
+                enemy.chasing = false;
+                return;
+            }
+            if (enemy.kind == EnemyKind.GiantShawarma && !Current.enteredBossArea)
+                return;
+            ExpeditionStatus[] startingStatuses = Statuses(enemy).ToArray();
+            if (!Paralyzed(enemy))
+                ActEnemy(enemy);
+            EndStatusOpportunity(enemy, startingStatuses);
+        }
+
+        private void RestoreStatuses()
+        {
+            foreach (FloorProgress floor in State.floors)
+            {
+                foreach (EnemyProgress enemy in floor.enemies)
+                {
+                    if (enemy.dazedUntilTurn > State.turn && enemy.evasionPenalty > 0)
+                        ExpeditionStatus.Merge(Statuses(enemy), StatusKind.EvasionDown, enemy.evasionPenalty, enemy.dazedUntilTurn - State.turn);
+                    enemy.dazedUntilTurn = 0;
+                    enemy.evasionPenalty = 0;
+                }
+            }
+        }
+    }
+}

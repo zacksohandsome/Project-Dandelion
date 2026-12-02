@@ -26,7 +26,7 @@ namespace Dandelion.Expedition
             TriggerGearEffects(GearEffectTrigger.Equipped, previouslyEquipped);
         }
 
-        private void TriggerGearEffects(GearEffectTrigger trigger, HashSet<string> excludedGear = null)
+        private void TriggerGearEffects(GearEffectTrigger trigger, HashSet<string> excludedGear = null, Vector2Int? target = null)
         {
             foreach (Gear gear in EquippedGear())
             {
@@ -36,6 +36,11 @@ namespace Dandelion.Expedition
                 {
                     if (effect == null || string.IsNullOrEmpty(effect.id) || effect.trigger != trigger || !MeetsCondition(effect.condition))
                         continue;
+                    if (effect.effect == GearEffectKind.Status)
+                    {
+                        ApplyStatus(effect.status, target);
+                        continue;
+                    }
                     ActiveGearEffect active = State.gearEffects.Find(entry => entry.gearId == gear.id && entry.effectId == effect.id);
                     if (active == null)
                     {
@@ -90,7 +95,8 @@ namespace Dandelion.Expedition
         {
             foreach (ItemEffect effect in effects)
             {
-                if (effect == null || effect.trigger != trigger || effect.amount <= 0 || !MeetsCondition(effect.condition))
+                if (effect == null || effect.trigger != trigger || !MeetsCondition(effect.condition) ||
+                    (effect.effect != ItemEffectKind.Status && effect.amount <= 0))
                     continue;
                 switch (effect.effect)
                 {
@@ -106,16 +112,24 @@ namespace Dandelion.Expedition
                     case ItemEffectKind.DamageTile:
                         DamageAt(target, effect.amount, depth, source);
                         break;
+                    case ItemEffectKind.Status:
+                        ApplyStatus(effect.status, target);
+                        break;
                 }
             }
         }
 
         private void ReduceEvasion(EnemyProgress enemy, int amount, int turns)
         {
-            if (enemy == null || (enemy.dazedUntilTurn > State.turn && enemy.evasionPenalty > amount))
+            if (enemy == null)
                 return;
-            enemy.evasionPenalty = Mathf.Clamp(amount, 0, 50);
-            enemy.dazedUntilTurn = State.turn + Mathf.Max(1, turns) + 1;
+            ApplyStatus(new StatusEffect
+            {
+                target = StatusTarget.Target,
+                kind = StatusKind.EvasionDown,
+                strength = Mathf.Clamp(amount, 1, 50),
+                turns = turns
+            }, enemy.position);
         }
 
         private void RestoreItemEffects()

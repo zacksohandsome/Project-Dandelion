@@ -173,6 +173,7 @@ namespace Dandelion.Expedition
             State = candidate;
             DiscoverRefuge();
             RestoreItemEffects();
+            RestoreStatuses();
             feedback.Clear();
             Message = "Restored the last complete turn.";
             return true;
@@ -195,10 +196,28 @@ namespace Dandelion.Expedition
                 return false;
 
             Message = "";
-            feedback.Clear();
-            chain = new ReactionChain();
             bool adjacent = direction != Vector2Int.zero && GridGeometry.Distance(Vector2Int.zero, direction) == 1;
-            bool spent = action switch
+            bool couldBeInterrupted = ExpeditionStatus.Strength(State.statuses, StatusKind.Paralysis) > 0 ||
+                ExpeditionStatus.Strength(State.statuses, StatusKind.Confusion) > 0;
+            bool canAttempt = couldBeInterrupted && action switch
+            {
+                ExpeditionAction.Move => adjacent && CanWalk(direction),
+                ExpeditionAction.Wait => true,
+                ExpeditionAction.Attack => adjacent,
+                ExpeditionAction.Interact => CanAttemptInteraction(interaction, pickupIndex),
+                ExpeditionAction.UseTrial => State.hasTrialDrink,
+                ExpeditionAction.UseRecoveryPotion => State.loadout?.HasMaterial(CargoKind.RecoveryPotion) == true,
+                ExpeditionAction.UseCounterfeitPotion => State.loadout?.HasMaterial(CargoKind.CounterfeitRecoveryPotion) == true,
+                ExpeditionAction.PlaceTrap => adjacent && CanPlaceTrapAt(State.player + direction),
+                ExpeditionAction.UsePowder => adjacent && CanUsePowderAt(State.player + direction),
+                _ => false
+            };
+            return PlayerOpportunity(() => ExecuteAction(action, canAttempt ? ConfusedDirection(action, direction) : direction,
+                adjacent, interaction, pickupIndex), canAttempt);
+        }
+
+        private bool ExecuteAction(ExpeditionAction action, Vector2Int direction, bool adjacent,
+            ExpeditionInteraction? interaction, int pickupIndex) => action switch
             {
                 ExpeditionAction.Move => adjacent && Walk(direction),
                 ExpeditionAction.Wait => Wait(),
@@ -211,12 +230,6 @@ namespace Dandelion.Expedition
                 ExpeditionAction.UsePowder => adjacent && UsePowder(State.player + direction),
                 _ => false
             };
-            if (!spent)
-                return false;
-
-            EndTurn();
-            return true;
-        }
 
         public bool RearrangeGear(int index, bool retain)
         {
@@ -224,27 +237,23 @@ namespace Dandelion.Expedition
             if (loadout == null || State.result != ExpeditionResult.Exploring || index < 0)
                 return false;
 
-            feedback.Clear();
-            chain = new ReactionChain();
             var previouslyEquipped = new HashSet<string>(loadout.EquippedGear().Select(gear => gear.id));
             int packIndex = index - 3;
-            bool changed;
-            if (retain)
-            {
-                changed = packIndex < 0 ? loadout.SwapEquippedWithRetained((GearSlot)index) : loadout.SwapPackWithRetained(packIndex);
-            }
-            else
-            {
-                changed = loadout.EquipFromPack(packIndex);
-            }
-
-            if (!changed)
+            bool canSwap = retain
+                ? packIndex < 0 ? loadout.CanSwapEquippedWithRetained((GearSlot)index) : loadout.CanSwapPackWithRetained(packIndex)
+                : loadout.CanEquipFromPack(packIndex);
+            if (!canSwap)
                 return false;
-            loadout.LimitHealth(State);
-            EquipNewGear(previouslyEquipped);
-            Message = retain ? "Retained stack updated." : "Equipment changed.";
-            EndTurn();
-            return true;
+            return PlayerOpportunity(() =>
+            {
+                bool changed = retain
+                    ? packIndex < 0 ? loadout.SwapEquippedWithRetained((GearSlot)index) : loadout.SwapPackWithRetained(packIndex)
+                    : loadout.EquipFromPack(packIndex);
+                if (!changed)
+                    return false;
+                CompleteInventoryChange(previouslyEquipped, retain ? "Retained stack updated." : "Equipment changed.");
+                return true;
+            }, true);
         }
 
         private void EndTurn()
@@ -265,7 +274,7 @@ namespace Dandelion.Expedition
                 if (enemy.health > 0 && (Current.discoveredRooms & enemy.room) != 0)
                 {
                     chain = new ReactionChain();
-                    ActEnemy(enemy);
+                    EnemyOpportunity(enemy);
                 }
             }
             if (State.health == 0)
@@ -338,6 +347,12 @@ namespace Dandelion.Expedition
 
         private bool PlayerCanStep(Vector2Int target) => GridGeometry.CanStep(State.player, target, Board.Blocks) &&
             (!Current.enteredBossArea || Board.InBossArea(target));
+
+        private bool CanWalk(Vector2Int direction)
+        {
+            Vector2Int target = State.player + direction;
+            return PlayerCanStep(target) && (!HasCrate(target) || CanPushCrate(direction));
+        }
 
         public bool CanRouteStep(Vector2Int from, Vector2Int to, bool allowExposedDestination = false) =>
             (Board.IsDiscovered(Current, to) || (allowExposedDestination && Board.IsExposedBorder(Current, to))) &&
@@ -418,7 +433,7 @@ namespace Dandelion.Expedition
                 else
                 {
                     HurtEnemy(enemy, ExpeditionDamage.Resolve(damage, EnemyDefense(enemy)));
-                    TriggerGearEffects(GearEffectTrigger.DirectHit);
+                    TriggerGearEffects(GearEffectTrigger.DirectHit, target: enemy.position);
                     if (State.loadout != null && State.loadout.weapon == null && enemy.health > 0 &&
                         GridGeometry.CanStep(enemy.position, enemy.position + direction, Board.Blocks))
                     {
@@ -521,14 +536,6 @@ namespace Dandelion.Expedition
 
         private void ActEnemy(EnemyProgress enemy)
         {
-            if (UsesSafeAreas && Board.InRefuge(State.player))
-            {
-                enemy.warning.Clear();
-                enemy.chasing = false;
-                return;
-            }
-            if (enemy.kind == EnemyKind.GiantShawarma && !Current.enteredBossArea)
-                return;
             if (enemy.recovering)
             {
                 enemy.recovering = false;
@@ -539,6 +546,8 @@ namespace Dandelion.Expedition
                 Charge(enemy);
                 return;
             }
+            if (ConfusedEnemyAction(enemy))
+                return;
 
             Vector2Int nearest = EnemyFootprint.ClosestCell(enemy, State.player);
             int range = GridGeometry.Distance(nearest, State.player);
@@ -641,13 +650,15 @@ namespace Dandelion.Expedition
 
         private bool TryMoveEnemy(EnemyProgress enemy, Vector2Int offset)
         {
-            Vector2Int target = enemy.position + offset;
-            if (offset == Vector2Int.zero || !GridGeometry.CanStep(enemy.position, target, BlocksPursuit) ||
-                !EnemyFootprint.Fits(enemy, target, cell => BlocksEnemy(enemy, cell) || HasCrate(cell)))
+            if (!CanMoveEnemy(enemy, offset))
                 return false;
-            MoveEnemyAndReact(enemy, target, 0, ExpeditionTravel.Step);
+            MoveEnemyAndReact(enemy, enemy.position + offset, 0, ExpeditionTravel.Step);
             return true;
         }
+
+        private bool CanMoveEnemy(EnemyProgress enemy, Vector2Int offset) => offset != Vector2Int.zero &&
+            GridGeometry.CanStep(enemy.position, enemy.position + offset, BlocksPursuit) &&
+            EnemyFootprint.Fits(enemy, enemy.position + offset, cell => BlocksEnemy(enemy, cell) || HasCrate(cell));
 
         private bool BlocksPursuit(Vector2Int cell) => Board.Blocks(cell) || (UsesSafeAreas && Board.InRefuge(cell));
 
@@ -684,7 +695,12 @@ namespace Dandelion.Expedition
 
         private void HurtPlayer(JournalSubject source, int damage, bool environment = false, float multiplier = 1f)
         {
-            damage = ExpeditionDamage.Resolve(damage, State.Defense, State.loadout?.Mitigation(environment) ?? 0f, multiplier);
+            DamagePlayer(source, ExpeditionDamage.Resolve(damage, State.Defense, State.loadout?.Mitigation(environment) ?? 0f, multiplier),
+                multiplier);
+        }
+
+        private void DamagePlayer(JournalSubject source, int damage, float multiplier = 1f)
+        {
             State.health = Mathf.Max(0, State.health - damage);
             Emit(RoomCue.Damage, State.player, "", damage, multiplier, motion: ActorMotion.Hurt,
                 phrase: new JournalPhrase(JournalPhraseKind.Hit, source, JournalSubject.Text("You"))).playerHealth = State.health;

@@ -38,6 +38,7 @@ namespace Dandelion.Expedition
         public int charmExpiryTurn;
         public int itemEffectsRevision;
         public List<ActiveGearEffect> gearEffects = new();
+        public List<ExpeditionStatus> statuses = new();
         public bool bossDefeated;
         public bool bossToolTaken;
         public string dispatchId;
@@ -46,7 +47,8 @@ namespace Dandelion.Expedition
         public List<ExpeditionEvent> recentEvents = new();
 
         public int HealthLimit => loadout?.MaxHealth ?? MaximumHealth;
-        public int Attack => loadout?.Attack ?? 2;
+        public int Attack => Mathf.Max(0, (loadout?.Attack ?? 2) +
+            ExpeditionStatus.Modifier(statuses, StatusKind.AttackUp, StatusKind.AttackDown));
         public int Defense => loadout?.Defense ?? 0;
 
         public int Roll(int exclusiveMaximum) => DeterministicRoll.Next(ref randomState, exclusiveMaximum);
@@ -71,7 +73,8 @@ namespace Dandelion.Expedition
                 !float.IsFinite(entry.multiplier) || entry.multiplier < 1f || !entry.item.IsValid() || !entry.phrase.IsValid() ||
                 !Enum.IsDefined(typeof(Dandelion.Prototype.RoomCue), entry.cue))))
                 return false;
-            if (gearEffects != null && gearEffects.Exists(effect => effect == null || !effect.IsValid()))
+            if ((gearEffects != null && gearEffects.Exists(effect => effect == null || !effect.IsValid())) ||
+                !ExpeditionStatus.IsValidList(statuses))
                 return false;
 
             foreach (FloorProgress progress in floors)
@@ -86,7 +89,7 @@ namespace Dandelion.Expedition
                 foreach (EnemyProgress enemy in progress.enemies)
                 {
                     if (enemy == null || !Enum.IsDefined(typeof(EnemyKind), enemy.kind) || enemy.health < 0 || enemy.warning == null ||
-                        enemy.evasionPenalty is < 0 or > 50)
+                        enemy.evasionPenalty is < 0 or > 50 || !ExpeditionStatus.IsValidList(enemy.statuses))
                         return false;
                 }
             }
@@ -155,5 +158,6 @@ namespace Dandelion.Expedition
         public int evasionPenalty;
         public Vector2Int warningOrigin;
         public List<Vector2Int> warning = new();
+        public List<ExpeditionStatus> statuses = new();
     }
 }

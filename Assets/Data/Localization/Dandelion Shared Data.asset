@@ -2880,6 +2880,78 @@ MonoBehaviour:
     m_Key: field.routeWarning
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906175
+    m_Key: Poison
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906176
+    m_Key: Confusion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906177
+    m_Key: Paralysis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906178
+    m_Key: Attack up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906179
+    m_Key: Attack down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906180
+    m_Key: Evasion up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906181
+    m_Key: Evasion down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906182
+    m_Key: status.effectApply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906183
+    m_Key: status.effectRemove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906184
+    m_Key: status.effectDebuffs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906185
+    m_Key: status.effectBuffs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906186
+    m_Key: status.cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906187
+    m_Key: status.immune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906188
+    m_Key: status.resisted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906189
+    m_Key: status.applied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906190
+    m_Key: status.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906191
+    m_Key: status.confused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906192
+    m_Key: status.triggerEnd
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

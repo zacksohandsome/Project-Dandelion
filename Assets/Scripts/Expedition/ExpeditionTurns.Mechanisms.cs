@@ -87,15 +87,20 @@ namespace Dandelion.Expedition
 
         private bool HasCrate(Vector2Int cell) => Mechanisms?.crate == cell;
 
-        private bool PushCrate(Vector2Int direction, int depth)
+        private bool CanPushCrate(Vector2Int direction)
         {
             Vector2Int from = Mechanisms.crate;
-            Vector2Int target = from + direction;
             bool BlocksCrate(Vector2Int cell) => Board.Blocks(cell) || Board.InRefuge(cell) || cell == Board.Exit ||
                 cell == State.player || EnemyAt(cell) != null;
-            if (!GridGeometry.CanStep(from, target, BlocksCrate))
+            return GridGeometry.CanStep(from, from + direction, BlocksCrate);
+        }
+
+        private bool PushCrate(Vector2Int direction, int depth)
+        {
+            if (!CanPushCrate(direction))
                 return false;
 
+            Vector2Int target = Mechanisms.crate + direction;
             Mechanisms.crate = target;
             Travel(target, direction, ExpeditionTravel.Crate);
             Message = "Crate moved.";

@@ -2927,6 +2927,78 @@ MonoBehaviour:
     m_Localized: "Reclaimed by research"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906175
+    m_Localized: "Poison"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906176
+    m_Localized: "Confusion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906177
+    m_Localized: "Paralysis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906178
+    m_Localized: "Attack up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906179
+    m_Localized: "Attack down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906180
+    m_Localized: "Evasion up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906181
+    m_Localized: "Evasion down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906182
+    m_Localized: "Apply {0} ({1}) for {2} turns · {3}% chance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906183
+    m_Localized: "Remove {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906184
+    m_Localized: "Clear debuffs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906185
+    m_Localized: "Clear buffs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906186
+    m_Localized: "{0}: statuses cleared"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906187
+    m_Localized: "{0} is immune to {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906188
+    m_Localized: "{0} resisted {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906189
+    m_Localized: "{0}: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906190
+    m_Localized: "{0}: paralyzed, action skipped"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906191
+    m_Localized: "{0}: confusion changes the action"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906192
+    m_Localized: "After each action opportunity"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

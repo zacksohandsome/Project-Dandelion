@@ -2929,6 +2929,78 @@ MonoBehaviour:
     m_Localized: "發現突進預警，已停止自動前進。"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906175
+    m_Localized: "中毒"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906176
+    m_Localized: "混亂"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906177
+    m_Localized: "麻痺"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906178
+    m_Localized: "攻擊提升"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906179
+    m_Localized: "攻擊降低"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906180
+    m_Localized: "迴避提升"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906181
+    m_Localized: "迴避降低"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906182
+    m_Localized: "{3}% 機率施加{0}（{1}），持續 {2} 回合"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906183
+    m_Localized: "解除{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906184
+    m_Localized: "清除減益"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906185
+    m_Localized: "清除增益"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906186
+    m_Localized: "{0}的狀態已清除"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906187
+    m_Localized: "{0}免疫{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906188
+    m_Localized: "{0}抵抗了{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906189
+    m_Localized: "{0}受到{1}影響"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906190
+    m_Localized: "{0}因麻痺跳過行動"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906191
+    m_Localized: "{0}因混亂改變了行動"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906192
+    m_Localized: "每次行動機會結束後"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -245,7 +245,7 @@ namespace Dandelion.Expedition
             if (entry.playerHealth is int health && fieldHud != null)
                 fieldHud.PresentHealth(health, turns.State.HealthLimit);
             bool chain = entry.cue is RoomCue.Box or RoomCue.Switch or RoomCue.Plate or RoomCue.Trap or RoomCue.Gate || entry.multiplier > 1f;
-            bool pulse = (chain || entry.damage > 0 || entry.cue is RoomCue.Evade or RoomCue.Miss) && ShowPulse(board, entry);
+            bool pulse = (chain || entry.damage > 0 || entry.cue is RoomCue.Evade or RoomCue.Miss or RoomCue.Status) && ShowPulse(board, entry);
             float motionSeconds = PresentActorMotion(board, entry, fastFeedback);
             float duration = pulse ? CueSeconds : (fastFeedback ? .018f : .055f);
             if (entry.cue != RoomCue.Dash)

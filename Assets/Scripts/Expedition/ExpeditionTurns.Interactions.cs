@@ -138,6 +138,14 @@ namespace Dandelion.Expedition
             _ => GameText.Get("service.talkResearcher", "Talk to researcher")
         });
 
+        private bool CanAttemptInteraction(ExpeditionInteraction? selection, int pickupIndex)
+        {
+            if (pickupIndex < 0)
+                return AvailableInteractions().Any(kind => !selection.HasValue || selection == kind);
+            FieldPickup[] offers = GroundLootAt(State.player).ToArray();
+            return pickupIndex < offers.Length && selection == offers[pickupIndex].Kind;
+        }
+
         private bool Interact(ExpeditionInteraction? selection, int pickupIndex)
         {
             if (pickupIndex >= 0)

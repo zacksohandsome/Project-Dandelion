@@ -19,10 +19,13 @@ namespace Dandelion.Expedition
             if (State.result != ExpeditionResult.Exploring || gear == null || loadout.pack.Count >= loadout.capacity)
                 return false;
             var previouslyEquipped = new HashSet<string>(EquippedGear().Select(item => item.id));
-            loadout.RemoveEquipped(slot);
-            loadout.AddGear(gear);
-            CompleteInventoryChange(previouslyEquipped, "Equipment changed.");
-            return true;
+            return PlayerOpportunity(() =>
+            {
+                loadout.RemoveEquipped(slot);
+                loadout.AddGear(gear);
+                CompleteInventoryChange(previouslyEquipped, "Equipment changed.");
+                return true;
+            }, true);
         }
 
         public bool DropCargo(FieldCargoSlot source, int index)
@@ -31,12 +34,25 @@ namespace Dandelion.Expedition
             if (State.result != ExpeditionResult.Exploring || loadout == null)
                 return false;
 
+            bool hasCargo = source switch
+            {
+                FieldCargoSlot.TrialDrink => State.hasTrialDrink,
+                FieldCargoSlot.Equipped => index is >= 0 and <= 2 && loadout.Equipped((GearSlot)index) != null,
+                FieldCargoSlot.Backpack => index >= 0 && index < loadout.pack.Count,
+                FieldCargoSlot.Retained => loadout.retained != null,
+                FieldCargoSlot.TrapPocket => loadout.trapPocket != null,
+                FieldCargoSlot.SupplyPocket => loadout.supplyPocket != null,
+                _ => false
+            };
+            return hasCargo && PlayerOpportunity(() => DropAvailableCargo(loadout, source, index), true);
+        }
+
+        private bool DropAvailableCargo(ExpeditionLoadout loadout, FieldCargoSlot source, int index)
+        {
             var previouslyEquipped = new HashSet<string>(EquippedGear().Select(item => item.id));
             var ground = new GroundCargo { cell = State.player };
             if (source == FieldCargoSlot.TrialDrink)
             {
-                if (!State.hasTrialDrink)
-                    return false;
                 ground.isFormula = true;
                 ground.formula = State.researchFormula;
                 State.hasTrialDrink = false;
@@ -79,14 +95,11 @@ namespace Dandelion.Expedition
 
         private void CompleteInventoryChange(HashSet<string> previouslyEquipped, string message, bool announceDrop = false)
         {
-            feedback.Clear();
-            chain = new ReactionChain();
             State.loadout.LimitHealth(State);
             EquipNewGear(previouslyEquipped);
             Message = message;
             if (announceDrop)
                 Emit(RoomCue.Box, State.player, message);
-            EndTurn();
         }
 
         private bool CollectGroundCargo(GroundCargo item = null)

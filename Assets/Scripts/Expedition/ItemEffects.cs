@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace Dandelion.Expedition
 {
-    public enum GearEffectTrigger { Equipped, Wait, DirectHit, SwitchFired }
-    public enum GearEffectKind { NextAttack, ChainIncrease }
+    public enum GearEffectTrigger { Equipped, Wait, DirectHit, SwitchFired, TurnEnd }
+    public enum GearEffectKind { NextAttack, ChainIncrease, Status }
     public enum ItemEffectTrigger { Use, TrapTriggered }
-    public enum ItemEffectKind { HealPlayer, Slide, ReduceEnemyEvasion, DamageTile }
+    public enum ItemEffectKind { HealPlayer, Slide, ReduceEnemyEvasion, DamageTile, Status }
     public enum ItemEffectCondition { Always, PlayerWounded, PlayerBelowHalfHealth }
 
     [Serializable]
@@ -24,6 +24,7 @@ namespace Dandelion.Expedition
         public int durationTurns;
         public bool refreshOnTrigger = true;
         [Range(1, 8)] public int stackCap = 1;
+        public StatusEffect status = new();
 
         public float Strength(Gear gear) => strength + (int)gear.rarity * rarityIncrease + gear.level * rankIncrease;
     }
@@ -38,6 +39,7 @@ namespace Dandelion.Expedition
         public int amount;
         [Tooltip("Duration for reduced evasion. Other effects use Amount."), Range(1, 99)]
         public int durationTurns = 1;
+        public StatusEffect status = new();
     }
 
     [Serializable]
@@ -60,7 +62,7 @@ namespace Dandelion.Expedition
             var descriptions = new List<string>();
             foreach (ItemEffect effect in effects)
             {
-                if (effect == null || effect.amount <= 0)
+                if (effect == null || (effect.effect != ItemEffectKind.Status && effect.amount <= 0))
                     continue;
                 string description = effect.effect switch
                 {
@@ -69,6 +71,7 @@ namespace Dandelion.Expedition
                     ItemEffectKind.ReduceEnemyEvasion => GameText.Get("item.effect.evasion", "−{0} enemy evasion for {1} turns",
                         Mathf.Clamp(effect.amount, 0, 50), effect.durationTurns),
                     ItemEffectKind.DamageTile => GameText.Get("item.effect.damage", "{0} damage on the target tile", effect.amount),
+                    ItemEffectKind.Status => effect.status?.Description ?? "",
                     _ => ""
                 };
                 if (effect.trigger == ItemEffectTrigger.TrapTriggered)
@@ -100,8 +103,15 @@ namespace Dandelion.Expedition
                     GearEffectTrigger.Equipped => GameText.Get("gear.trigger.equipped", "When equipped"),
                     GearEffectTrigger.Wait => GameText.Get("gear.trigger.wait", "After waiting"),
                     GearEffectTrigger.DirectHit => GameText.Get("gear.trigger.hit", "On direct hit"),
+                    GearEffectTrigger.TurnEnd => GameText.Get("status.triggerEnd", "After each action opportunity"),
                     _ => GameText.Get("gear.trigger.switch", "When a switch fires")
                 };
+                if (effect.effect == GearEffectKind.Status)
+                {
+                    if (effect.status != null)
+                        yield return GameText.Get("gear.effect.line", "{0}: {1}{2}", trigger, effect.status.Description, Condition(effect.condition));
+                    continue;
+                }
                 string detail = effect.effect == GearEffectKind.NextAttack
                     ? GameText.Get("gear.effect.nextAttack", "+{0} damage on the next attack", Mathf.RoundToInt(effect.Strength(gear)))
                     : GameText.Get("gear.effect.chain", "+{0:P0} chain damage", effect.Strength(gear));

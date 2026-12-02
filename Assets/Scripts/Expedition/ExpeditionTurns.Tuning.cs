@@ -57,10 +57,9 @@ namespace Dandelion.Expedition
         public int EnemyEvasion(EnemyProgress enemy)
         {
             int baseChance = enemy.kind == EnemyKind.Shawarma ? 40 : 0;
-            if (!Tuned)
-                return baseChance;
-            int reduction = enemy.dazedUntilTurn > State.turn ? enemy.evasionPenalty : 0;
-            return Mathf.Clamp((tuning.ForEnemy(enemy.kind)?.evasion ?? baseChance) - reduction, 0, 50);
+            int configured = Tuned ? tuning.ForEnemy(enemy.kind)?.evasion ?? baseChance : baseChance;
+            return Mathf.Clamp(Mathf.Clamp(configured, 0, 50) +
+                ExpeditionStatus.Modifier(enemy.statuses, StatusKind.EvasionUp, StatusKind.EvasionDown), 0, 100);
         }
 
         public int EnemyDefense(EnemyProgress enemy) => Tuned ? Mathf.Max(0, tuning.ForEnemy(enemy.kind)?.defense ?? 0) : 0;
@@ -71,19 +70,20 @@ namespace Dandelion.Expedition
             return enemy != null && Board.IsDiscovered(Current, cell) && Board.IsDiscovered(Current, enemy.position) ? enemy : null;
         }
 
-        private bool EnemyDodged(EnemyProgress enemy) =>
-            (Tuned || enemy.kind == EnemyKind.Shawarma) && State.Roll(100) < EnemyEvasion(enemy);
+        private bool EnemyDodged(EnemyProgress enemy) => Tuned || enemy.kind == EnemyKind.Shawarma
+            ? State.Roll(100) < EnemyEvasion(enemy) : Chance(EnemyEvasion(enemy));
 
         private void HurtPlayerDirect(EnemyProgress enemy, int damage)
         {
-            if (Tuned && State.Roll(100) < Mathf.Clamp(tuning.playerEvasion, 0, 50))
+            if (Tuned ? State.Roll(100) < PlayerEvasion : Chance(PlayerEvasion))
             {
                 var dodge = new JournalPhrase(JournalPhraseKind.PlayerDodged, JournalSubject.Enemy(enemy.kind));
                 Message = dodge.Present("");
                 Emit(RoomCue.Evade, State.player, "", silent: true, phrase: dodge);
             }
             else
-                HurtPlayer(JournalSubject.Enemy(enemy.kind), damage);
+                HurtPlayer(JournalSubject.Enemy(enemy.kind), Mathf.Max(0, damage +
+                    ExpeditionStatus.Modifier(enemy.statuses, StatusKind.AttackUp, StatusKind.AttackDown)));
         }
 
         public bool CanUsePowderAt(Vector2Int target) => CanUsePowder && GridGeometry.Distance(State.player, target) == 1 &&

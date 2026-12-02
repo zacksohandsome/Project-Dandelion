@@ -52,6 +52,33 @@ namespace Dandelion.Tests
         }
 
         [Test]
+        public void ResumePreservesBothActorsStatusStrengthAndRemainingOpportunities()
+        {
+            ExpeditionState source = State(7);
+            source.statuses.Add(new ExpeditionStatus { kind = StatusKind.AttackUp, strength = 3, remaining = 2 });
+            source.floors[1].enemies[0].statuses.Add(new ExpeditionStatus { kind = StatusKind.Paralysis, strength = 100, remaining = 1 });
+
+            Assert.That(checkpoint.Save(source), Is.True);
+            Assert.That(checkpoint.Read(out ExpeditionState loaded), Is.EqualTo(CheckpointStatus.Ready));
+            Assert.That(loaded.Attack, Is.EqualTo(5));
+            Assert.That(loaded.statuses[0].remaining, Is.EqualTo(2));
+            ExpeditionStatus enemyStatus = loaded.floors[1].enemies[0].statuses[0];
+            Assert.That(enemyStatus.kind, Is.EqualTo(StatusKind.Paralysis));
+            Assert.That(enemyStatus.strength, Is.EqualTo(100));
+            Assert.That(enemyStatus.remaining, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CheckpointRejectsDuplicateStatuses()
+        {
+            ExpeditionState source = State(7);
+            source.statuses.Add(new ExpeditionStatus { kind = StatusKind.Poison, strength = 1, remaining = 2 });
+            source.statuses.Add(new ExpeditionStatus { kind = StatusKind.Poison, strength = 2, remaining = 1 });
+
+            Assert.That(checkpoint.Save(source), Is.False);
+        }
+
+        [Test]
         public void FailedWriteRetainsThePreviousCompleteTurnAndAllowsRetry()
         {
             Assert.That(checkpoint.Save(State(7)), Is.True);
