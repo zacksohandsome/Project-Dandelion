@@ -4,10 +4,14 @@ using UnityEngine;
 
 namespace Dandelion.Expedition
 {
-    public enum GearEffectTrigger { Equipped, Wait, DirectHit, SwitchFired, TurnEnd }
+    public enum GearEffectTrigger { Equipped, Wait, DirectHit, SwitchFired, TurnEnd, EscapedWarning }
     public enum GearEffectKind { NextAttack, ChainIncrease, Status }
     public enum ItemEffectTrigger { Use, TrapTriggered }
-    public enum ItemEffectKind { HealPlayer, Slide, ReduceEnemyEvasion, DamageTile, Status }
+    public enum ItemEffectKind
+    {
+        HealPlayer, Slide, ReduceEnemyEvasion, DamageTile, Status, HealOverTime, DirectDamage, InvestigateNoise, RevealExit,
+        TemporaryHealth, DirectDamageChange, TerrainResistance, EchoLocation
+    }
     public enum ItemEffectCondition { Always, PlayerWounded, PlayerBelowHalfHealth }
 
     [Serializable]
@@ -40,6 +44,10 @@ namespace Dandelion.Expedition
         [Tooltip("Duration for reduced evasion. Other effects use Amount."), Range(1, 99)]
         public int durationTurns = 1;
         public StatusEffect status = new();
+
+        public bool HasEffect => effect is ItemEffectKind.Status or ItemEffectKind.RevealExit or
+            ItemEffectKind.TerrainResistance or ItemEffectKind.EchoLocation ||
+            (effect == ItemEffectKind.DirectDamageChange ? amount != 0 : amount > 0);
     }
 
     [Serializable]
@@ -62,7 +70,7 @@ namespace Dandelion.Expedition
             var descriptions = new List<string>();
             foreach (ItemEffect effect in effects)
             {
-                if (effect == null || (effect.effect != ItemEffectKind.Status && effect.amount <= 0))
+                if (effect == null || !effect.HasEffect)
                     continue;
                 string description = effect.effect switch
                 {
@@ -72,6 +80,14 @@ namespace Dandelion.Expedition
                         Mathf.Clamp(effect.amount, 0, 50), effect.durationTurns),
                     ItemEffectKind.DamageTile => GameText.Get("item.effect.damage", "{0} damage on the target tile", effect.amount),
                     ItemEffectKind.Status => effect.status?.Description ?? "",
+                    ItemEffectKind.HealOverTime => GameText.Get("item.effect.healOverTime", "+{0} HP for the next {1} turns", effect.amount, effect.durationTurns),
+                    ItemEffectKind.DirectDamage => GameText.Get("item.effect.directDamage", "{0} direct damage", effect.amount),
+                    ItemEffectKind.InvestigateNoise => GameText.Get("item.effect.investigate", "Patrolling enemies investigate for up to {0} turns", effect.amount),
+                    ItemEffectKind.RevealExit => GameText.Get("item.effect.revealExit", "Mark the exit room on the floor map"),
+                    ItemEffectKind.TemporaryHealth => GameText.Get("item.effect.temporaryHealth", "+{0} temporary HP for {1} turns", effect.amount, effect.durationTurns),
+                    ItemEffectKind.DirectDamageChange => GameText.Get("item.effect.directDamageChange", "{0:+0;-0} outgoing and incoming direct damage for {1} turns", effect.amount, effect.durationTurns),
+                    ItemEffectKind.TerrainResistance => GameText.Get("item.effect.terrainResistance", "Resist ice and conveyor movement for {0} turns", effect.durationTurns),
+                    ItemEffectKind.EchoLocation => GameText.Get("item.effect.echoLocation", "Mark nearby enemies for {0} turns and emit a sound", effect.durationTurns),
                     _ => ""
                 };
                 if (effect.trigger == ItemEffectTrigger.TrapTriggered)
@@ -88,6 +104,21 @@ namespace Dandelion.Expedition
             float hazard = gear.Mitigation(true);
             if (gear.Slot == GearSlot.Armor || direct > 0 || hazard > 0)
                 descriptions.Add(GameText.Get("gear.mitigation", "Direct protection {0:P0} / floor hazards {1:P0}", direct, hazard));
+            ItemCatalog.GearBalance balance = ItemCatalog.Current.Balance(gear.kind);
+            if (balance.firstHitProtection > 0)
+                descriptions.Add(GameText.Get("gear.firstHitProtection", "First direct hit each floor: {0:P0} protection", balance.firstHitProtection));
+            if (balance.waitProtection > 0)
+                descriptions.Add(GameText.Get("gear.waitProtection", "Waiting grants {0:P0} direct protection this turn", balance.waitProtection));
+            if (balance.waitDetectionReduction > 0)
+                descriptions.Add(GameText.Get("gear.waitDetection", "While waiting, enemies that are not pursuing must be {0} tiles closer to spot you", balance.waitDetectionReduction));
+            if (balance.poisonResistance > 0)
+                descriptions.Add(GameText.Get("gear.poisonResistance", "Poison resistance {0}%", balance.poisonResistance));
+            if (balance.extraVouchers > 0)
+                descriptions.Add(GameText.Get("gear.extraVouchers", "+{0} vouchers on pickup each floor", balance.extraVouchers));
+            if (balance.cleanseWithPotion)
+                descriptions.Add(GameText.Get("gear.cleanseWithPotion", "Once per floor, a recovery potion also clears your debuffs"));
+            if (balance.interceptLethalHit)
+                descriptions.Add(GameText.Get("gear.interceptLethalHit", "Once per expedition, breaks to survive a lethal direct hit at 1 HP"));
             descriptions.AddRange(DescribeTriggeredEffects(gear));
             return string.Join("\n", descriptions);
         }
@@ -104,6 +135,7 @@ namespace Dandelion.Expedition
                     GearEffectTrigger.Wait => GameText.Get("gear.trigger.wait", "After waiting"),
                     GearEffectTrigger.DirectHit => GameText.Get("gear.trigger.hit", "On direct hit"),
                     GearEffectTrigger.TurnEnd => GameText.Get("status.triggerEnd", "After each action opportunity"),
+                    GearEffectTrigger.EscapedWarning => GameText.Get("gear.trigger.escapedWarning", "After stepping out of a warning"),
                     _ => GameText.Get("gear.trigger.switch", "When a switch fires")
                 };
                 if (effect.effect == GearEffectKind.Status)

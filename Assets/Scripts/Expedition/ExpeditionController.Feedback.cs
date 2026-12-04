@@ -108,18 +108,26 @@ namespace Dandelion.Expedition
 
         private AttackFeedback PlayerAttackFeedback(ExpeditionAttackVisual visual) => visual switch
         {
-            ExpeditionAttackVisual.Thrust => thrustFeedback,
+            ExpeditionAttackVisual.Thrust or ExpeditionAttackVisual.DualThrust => thrustFeedback,
             ExpeditionAttackVisual.Sweep => sweepFeedback,
             _ => shoveFeedback
         };
 
         private float PlayAttackEffect(ExpeditionBoard board, ExpeditionEvent entry, AttackFeedback effect)
         {
-            if (fastFeedback || effect.prefab == null || effect.seconds <= 0f || !board.IsPresented(entry.cell))
+            GameObject custom = entry.attackGear is GearKind gear ? ItemCatalog.Current.AttackEffect(gear) : null;
+            GameObject prefab = custom != null ? custom : effect.prefab;
+            if (fastFeedback || prefab == null || effect.seconds <= 0f || !board.IsPresented(entry.cell))
                 return 0f;
             float angle = Mathf.Atan2(-entry.direction.x, entry.direction.y) * Mathf.Rad2Deg;
-            var instance = Instantiate(effect.prefab, board.Center(entry.cell), Quaternion.Euler(0f, 0f, angle), board.transform);
+            var instance = Instantiate(prefab, board.Center(entry.cell), Quaternion.Euler(0f, 0f, angle), board.transform);
             Destroy(instance, effect.seconds);
+            if (entry.attackVisual == ExpeditionAttackVisual.DualThrust && custom == null)
+            {
+                GameObject opposite = Instantiate(prefab, board.Center(entry.cell),
+                    Quaternion.Euler(0f, 0f, angle + 180f), board.transform);
+                Destroy(opposite, effect.seconds);
+            }
             return effect.seconds * effect.resultPoint;
         }
 
@@ -242,6 +250,8 @@ namespace Dandelion.Expedition
         {
             if (entry.cue == RoomCue.Trap)
                 board.PresentTrap(entry.cell, entry.item.HasItem);
+            if (entry.actorIndex >= 0 && entry.motion is ActorMotion.Windup or ActorMotion.Recover)
+                board.PresentEnemyAppearance(entry.actorIndex, entry.motion, entry.direction);
             if (entry.playerHealth is int health && fieldHud != null)
                 fieldHud.PresentHealth(health, turns.State.HealthLimit);
             bool chain = entry.cue is RoomCue.Box or RoomCue.Switch or RoomCue.Plate or RoomCue.Trap or RoomCue.Gate || entry.multiplier > 1f;

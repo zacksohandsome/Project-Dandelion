@@ -9,10 +9,35 @@ namespace Dandelion.Expedition
 
     public sealed partial class ExpeditionTurns
     {
-        public RegionalSupply SupplyStock =>
-            System.Array.Find(FieldBalance.regionalSupplies, supply => supply.district == State.district);
+        private DistrictShop ShopSettings =>
+            State.layoutRevision == 2 && State.generatedLayout[State.floor].shop is { enabled: true } shop ? shop : null;
+        public int ShopSelection { get; set; }
+        public int ShopStockCount => 1 + (ShopSettings?.additionalStock?.Length ?? 0);
 
-        public int SupplyVoucherCost => SupplyStock.quantity > 0 ? SupplyStock.voucherCost : FieldBalance.supplyVoucherCost;
+        public RegionalSupply SupplyAt(int index)
+        {
+            if (ShopSettings is not DistrictShop shop)
+                return System.Array.Find(FieldBalance.regionalSupplies, supply => supply.district == State.district);
+            if (index > 0 && index < ShopStockCount)
+                return shop.additionalStock[index - 1];
+            return new RegionalSupply { district = State.district, item = shop.item, quantity = shop.quantity, voucherCost = shop.voucherPrice };
+        }
+
+        public RegionalSupply SupplyStock => SupplyAt(ShopSelection);
+
+        public ServiceRole ShopAttendant => ShopSettings?.attendant ?? State.district switch
+        {
+            CargoDistrict.Receiving => ServiceRole.ReceivingClerk,
+            CargoDistrict.LiveHolding => ServiceRole.AnimalHandler,
+            CargoDistrict.Equipment => ServiceRole.MaintenanceTechnician,
+            CargoDistrict.AfterHours => ServiceRole.NightInspector,
+            _ => ServiceRole.Warehouse
+        };
+
+        public int SupplyVoucherCost => ShopSettings != null || SupplyStock.quantity > 0
+            ? SupplyStock.voucherCost : FieldBalance.supplyVoucherCost;
+
+        private int SupplyRecovery => ShopSettings?.recovery ?? FieldBalance.supplyRecovery;
 
         public string SupplyName
         {
@@ -30,15 +55,16 @@ namespace Dandelion.Expedition
             {
                 RegionalSupply stock = SupplyStock;
                 return stock.quantity > 0 ? ItemEffectText.Describe(ItemCatalog.Current.Effects(stock.item)) :
-                    GameText.Get("supply.healsNow", "Restores up to {0} HP immediately.", FieldBalance.supplyRecovery);
+                    GameText.Get("supply.healsNow", "Restores up to {0} HP immediately.", SupplyRecovery);
             }
         }
 
         private int ClothPickupQuantity => ItemCatalog.Current.PickupQuantity(CargoKind.Cloth);
+        private int VoucherPickupQuantity => FieldBalance.vouchersPerPickup + (CharmBalance?.extraVouchers ?? 0);
 
         public bool CanTalkToResearcher => Board.Researcher == State.player;
 
-        public string TrialClaimBlock => Current.trialTaken
+        public string TrialClaimBlock => State.sampleClaimed || State.floors.Any(floor => floor.trialTaken)
             ? GameText.Get("service.sampleClaimed", "The researcher has already given you a sample on this visit.")
             : State.hasTrialDrink
                 ? GameText.Get("service.sampleCarried", "You are already carrying a sample. Use or put it down before taking another.")
@@ -128,7 +154,7 @@ namespace Dandelion.Expedition
         {
             ExpeditionInteraction.FieldSupply => "Collect field supply",
             ExpeditionInteraction.SalvageReward => "Recover salvage tool",
-            ExpeditionInteraction.Vouchers => GameText.Get("field.collectVouchers", "Collect {0} vouchers", FieldBalance.vouchersPerPickup),
+            ExpeditionInteraction.Vouchers => GameText.Get("field.collectVouchers", "Collect {0} vouchers", VoucherPickupQuantity),
             ExpeditionInteraction.Cloth => GameText.Get("field.collectCloth", "Pack {0} cloth", ClothPickupQuantity),
             ExpeditionInteraction.RegionalCargo => GameText.Get("field.packMaterial", "Pack {0}", CargoStack.MaterialName(CargoDistricts.Specialty(State.district)).ToLowerInvariant()),
             ExpeditionInteraction.EncounterLoot => "Pack encounter material",
@@ -218,8 +244,9 @@ namespace Dandelion.Expedition
         private bool CollectVouchers()
         {
             Current.voucherTaken = true;
-            State.vouchers += FieldBalance.vouchersPerPickup;
-            var phrase = new JournalPhrase(JournalPhraseKind.VouchersTaken, amount: FieldBalance.vouchersPerPickup);
+            int quantity = VoucherPickupQuantity;
+            State.vouchers += quantity;
+            var phrase = new JournalPhrase(JournalPhraseKind.VouchersTaken, amount: quantity);
             Emit(RoomCue.PickUp, State.player, "", phrase: phrase);
             if (CollectCloth())
                 return ReportCloth(silent: true);
@@ -287,8 +314,8 @@ namespace Dandelion.Expedition
             }
             State.vouchers -= cost;
             Current.tradedSupplies = true;
-            Recover(FieldBalance.supplyRecovery);
-            var phrase = new JournalPhrase(JournalPhraseKind.SupplyUsed, amount: FieldBalance.supplyRecovery);
+            Recover(SupplyRecovery);
+            var phrase = new JournalPhrase(JournalPhraseKind.SupplyUsed, amount: SupplyRecovery);
             return PickedUp(phrase.Present(""), phrase: phrase);
         }
 
@@ -302,6 +329,7 @@ namespace Dandelion.Expedition
                 return false;
             }
             Current.trialTaken = true;
+            State.sampleClaimed = true;
             State.hasTrialDrink = true;
             return PickedUp(GameText.Get("field.trialCollected", "Trial drink acquired · {0}.", TrialOffer), new ExpeditionItemChange(State.researchFormula, 1));
         }

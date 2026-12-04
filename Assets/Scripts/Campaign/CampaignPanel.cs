@@ -340,8 +340,15 @@ namespace Dandelion.Campaign
             Show("Dispatcher", $"{CargoDistricts.Name(district)} · {GameText.Ui(difficulty.ToString())}\n\n{availability}",
                 new Command("Switch district", () => { district = (CargoDistrict)((int)district % CargoDistricts.Count + 1); Render(); }),
                 new Command("Switch difficulty", () => { difficulty = (ExpeditionDifficulty)(((int)difficulty + 1) % 3); Render(); }),
-                new Command(GameText.Get("service.startDispatch", "Start dispatch"), () => CampaignFlow.Depart(progress, district, difficulty), requirement == null),
+                new Command(GameText.Get("service.startDispatch", "Start dispatch"), Depart, requirement == null),
                 Back());
+        }
+
+        private void Depart()
+        {
+            string failure = CampaignFlow.Depart(progress, district, difficulty);
+            if (failure != null)
+                notice.text = GameText.Ui(failure);
         }
 
         private Gear Selected => progress.warehouse.Count > 0 ? progress.warehouse[selected] : null;

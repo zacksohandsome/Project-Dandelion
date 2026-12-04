@@ -6,12 +6,20 @@ using UnityEngine;
 namespace Dandelion.Expedition
 {
     public enum GearSlot { Weapon, Armor, Charm }
-    public enum GearKind { BasicTool, ServiceTool, SalvageTool, WorkVest, CrewBadge, HeatApron, LinkCharm }
+    public enum GearKind
+    {
+        BasicTool, ServiceTool, SalvageTool, WorkVest, CrewBadge, HeatApron, LinkCharm,
+        SnowLeopardClaw, JellyFoamNozzle, LiveRecoveryNet, ScrapBat, OverdueStamp, DualExtendingPole,
+        BubbleSuit, StocktakeStatue, OriginalBoxSuit, ClearanceVest, SidestepKneepads, KimchiSuit, OversizePlushSuit,
+        LittleJoy, VoucherCase, PunchCard, HereCompass, SubstituteBadge
+    }
     public enum GearRarity { Common, Uncommon, Rare }
     public enum CargoKind
     {
         Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring, ClipTrap, DullingPowder, RecoveryPotion,
-        CounterfeitRecoveryPotion, PalletDrivePin, RobotControlRelay
+        CounterfeitRecoveryPotion, PalletDrivePin, RobotControlRelay,
+        LifelineTea, LikeNewSpray, ScreamingRabbitHerb, ComplaintTape, ExitLamp, OversizeWeight, BloatedHerring,
+        SofteningPowder, StaticFoamBall, ChickenDown, GreaseproofFilm, InsulatingFilling, AnomalySeal, MisprintedReceipt
     }
 
     [Serializable]
@@ -27,8 +35,11 @@ namespace Dandelion.Expedition
 
         public GearSlot Slot => kind switch
         {
-            GearKind.WorkVest or GearKind.HeatApron => GearSlot.Armor,
-            GearKind.CrewBadge or GearKind.LinkCharm => GearSlot.Charm,
+            GearKind.WorkVest or GearKind.HeatApron or GearKind.BubbleSuit or GearKind.StocktakeStatue or
+                GearKind.OriginalBoxSuit or GearKind.ClearanceVest or GearKind.SidestepKneepads or GearKind.KimchiSuit or
+                GearKind.OversizePlushSuit => GearSlot.Armor,
+            GearKind.CrewBadge or GearKind.LinkCharm or GearKind.LittleJoy or GearKind.VoucherCase or
+                GearKind.PunchCard or GearKind.HereCompass or GearKind.SubstituteBadge => GearSlot.Charm,
             _ => GearSlot.Weapon
         };
 
@@ -40,7 +51,26 @@ namespace Dandelion.Expedition
             GearKind.WorkVest => "Holy Vest of Physics",
             GearKind.HeatApron => "Heat-resistant apron",
             GearKind.LinkCharm => "Link charm",
-            _ => "Crew badge"
+            GearKind.CrewBadge => "Crew badge",
+            GearKind.SnowLeopardClaw => "雪豹催單爪",
+            GearKind.JellyFoamNozzle => "果凍泡沫噴頭",
+            GearKind.LiveRecoveryNet => "活體回收網",
+            GearKind.ScrapBat => "報廢品全壘打棒",
+            GearKind.OverdueStamp => "逾期退貨章",
+            GearKind.DualExtendingPole => "定海伸縮桿",
+            GearKind.BubbleSuit => "易碎品泡泡衣",
+            GearKind.StocktakeStatue => "盤點石像服",
+            GearKind.OriginalBoxSuit => "原箱出勤服",
+            GearKind.ClearanceVest => "清倉紅標背心",
+            GearKind.SidestepKneepads => "閃身步護膝",
+            GearKind.KimchiSuit => "泡菜罈防漏裝",
+            GearKind.OversizePlushSuit => "超材積絨偶裝",
+            GearKind.LittleJoy => "小確幸時刻",
+            GearKind.VoucherCase => "異常收容匣・補給券",
+            GearKind.PunchCard => "連打集點卡",
+            GearKind.HereCompass => "「您在這裡」羅盤",
+            GearKind.SubstituteBadge => "替身名牌",
+            _ => kind.ToString()
         });
 
         public string ColoredName => rarity switch
@@ -94,6 +124,20 @@ namespace Dandelion.Expedition
             CargoKind.ClipTrap => "Clip trap",
             CargoKind.DullingPowder => "Dulling powder",
             CargoKind.RecoveryPotion or CargoKind.CounterfeitRecoveryPotion => "Recovery potion",
+            CargoKind.LifelineTea => "加大杯續命茶",
+            CargoKind.LikeNewSpray => "如新出貨噴霧",
+            CargoKind.ScreamingRabbitHerb => "怪叫兔子草",
+            CargoKind.ComplaintTape => "奧客錄音帶",
+            CargoKind.ExitLamp => "緊急出口照明燈",
+            CargoKind.OversizeWeight => "超材積砝碼",
+            CargoKind.BloatedHerring => "膨罐臭鯡魚",
+            CargoKind.SofteningPowder => "綿綿軟筋散",
+            CargoKind.StaticFoamBall => "靜電泡棉球",
+            CargoKind.ChickenDown => "四腿雞絨羽",
+            CargoKind.GreaseproofFilm => "耐油捲膜",
+            CargoKind.InsulatingFilling => "保冷填棉",
+            CargoKind.AnomalySeal => "異常封條",
+            CargoKind.MisprintedReceipt => "錯印回執",
             CargoKind.PalletDrivePin => "Pallet drive pin",
             CargoKind.RobotControlRelay => "Robot control relay",
             _ => material.ToString()

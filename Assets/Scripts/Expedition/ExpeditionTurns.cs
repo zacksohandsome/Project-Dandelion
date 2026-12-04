@@ -5,25 +5,33 @@ using UnityEngine;
 
 namespace Dandelion.Expedition
 {
-    public enum ExpeditionAction { Move, Wait, Attack, Interact, UseTrial, PlaceTrap, UsePowder, UseRecoveryPotion, UseCounterfeitPotion }
+    public enum ExpeditionAction
+    {
+        Move, Wait, Attack, Interact, UseTrial, PlaceTrap, UsePowder, UseRecoveryPotion, UseCounterfeitPotion,
+        UseLifelineTea, UseLikeNewSpray, UseRabbitHerb, UseComplaintTape, UseExitLamp, UseOversizeWeight,
+        UseBloatedHerring, UseSofteningPowder, UseStaticFoamBall
+    }
 
     public sealed partial class ExpeditionTurns
     {
         private readonly ExpeditionBoard[] boards;
         private readonly ExpeditionBoard[] districtBoards;
         private readonly ExpeditionBoard[] districtVariants;
+        private readonly ExpeditionBoard[] generatedBoards;
         private readonly AttackPattern attack;
         private readonly int easyRecovery;
         private readonly List<ExpeditionEvent> feedback = new();
+        private bool waitedThisTurn;
 
         public ExpeditionTurns(ExpeditionBoard[] boards, AttackPattern attack, int easyRecovery, ExpeditionBoard[] districtBoards = null,
-            ExpeditionBoard[] districtVariants = null, ExpeditionTuning tuning = null)
+            ExpeditionBoard[] districtVariants = null, ExpeditionTuning tuning = null, ExpeditionBoard[] generatedBoards = null)
         {
             this.boards = boards;
             this.districtBoards = districtBoards ?? System.Array.Empty<ExpeditionBoard>();
             this.districtVariants = districtVariants ?? System.Array.Empty<ExpeditionBoard>();
             this.attack = attack;
             this.tuning = tuning;
+            this.generatedBoards = generatedBoards;
             this.easyRecovery = easyRecovery;
         }
 
@@ -93,7 +101,7 @@ namespace Dandelion.Expedition
         {
             get
             {
-                if (!State.bossDefeated || State.bossToolTaken || State.floor != 1)
+                if (!State.bossDefeated || State.bossToolTaken)
                     return null;
                 foreach (EnemyProgress enemy in Current.enemies)
                 {
@@ -105,7 +113,7 @@ namespace Dandelion.Expedition
         }
 
         public void Start(int configuration, ExpeditionDifficulty difficulty, int seed, string dispatchId = null,
-            ExpeditionLoadout loadout = null, CargoDistrict district = CargoDistrict.Trial)
+            ExpeditionLoadout loadout = null, CargoDistrict district = CargoDistrict.Trial, DistrictFloorLayout[] generatedLayout = null)
         {
             if (seed == 0)
                 seed = 1;
@@ -120,17 +128,31 @@ namespace Dandelion.Expedition
                 loadout = loadout,
                 district = district,
                 itemEffectsRevision = 1,
-                researchFormula = district == CargoDistrict.Trial ? ResearchFormula.GlideTonic : ResearchSamples.Select(seed),
-                layoutRevision = district != CargoDistrict.Trial && districtVariants.Length != 0 ? 1 : 0,
+                researchFormula = district == CargoDistrict.Trial ? ResearchFormula.GlideTonic :
+                    ResearchSamples.Select(seed),
+                layoutRevision = generatedLayout != null ? 2 : district != CargoDistrict.Trial && districtVariants.Length != 0 ? 1 : 0,
+                generatedLayout = generatedLayout,
                 health = loadout?.MaxHealth ?? ExpeditionState.MaximumHealth
             };
-            if (State.layoutRevision != 0 && (BoardFor(State, 0).HasMechanisms || BoardFor(State, 1).HasMechanisms))
+            int floorCount = generatedLayout?.Length ?? CargoDistricts.Floors;
+            if (State.layoutRevision != 0 && Enumerable.Range(0, floorCount).Any(floor => BoardFor(State, floor).HasMechanisms))
                 State.mechanismsRevision = 1;
-            for (int floor = 0; floor < 2; floor++)
-                State.floors.Add(BoardFor(State, floor).NewProgress(difficulty, State.mechanismsRevision != 0));
+            for (int floor = 0; floor < floorCount; floor++)
+            {
+                FloorProgress progress = BoardFor(State, floor).NewProgress(difficulty, State.mechanismsRevision != 0);
+                if (generatedLayout != null)
+                    foreach (DistrictLootSpawn item in generatedLayout[floor].loot ?? System.Array.Empty<DistrictLootSpawn>())
+                        progress.groundCargo.Add(new GroundCargo
+                        {
+                            cell = item.cell,
+                            stack = new CargoStack { kind = item.kind, quantity = item.quantity }
+                        });
+                State.floors.Add(progress);
+            }
             EnterFloor();
             TriggerGearEffects(GearEffectTrigger.Equipped);
-            Message = GameText.Get("field.findLiftSafe", "Find the freight lift. The painted floor marks the safe area.");
+            Message = State.OnFinalFloor ? GameText.Get("field.findEvacuation", "Find the evacuation marker.") :
+                GameText.Get("field.findLiftSafe", "Find the freight lift. The painted floor marks the safe area.");
         }
 
         public bool TryRestore(ExpeditionState candidate)
@@ -138,7 +160,7 @@ namespace Dandelion.Expedition
             if (candidate == null || !candidate.IsValid(allowRebalancedHealth: true))
                 return false;
 
-            for (int floor = 0; floor < 2; floor++)
+            for (int floor = 0; floor < candidate.floors.Count; floor++)
             {
                 ExpeditionBoard board = BoardFor(candidate, floor);
                 if (board == null)
@@ -149,6 +171,9 @@ namespace Dandelion.Expedition
                 if (!MechanismsFit(board, mechanisms, candidate.mechanismsRevision != 0))
                     return false;
                 var traps = candidate.floors[floor].Traps;
+                if (candidate.floors[floor].timedTrap is TimedFieldTrap pending && (board.Blocks(pending.cell) ||
+                    board.InRefuge(pending.cell) || pending.cell == board.Exit))
+                    return false;
                 if ((traps.Count > 0 && !board.SupportsTraps) || traps.Distinct().Count() != traps.Count ||
                     traps.Any(cell => board.Blocks(cell) || board.InRefuge(cell) || cell == board.Exit))
                     return false;
@@ -181,6 +206,8 @@ namespace Dandelion.Expedition
 
         private ExpeditionBoard BoardFor(ExpeditionState state, int floor)
         {
+            if (state.layoutRevision == 2)
+                return generatedBoards != null && floor < generatedBoards.Length ? generatedBoards[floor] : null;
             if (state.district == CargoDistrict.Trial)
                 return boards[state.configuration * CargoDistricts.Floors + floor];
 
@@ -203,14 +230,14 @@ namespace Dandelion.Expedition
             {
                 ExpeditionAction.Move => adjacent && CanWalk(direction),
                 ExpeditionAction.Wait => true,
-                ExpeditionAction.Attack => adjacent,
+                ExpeditionAction.Attack => adjacent && (!IsAimingTimedTrap || CanAimTimedTrapAt(State.player + direction)),
                 ExpeditionAction.Interact => CanAttemptInteraction(interaction, pickupIndex),
                 ExpeditionAction.UseTrial => State.hasTrialDrink,
                 ExpeditionAction.UseRecoveryPotion => State.loadout?.HasMaterial(CargoKind.RecoveryPotion) == true,
                 ExpeditionAction.UseCounterfeitPotion => State.loadout?.HasMaterial(CargoKind.CounterfeitRecoveryPotion) == true,
                 ExpeditionAction.PlaceTrap => adjacent && CanPlaceTrapAt(State.player + direction),
                 ExpeditionAction.UsePowder => adjacent && CanUsePowderAt(State.player + direction),
-                _ => false
+                _ => FieldConsumable.Cargo(action) is CargoKind kind && CanUseConsumable(kind, State.player + direction)
             };
             return PlayerOpportunity(() => ExecuteAction(action, canAttempt ? ConfusedDirection(action, direction) : direction,
                 adjacent, interaction, pickupIndex), canAttempt);
@@ -228,7 +255,7 @@ namespace Dandelion.Expedition
                 ExpeditionAction.UseCounterfeitPotion => DrinkRecoveryPotion(CargoKind.CounterfeitRecoveryPotion),
                 ExpeditionAction.PlaceTrap => adjacent && PlaceTrap(State.player + direction),
                 ExpeditionAction.UsePowder => adjacent && UsePowder(State.player + direction),
-                _ => false
+                _ => FieldConsumable.Cargo(action) is CargoKind kind && UseConsumable(kind, State.player + direction)
             };
 
         public bool RearrangeGear(int index, bool retain)
@@ -259,6 +286,16 @@ namespace Dandelion.Expedition
         private void EndTurn()
         {
             State.turn++;
+            if (State.turn > State.temporaryHealthUntil)
+                State.temporaryHealth = 0;
+            Current.frost.RemoveAll(frost => frost.expires < State.turn);
+            TriggerTimedTrap();
+            if (State.health > 0 && !Current.enemies.Any(enemy => enemy.kind == EnemyKind.SortingMainframe))
+            {
+                Vector2Int[] belt = Conveyor.ToArray();
+                if (belt.Length > 0)
+                    MoveConveyor(belt);
+            }
             State.gearEffects.RemoveAll(active => !active.IsActive(State.turn));
             if (State.health > 0 && State.player == Board.Exit)
             {
@@ -277,6 +314,8 @@ namespace Dandelion.Expedition
                     EnemyOpportunity(enemy);
                 }
             }
+            if (State.health > 0 && State.player == Board.Exit)
+                AdvanceFloor();
             if (State.health == 0)
             {
                 State.result = ExpeditionResult.Defeated;
@@ -289,6 +328,7 @@ namespace Dandelion.Expedition
 
         private void EnterFloor()
         {
+            ShopSelection = 0;
             State.player = Board.Entry;
             Current.discoveredRooms = Board.DiscoveryMask(State.player);
             Current.sightedRooms = Board.VisibleRooms(State.player);
@@ -303,17 +343,19 @@ namespace Dandelion.Expedition
 
         private void AdvanceFloor()
         {
-            Emit(RoomCue.Exit, State.player, State.floor == 0 ? "Took the freight lift" : "Evacuated");
+            Emit(RoomCue.Exit, State.player, State.OnFinalFloor ? "Evacuated" : "Took the freight lift");
             State.experience += 2;
-            if (State.floor == 0)
+            if (!State.OnFinalFloor)
             {
-                State.floor = 1;
+                Current.timedTrap = null;
+                State.floor++;
                 if (State.difficulty == ExpeditionDifficulty.Easy)
                     Recover(easyRecovery);
                 EnterFloor();
                 Message = Board.HasBossArea
                     ? "The gate ahead is one-way. You can evacuate while the boss is still active."
-                    : "Freight lift arrived. Follow the green evacuation marker.";
+                    : State.OnFinalFloor ? "Freight lift arrived. Follow the green evacuation marker." :
+                    "Freight lift arrived. Find the next lift.";
                 return;
             }
 
@@ -333,15 +375,21 @@ namespace Dandelion.Expedition
             if (EnemyAt(target) != null)
                 return Strike(direction);
 
+            Vector2Int previous = State.player;
+            bool EscapedWarning() => Current.enemies.Any(enemy => enemy.warning.Contains(previous) && !enemy.warning.Contains(State.player));
             if (!AdvancePlayer(target, direction))
                 return false;
+            bool slide = State.slideTurns > 0 || (!ResistsTerrain && IceAt(State.player));
             if (State.slideTurns > 0)
-            {
                 State.slideTurns--;
+            if (slide)
+            {
                 Vector2Int next = State.player + direction;
                 if (State.health > 0 && State.player != Board.Exit && PlayerCanStep(next) && EnemyAt(next) == null)
                     AdvancePlayer(next, direction);
             }
+            if (State.health > 0 && EscapedWarning())
+                TriggerGearEffects(GearEffectTrigger.EscapedWarning);
             return true;
         }
 
@@ -405,16 +453,21 @@ namespace Dandelion.Expedition
 
         private bool Strike(Vector2Int direction)
         {
+            if (IsAimingTimedTrap)
+                return PlaceTimedTrap(State.loadout.weapon, State.player + direction);
             JournalSubject weapon = State.loadout?.weapon is Gear gear ? JournalSubject.Gear(gear.kind) : JournalSubject.Text("unarmed strike");
-            Emit(RoomCue.Attack, State.player, "", motion: ActorMotion.Strike, direction: direction,
-                phrase: new JournalPhrase(JournalPhraseKind.Attack, weapon)).attackVisual = State.loadout?.weapon?.kind switch
-                {
-                    GearKind.ServiceTool => ExpeditionAttackVisual.Thrust,
-                    GearKind.SalvageTool => ExpeditionAttackVisual.Sweep,
-                    _ => ExpeditionAttackVisual.Shove
-                };
+            ExpeditionEvent swing = Emit(RoomCue.Attack, State.player, "", motion: ActorMotion.Strike, direction: direction,
+                phrase: new JournalPhrase(JournalPhraseKind.Attack, weapon));
+            swing.attackGear = State.loadout?.weapon?.kind;
+            swing.attackVisual = swing.attackGear switch
+            {
+                GearKind.ServiceTool or GearKind.SnowLeopardClaw or GearKind.LiveRecoveryNet => ExpeditionAttackVisual.Thrust,
+                GearKind.DualExtendingPole => ExpeditionAttackVisual.DualThrust,
+                GearKind.SalvageTool or GearKind.JellyFoamNozzle or GearKind.ScrapBat => ExpeditionAttackVisual.Sweep,
+                _ => ExpeditionAttackVisual.Shove
+            };
             var targets = new List<Vector2Int>(AttackCells(direction));
-            int damage = State.Attack + ConsumeAttackBonus();
+            int damage = Mathf.Max(0, State.Attack + ConsumeAttackBonus() + DirectDamageModifier);
             Message = "The strike hits nothing.";
             bool foundTarget = State.loadout?.weapon == null && State.loadout != null &&
                 !Board.Blocks(State.player + direction) && HasCrate(State.player + direction) &&
@@ -434,10 +487,15 @@ namespace Dandelion.Expedition
                 {
                     HurtEnemy(enemy, ExpeditionDamage.Resolve(damage, EnemyDefense(enemy)));
                     TriggerGearEffects(GearEffectTrigger.DirectHit, target: enemy.position);
-                    if (State.loadout != null && State.loadout.weapon == null && enemy.health > 0 &&
-                        GridGeometry.CanStep(enemy.position, enemy.position + direction, Board.Blocks))
+                    int push = State.loadout?.weapon is Gear equipped ? ItemCatalog.Current.Balance(equipped.kind).pushDistance :
+                        State.loadout != null ? 1 : 0;
+                    for (int step = 0; step < push && enemy.health > 0 &&
+                        GridGeometry.CanStep(enemy.position, enemy.position + direction, Board.Blocks); step++)
                     {
+                        Vector2Int prior = enemy.position;
                         PushEnemy(enemy, direction, false, 1);
+                        if (enemy.position == prior)
+                            break;
                     }
                 }
             }
@@ -449,6 +507,7 @@ namespace Dandelion.Expedition
 
         private bool Wait()
         {
+            waitedThisTurn = true;
             TriggerGearEffects(GearEffectTrigger.Wait);
             return true;
         }
@@ -543,7 +602,8 @@ namespace Dandelion.Expedition
             }
             if (enemy.warning.Count > 0)
             {
-                Charge(enemy);
+                if (!ResolveDistrictWarning(enemy))
+                    Charge(enemy);
                 return;
             }
             if (ConfusedEnemyAction(enemy))
@@ -551,12 +611,17 @@ namespace Dandelion.Expedition
 
             Vector2Int nearest = EnemyFootprint.ClosestCell(enemy, State.player);
             int range = GridGeometry.Distance(nearest, State.player);
-            bool seesPlayer = range <= 6 && GridGeometry.ClearLine(nearest, State.player, BlocksPursuit);
+            int detection = 6 - (waitedThisTurn && !enemy.chasing ? ArmorBalance?.waitDetectionReduction ?? 0 : 0);
+            bool seesPlayer = range <= detection && GridGeometry.ClearLine(nearest, State.player, BlocksPursuit);
             if (seesPlayer)
             {
                 enemy.chasing = true;
                 enemy.lastSeen = State.player;
             }
+            if (InvestigateNoise(enemy))
+                return;
+            if (ActDistrictEnemy(enemy, seesPlayer, range))
+                return;
             EnemyLogic(enemy, seesPlayer, range);
         }
 
@@ -653,6 +718,8 @@ namespace Dandelion.Expedition
             if (!CanMoveEnemy(enemy, offset))
                 return false;
             MoveEnemyAndReact(enemy, enemy.position + offset, 0, ExpeditionTravel.Step);
+            if (enemy.kind == EnemyKind.FittingSeal && enemy.health > 0 && IceAt(enemy.position) && CanMoveEnemy(enemy, offset))
+                MoveEnemyAndReact(enemy, enemy.position + offset, 0, ExpeditionTravel.Step);
             return true;
         }
 
@@ -663,7 +730,7 @@ namespace Dandelion.Expedition
         private bool BlocksPursuit(Vector2Int cell) => Board.Blocks(cell) || (UsesSafeAreas && Board.InRefuge(cell));
 
         private bool BlocksEnemy(EnemyProgress enemy, Vector2Int cell) => BlocksPursuit(cell) || cell == State.player ||
-            (enemy.kind == EnemyKind.GiantShawarma && !Board.InBossArea(cell)) || EnemyAt(cell, enemy) != null;
+            (IsBoss(enemy.kind) && !Board.InBossArea(cell)) || EnemyAt(cell, enemy) != null;
 
         private EnemyProgress EnemyAt(Vector2Int cell, EnemyProgress except = null)
         {
@@ -688,19 +755,26 @@ namespace Dandelion.Expedition
                 return;
             enemy.warning.Clear();
             DropEnemyMaterials(enemy);
-            int experience = enemy.kind == EnemyKind.GiantShawarma ? 3 : 1;
+            int experience = IsBoss(enemy.kind) ? 3 : 1;
             State.experience += experience;
-            State.bossDefeated |= enemy.kind == EnemyKind.GiantShawarma;
+            State.bossDefeated |= IsBoss(enemy.kind);
             Message = GameText.Get("field.enemyDefeated", "{0} defeated. +{1} XP.", Name(enemy.kind), experience);
         }
 
         private void HurtPlayer(JournalSubject source, int damage, bool environment = false, float multiplier = 1f)
         {
-            DamagePlayer(source, ExpeditionDamage.Resolve(damage, State.Defense, State.loadout?.Mitigation(environment) ?? 0f, multiplier),
-                multiplier);
+            int adjusted = environment ? damage : Mathf.Max(0, damage + DirectDamageModifier);
+            int resolved = ExpeditionDamage.Resolve(adjusted, State.Defense, PlayerProtection(environment), multiplier);
+            int remaining = SpendTemporaryHealth(resolved);
+            ApplyHealthDamage(source, environment ? remaining : InterceptLethalHit(remaining), multiplier);
         }
 
         private void DamagePlayer(JournalSubject source, int damage, float multiplier = 1f)
+        {
+            ApplyHealthDamage(source, SpendTemporaryHealth(damage), multiplier);
+        }
+
+        private void ApplyHealthDamage(JournalSubject source, int damage, float multiplier)
         {
             State.health = Mathf.Max(0, State.health - damage);
             Emit(RoomCue.Damage, State.player, "", damage, multiplier, motion: ActorMotion.Hurt,
@@ -714,6 +788,15 @@ namespace Dandelion.Expedition
             EnemyKind.PalletTug => "Pallet tug",
             EnemyKind.Shawarma => "Live shawarma",
             EnemyKind.GiantShawarma => "Giant shawarma",
+            EnemyKind.RepairSpider => "補破網維修蛛",
+            EnemyKind.SortingMainframe => "報廢分揀主機",
+            EnemyKind.FittingSeal => "試穿海豹",
+            EnemyKind.JokeVendor => "冷笑話販賣機",
+            EnemyKind.FreezerKing => "冰箱門大王",
+            EnemyKind.ReverseExitLight => "逆向疏散燈",
+            EnemyKind.UncountedMannequin => "未盤點展示偶",
+            EnemyKind.UnclaimedParcel => "無人簽收件",
+            EnemyKind.SecondReturnCabinet => "二次退貨櫃",
             _ => "Freight robot"
         });
     }

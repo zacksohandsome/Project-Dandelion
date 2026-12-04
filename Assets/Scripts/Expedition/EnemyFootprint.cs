@@ -63,7 +63,8 @@ namespace Dandelion.Expedition
         private static int Size(EnemyProgress enemy) => enemy.kind == EnemyKind.TestRobot ? 2 : 1;
 
         public static bool CanBePushed(EnemyProgress enemy, bool heavy) => heavy ||
-            (enemy.kind != EnemyKind.TestRobot && (enemy.kind != EnemyKind.GiantShawarma || enemy.recovering));
+            (enemy.kind != EnemyKind.TestRobot && (!ExpeditionTurns.IsBoss(enemy.kind) ||
+                (enemy.kind == EnemyKind.GiantShawarma && enemy.recovering)));
 
         public static bool TryPush(EnemyProgress enemy, Vector2Int direction, bool heavy, Func<Vector2Int, bool> blocks)
         {

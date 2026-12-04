@@ -56,6 +56,14 @@ namespace Dandelion.Expedition
         private readonly Dictionary<int, IReadOnlyList<Vector2Int>> renderedWarnings = new();
         private (int Rooms, bool Refuge)? renderedDiscovery;
         private bool hideUndiscoveredWarnings;
+        private ExpeditionAimOverlay aimGeometry;
+        private ExpeditionAimOverlay conveyorGeometry;
+        private HashSet<Vector2Int> paintedIce = new();
+        private IEnumerable<Vector2Int> trapWarning = Array.Empty<Vector2Int>();
+        private EnemyTuning[] appearances;
+        private SpriteRenderer[] appearanceRenderers;
+        private SpriteRenderer timedTrapMarker;
+        private Vector2Int[] generatedDoors = Array.Empty<Vector2Int>();
 
         public Vector2Int Entry => Cell(entry);
         public Vector2Int Exit => Cell(exit);
@@ -70,8 +78,7 @@ namespace Dandelion.Expedition
         public Vector2Int? DecoySupply => OptionalCell(decoySupply);
         public Vector2Int? RecoverySupply => OptionalCell(recoverySupply);
         public Vector2Int? PowderSupply => OptionalCell(powderSupply);
-        public bool HasMechanisms => crate != null && crateSwitch != null && dropPlate != null && trapSupply != null &&
-            decoySupply != null;
+        public bool HasMechanisms => crate != null && crateSwitch != null && dropPlate != null;
         public bool SupportsTraps => placedTraps != null && placedTrapTile != null;
         public ExpeditionEnemyPlacement[] Enemies => enemyPlacements;
         public bool HasBossArea => bossArea.width > 0 && bossArea.height > 0;
@@ -86,6 +93,267 @@ namespace Dandelion.Expedition
         public Vector2Int Cell(Vector3 world) => (Vector2Int)GetComponent<Grid>().WorldToCell(world);
         public Vector3 Center(Vector2Int cell) => GetComponent<Grid>().GetCellCenterWorld((Vector3Int)cell);
         internal Transform CrateActor => crate;
+
+        internal static ExpeditionBoard InstantiateGenerated(ExpeditionBoard template, DistrictFloorLayout layout,
+            DistrictDefinition district, int floorIndex, IReadOnlyList<ExpeditionBoard> sources, ExpeditionTuning tuning)
+        {
+            ExpeditionBoard board = Instantiate(template, template.transform.parent);
+            board.gameObject.SetActive(false);
+            board.name = $"Generated floor {floorIndex + 1}";
+            board.ApplyGeneratedLayout(layout, district, floorIndex, sources);
+            board.InitialiseAppearances(tuning);
+            return board;
+        }
+
+        private void InitialiseAppearances(ExpeditionTuning tuning)
+        {
+            if (tuning == null)
+                return;
+            appearances = new EnemyTuning[enemyPlacements.Length];
+            appearanceRenderers = new SpriteRenderer[enemyPlacements.Length];
+            for (int index = 0; index < enemyPlacements.Length; index++)
+            {
+                ExpeditionEnemyPlacement enemy = enemyPlacements[index];
+                EnemyTuning appearance = tuning.ForEnemy(enemy.kind);
+                if (appearance == null || appearance.idleSprite == null)
+                    continue;
+                var oldRenderers = enemy.actor.GetComponentsInChildren<SpriteRenderer>(true);
+                var visual = new GameObject("District enemy sprite", typeof(SpriteRenderer));
+                visual.transform.SetParent(enemy.actor, false);
+                SpriteRenderer renderer = visual.GetComponent<SpriteRenderer>();
+                if (oldRenderers.Length > 0)
+                {
+                    renderer.sortingLayerID = oldRenderers[0].sortingLayerID;
+                    renderer.sortingOrder = oldRenderers[0].sortingOrder;
+                }
+                foreach (SpriteRenderer old in oldRenderers)
+                    old.enabled = false;
+                appearances[index] = appearance;
+                appearanceRenderers[index] = renderer;
+                PresentEnemyAppearance(index, ActorMotion.None, Vector2Int.zero);
+            }
+        }
+
+        internal void PresentEnemyAppearance(int index, ActorMotion motion, Vector2Int heading, bool disguised = false)
+        {
+            if (appearanceRenderers == null || index < 0 || appearanceRenderers[index] == null)
+                return;
+            SpriteRenderer renderer = appearanceRenderers[index];
+            EnemyTuning appearance = appearances[index];
+            Sprite sprite = motion switch
+            {
+                ActorMotion.Windup when appearance.warnLeft != null => appearance.warnLeft,
+                ActorMotion.Recover when appearance.actLeft != null => appearance.actLeft,
+                _ => appearance.idleSprite
+            };
+            if (disguised)
+                sprite = ItemCatalog.Current.Icon(CargoKind.CounterfeitRecoveryPotion);
+            renderer.flipX = heading.x > 0 && sprite != appearance.idleSprite;
+            renderer.sprite = sprite;
+            if (sprite != null)
+            {
+                float size = disguised ? .56f : ExpeditionTurns.IsBoss(enemyPlacements[index].kind) ? 1.46f : .96f;
+                renderer.transform.localScale = Vector3.one * (size / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y));
+                renderer.transform.localPosition = new Vector3(0, .10f, 0);
+            }
+        }
+
+        private void ApplyGeneratedLayout(DistrictFloorLayout layout, DistrictDefinition district, int floorIndex,
+            IReadOnlyList<ExpeditionBoard> sources)
+        {
+            DistrictFloorDefinition style = floorIndex < district.floors.Length ? district.floors[floorIndex] : null;
+            TileBase floorTile = style != null && style.ground != null ? style.ground : district.ground;
+            TileBase wallTile = style != null && style.wall != null ? style.wall : district.wall;
+            TileBase corridorTile = style != null && style.corridor != null ? style.corridor :
+                district.corridor != null ? district.corridor : floorTile;
+            TileBase doorTile = style != null && style.door != null ? style.door : district.door;
+            ground.ClearAllTiles();
+            obstacles.ClearAllTiles();
+            ground.color = district.groundTint;
+            obstacles.color = district.wallTint;
+            foreach (Vector2Int cell in layout.walkable)
+                ground.SetTile((Vector3Int)cell, Array.Exists(layout.rooms, room => room.Contains(cell)) ? floorTile : corridorTile);
+            foreach (Vector2Int cell in layout.walls)
+            {
+                ground.SetTile((Vector3Int)cell, floorTile);
+                obstacles.SetTile((Vector3Int)cell, wallTile);
+            }
+            ApplyRoomTiles(layout, style, floorTile, district, doorTile);
+            ground.CompressBounds();
+            obstacles.CompressBounds();
+
+            rooms = layout.rooms;
+            generatedDoors = layout.doorCells ?? Array.Empty<Vector2Int>();
+            roomSigns = layout.signs;
+            bossArea = layout.bossRoom < 0 ? default : rooms[layout.bossRoom];
+            refuge = layout.refuge;
+            refugeShieldCell = refuge.min;
+            if (refuge.width > 0 && refugeFloor == null)
+            {
+                Transform decal = PlaceMarker(null, refuge.min, sources, board =>
+                    board.refugeFloor != null ? board.refugeFloor.transform : null);
+                if (decal != null)
+                    refugeFloor = decal.GetComponent<SpriteRenderer>();
+            }
+            entry.position = Center(layout.entry);
+            exit.position = Center(layout.exit);
+            Transform signs = transform.Find("Door signs");
+            if (signs != null)
+                signs.gameObject.SetActive(false);
+
+            vouchers = PlaceMarker(vouchers, layout.Marker(DistrictMarkerKind.Vouchers), sources, board => board.vouchers);
+            shop = PlaceMarker(shop, layout.Marker(DistrictMarkerKind.Shop), sources, board => board.shop);
+            researcher = PlaceMarker(researcher, layout.Marker(DistrictMarkerKind.Researcher), sources, board => board.researcher);
+            heavySwitch = PlaceMarker(heavySwitch, layout.Marker(DistrictMarkerKind.Lever), sources, board => board.heavySwitch);
+            hazard = PlaceMarker(hazard, layout.Marker(DistrictMarkerKind.Press), sources, board => board.hazard);
+            crate = PlaceMarker(crate, layout.Marker(DistrictMarkerKind.Crate), sources, board => board.crate);
+            crateSwitch = PlaceMarker(crateSwitch, layout.Marker(DistrictMarkerKind.PressureSwitch), sources, board => board.crateSwitch);
+            dropPlate = PlaceMarker(dropPlate, layout.Marker(DistrictMarkerKind.DropPlate), sources, board => board.dropPlate);
+            trapSupply = PlaceMarker(trapSupply, layout.Marker(DistrictMarkerKind.Trap), sources, board => board.trapSupply);
+            decoySupply = PlaceMarker(decoySupply, layout.Marker(DistrictMarkerKind.Decoy), sources, board => board.decoySupply);
+            recoverySupply = PlaceMarker(recoverySupply, layout.Marker(DistrictMarkerKind.Recovery), sources, board => board.recoverySupply);
+            powderSupply = PlaceMarker(powderSupply, layout.Marker(DistrictMarkerKind.Powder), sources, board => board.powderSupply);
+
+            foreach (ExpeditionEnemyPlacement placement in enemyPlacements)
+                placement.actor.gameObject.SetActive(false);
+            enemyPlacements = Array.ConvertAll(layout.enemies, enemy => new ExpeditionEnemyPlacement
+            {
+                kind = enemy.kind,
+                hardOnly = enemy.hardOnly,
+                actor = PlaceMarker(null, enemy.cell, sources,
+                    board => Array.Find(board.enemyPlacements, placement => placement.kind == VisualReference(enemy.kind))?.actor),
+                patrol = GeneratedPatrol(layout, enemy)
+            });
+            foreach (ExpeditionEnemyPlacement placement in enemyPlacements)
+            {
+                if (placement.kind == VisualReference(placement.kind))
+                    continue;
+                foreach (SpriteRenderer sprite in placement.actor.GetComponentsInChildren<SpriteRenderer>(true))
+                    sprite.color *= placement.kind switch
+                    {
+                        EnemyKind.FittingSeal or EnemyKind.JokeVendor or EnemyKind.FreezerKing => new Color(.57f, .89f, 1f),
+                        EnemyKind.RepairSpider or EnemyKind.SortingMainframe => new Color(1f, .78f, .48f),
+                        _ => new Color(.92f, .62f, 1f)
+                    };
+            }
+            RememberSpawnCells();
+        }
+
+        private static EnemyKind VisualReference(EnemyKind enemy) => enemy switch
+        {
+            EnemyKind.RepairSpider => EnemyKind.Chicken,
+            EnemyKind.SortingMainframe or EnemyKind.JokeVendor => EnemyKind.PalletTug,
+            EnemyKind.FittingSeal => EnemyKind.Shawarma,
+            EnemyKind.FreezerKing or EnemyKind.SecondReturnCabinet => EnemyKind.GiantShawarma,
+            EnemyKind.ReverseExitLight => EnemyKind.PalletTug,
+            EnemyKind.UncountedMannequin or EnemyKind.UnclaimedParcel => EnemyKind.Shawarma,
+            _ => enemy
+        };
+
+        private static Vector2Int[] GeneratedPatrol(DistrictFloorLayout layout, DistrictEnemySpawn enemy)
+        {
+            if (ExpeditionTurns.IsBoss(enemy.kind) || enemy.kind == EnemyKind.TestRobot)
+                return Array.Empty<Vector2Int>();
+            RectInt room = Array.Find(layout.rooms, area => area.Contains(enemy.cell));
+            foreach (Vector2Int direction in Cardinal)
+            {
+                Vector2Int next = enemy.cell + direction;
+                if (room.Contains(next) && Array.IndexOf(layout.walkable, next) >= 0 && !layout.refuge.Contains(next))
+                    return new[] { enemy.cell, next };
+            }
+            return Array.Empty<Vector2Int>();
+        }
+
+        private void ApplyRoomTiles(DistrictFloorLayout layout, DistrictFloorDefinition style, TileBase floorTile,
+            DistrictDefinition district, TileBase doorTile)
+        {
+            var doorCells = new HashSet<Vector2Int>(layout.doorCells ?? Array.Empty<Vector2Int>());
+            TileBase floorProp = style != null && style.prop != null ? style.prop : district.prop;
+            for (int index = 0; index < layout.rooms.Length && index < (style?.rooms?.Length ?? 0); index++)
+            {
+                DistrictRoomDefinition definition = style.rooms[index];
+                if (definition == null)
+                    continue;
+                RectInt area = layout.rooms[index];
+                TileBase roomTile = definition.ground != null ? definition.ground : floorTile;
+                TileBase roomDoor = definition.door != null ? definition.door : doorTile;
+                TileBase roomProp = definition.prop != null ? definition.prop : floorProp;
+                DistrictRoomTemplate template = definition.template;
+                if (template != null && template.ground == null)
+                    template = null;
+                var replaceable = new HashSet<Vector2Int>(template != null
+                    ? template.replaceableFloor ?? Array.Empty<Vector2Int>() : Array.Empty<Vector2Int>());
+                foreach (Vector2Int cell in area.allPositionsWithin)
+                {
+                    var tileCell = (Vector3Int)cell;
+                    if (!ground.HasTile(tileCell))
+                        continue;
+                    Vector2Int local = cell - area.min;
+                    TileBase oldFloor = template != null ? template.GroundAt(local) : null;
+                    if (oldFloor != null && !(definition.restyleTemplateGround && replaceable.Contains(local)))
+                        ground.SetTile(tileCell, oldFloor);
+                    else if (roomDoor != null && doorCells.Contains(cell))
+                    {
+                        ground.SetTile(tileCell, roomDoor);
+                        if (CorridorIsHorizontal(cell, area, layout.rooms))
+                        {
+                            ground.RemoveTileFlags(tileCell, TileFlags.LockTransform);
+                            ground.SetTransformMatrix(tileCell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 90)));
+                        }
+                    }
+                    else
+                        ground.SetTile(tileCell, roomTile);
+                    if (obstacles.HasTile(tileCell))
+                    {
+                        TileBase authored = template != null ? template.ObstacleAt(local) : null;
+                        if (authored != null)
+                            obstacles.SetTile(tileCell, authored);
+                        else if (roomProp != null)
+                            obstacles.SetTile(tileCell, roomProp);
+                        else if (definition.wall != null)
+                            obstacles.SetTile(tileCell, definition.wall);
+                    }
+                }
+            }
+        }
+
+        private bool CorridorIsHorizontal(Vector2Int cell, RectInt area, RectInt[] bounds)
+        {
+            foreach (Vector2Int side in new[] { Vector2Int.left, Vector2Int.right })
+            {
+                Vector2Int outside = cell + side;
+                if (!area.Contains(outside) && !Blocks(outside) && !Array.Exists(bounds, room => room.Contains(outside)))
+                    return true;
+            }
+            return false;
+        }
+
+        private Transform PlaceMarker(Transform current, Vector2Int? cell, IReadOnlyList<ExpeditionBoard> sources,
+            Func<ExpeditionBoard, Transform> sourceMarker)
+        {
+            if (!cell.HasValue)
+            {
+                if (current != null)
+                    current.gameObject.SetActive(false);
+                return null;
+            }
+
+            if (current == null)
+                foreach (ExpeditionBoard board in sources)
+                {
+                    Transform visual = sourceMarker(board);
+                    if (visual == null)
+                        continue;
+                    current = Instantiate(visual, transform);
+                    break;
+                }
+            if (current != null)
+            {
+                current.position = Center(cell.Value);
+                current.gameObject.SetActive(true);
+            }
+            return current;
+        }
 
         internal Vector3 EnemyCenter(int index, Vector2Int cell) => Center(cell) +
             (enemyPlacements[index].kind == EnemyKind.TestRobot ? new Vector3(.5f, .5f) : Vector3.zero);
@@ -138,8 +406,23 @@ namespace Dandelion.Expedition
 
         public int SignAt(Vector2Int cell, Vector2Int reader, bool exact)
         {
+            if (generatedDoors.Length > 0)
+            {
+                foreach (Vector2Int door in generatedDoors)
+                {
+                    if ((door == cell || !exact) && Dandelion.Prototype.GridGeometry.Distance(reader, door) <= 1 &&
+                        Dandelion.Prototype.GridGeometry.ClearLine(reader, door, Blocks))
+                    {
+                        int mask = DiscoveryMask(door);
+                        for (int index = 0; index < RoomCount; index++)
+                            if (mask == 1 << index)
+                                return index;
+                    }
+                }
+                return -1;
+            }
             Transform signs = transform.Find("Door signs");
-            if (signs == null)
+            if (signs == null || !signs.gameObject.activeSelf)
                 return -1;
             int nearby = -1;
             for (int index = 0; index < RoomCount; index++)
@@ -205,7 +488,7 @@ namespace Dandelion.Expedition
         public void Redraw(FloorProgress progress, IEnumerable<Vector2Int> targets,
             bool hasSpecialty = false, bool exploration = false, bool showLootBags = false,
             IEnumerable<Vector2Int> route = null, IEnumerable<Vector2Int> pressArea = null,
-            IEnumerable<Vector2Int> inspectionArea = null, bool showSafeArea = false)
+            IEnumerable<Vector2Int> inspectionArea = null, bool showSafeArea = false, IEnumerable<Vector2Int> trapWarning = null)
         {
             showRefuge = showSafeArea;
             UpdateRefugeLandmark();
@@ -220,6 +503,7 @@ namespace Dandelion.Expedition
             if (vouchers != null)
                 vouchers.gameObject.SetActive(!showLootBags && (!progress.voucherTaken || (hasSpecialty && (!progress.specialtyTaken || !progress.clothTaken))));
             hideUndiscoveredWarnings = exploration;
+            this.trapWarning = trapWarning ?? Array.Empty<Vector2Int>();
             renderedWarnings.Clear();
             foreach (EnemyProgress enemy in progress.enemies)
             {
@@ -227,12 +511,46 @@ namespace Dandelion.Expedition
                 if (enemy.health > 0)
                     actor.position = EnemyCenter(enemy.placement, enemy.position);
                 SetEnemyVisibility(enemy, progress.discoveredRooms);
+                int phase = enemy.specialPhase;
+                if (enemy.kind == EnemyKind.FreezerKing && enemy.recovering)
+                    phase ^= 1;
+                PresentEnemyAppearance(enemy.placement, enemy.warning.Count > 0 ? ActorMotion.Windup :
+                    enemy.recovering ? ActorMotion.Recover : ActorMotion.None,
+                    phase % 2 == 0 ? Vector2Int.left : Vector2Int.right,
+                    enemy.kind == EnemyKind.UnclaimedParcel && !enemy.revealed);
                 if (enemy.warning.Count > 0)
                     renderedWarnings.Add(enemy.placement, enemy.warning.ToArray());
             }
             DrawOverlays(targets, route, pressArea, inspectionArea);
             UpdateFog(progress);
             DrawWarnings();
+            DrawTimedTrapMarker(progress.timedTrap);
+        }
+
+        private void DrawTimedTrapMarker(TimedFieldTrap trap)
+        {
+            if (trap == null || !IsPresented(trap.cell))
+            {
+                if (timedTrapMarker != null)
+                    timedTrapMarker.enabled = false;
+                return;
+            }
+            Sprite sprite = ItemCatalog.Current.Icon(trap.source);
+            if (sprite == null)
+                return;
+            if (timedTrapMarker == null)
+            {
+                var marker = new GameObject("Armed return stamp", typeof(SpriteRenderer));
+                marker.transform.SetParent(transform, false);
+                timedTrapMarker = marker.GetComponent<SpriteRenderer>();
+                TilemapRenderer warningRenderer = warning.GetComponent<TilemapRenderer>();
+                timedTrapMarker.sortingLayerID = warningRenderer.sortingLayerID;
+                timedTrapMarker.sortingOrder = warningRenderer.sortingOrder + 1;
+            }
+            timedTrapMarker.sprite = sprite;
+            timedTrapMarker.transform.position = Center(trap.cell);
+            timedTrapMarker.transform.localScale = Vector3.one * (.44f / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y));
+            timedTrapMarker.enabled = true;
         }
 
         internal FloorProgress CaptureDiscovery(FloorProgress progress)
@@ -302,10 +620,61 @@ namespace Dandelion.Expedition
         private void DrawWarnings()
         {
             warning.ClearAllTiles();
+            foreach (Vector2Int cell in trapWarning)
+                if (!hideUndiscoveredWarnings || IsPresented(cell))
+                    warning.SetTile((Vector3Int)cell, warningTile);
             foreach (IReadOnlyList<Vector2Int> cells in renderedWarnings.Values)
                 foreach (Vector2Int cell in cells)
                     if (!hideUndiscoveredWarnings || IsPresented(cell))
                         warning.SetTile((Vector3Int)cell, warningTile);
+        }
+
+        internal void DrawAim(IEnumerable<Vector2Int> choices, Vector2Int? selection, IEnumerable<Vector2Int> affected)
+        {
+            if (choices == null)
+            {
+                aimGeometry?.Hide();
+                return;
+            }
+            aimGeometry ??= new ExpeditionAimOverlay(aim, GetComponent<Grid>());
+            aimGeometry.Draw(choices, selection, affected, cell => warning.HasTile((Vector3Int)cell));
+        }
+
+        internal void PresentTerrain(IEnumerable<Vector2Int> ice, IEnumerable<Vector2Int> conveyor, bool reversed)
+        {
+            var frozen = new HashSet<Vector2Int>(ice);
+            foreach (Vector2Int cell in paintedIce)
+                if (!frozen.Contains(cell))
+                    PaintGround(cell, Color.white);
+            foreach (Vector2Int cell in frozen)
+                if (!paintedIce.Contains(cell))
+                    PaintGround(cell, new Color(.56f, .85f, 1f));
+            paintedIce = frozen;
+
+            var visibleConveyor = new List<Vector2Int>();
+            foreach (Vector2Int cell in conveyor)
+                if (IsPresented(cell))
+                    visibleConveyor.Add(cell);
+            if (visibleConveyor.Count == 0)
+            {
+                conveyorGeometry?.Hide();
+                return;
+            }
+            conveyorGeometry ??= new ExpeditionAimOverlay(ground, GetComponent<Grid>());
+            conveyorGeometry.DrawConveyors(visibleConveyor, reversed);
+        }
+
+        private void PaintGround(Vector2Int cell, Color color)
+        {
+            Vector3Int tile = (Vector3Int)cell;
+            ground.RemoveTileFlags(tile, TileFlags.LockColor);
+            ground.SetColor(tile, color);
+        }
+
+        private void OnDestroy()
+        {
+            aimGeometry?.Dispose();
+            conveyorGeometry?.Dispose();
         }
 
         public void DrawOverlays(IEnumerable<Vector2Int> targets, IEnumerable<Vector2Int> route,
@@ -388,8 +757,10 @@ namespace Dandelion.Expedition
             crate.gameObject.SetActive(active && IsDiscovered(progress, mechanisms.crate));
             crateSwitch.gameObject.SetActive(active && IsDiscovered(progress, CrateSwitch.Value));
             dropPlate.gameObject.SetActive(active && IsDiscovered(progress, DropPlate.Value));
-            trapSupply.gameObject.SetActive(!showLootBags && active && !mechanisms.supplyTaken && IsDiscovered(progress, TrapSupply.Value));
-            decoySupply.gameObject.SetActive(!showLootBags && active && !mechanisms.decoyTaken && IsDiscovered(progress, DecoySupply.Value));
+            if (trapSupply != null)
+                trapSupply.gameObject.SetActive(!showLootBags && active && !mechanisms.supplyTaken && IsDiscovered(progress, TrapSupply.Value));
+            if (decoySupply != null)
+                decoySupply.gameObject.SetActive(!showLootBags && active && !mechanisms.decoyTaken && IsDiscovered(progress, DecoySupply.Value));
             if (recoverySupply != null)
                 recoverySupply.gameObject.SetActive(!showLootBags && active && !mechanisms.recoveryTaken && IsDiscovered(progress, RecoverySupply.Value));
             if (powderSupply != null)
@@ -436,6 +807,8 @@ namespace Dandelion.Expedition
             EnemyKind.GiantShawarma => 12,
             EnemyKind.TestRobot => 10,
             EnemyKind.PalletTug => 6,
+            EnemyKind.SortingMainframe or EnemyKind.FreezerKing or EnemyKind.SecondReturnCabinet => 14,
+            EnemyKind.RepairSpider or EnemyKind.JokeVendor or EnemyKind.UncountedMannequin => 6,
             _ => 4
         };
 

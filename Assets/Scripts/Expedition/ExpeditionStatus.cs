@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace Dandelion.Expedition
 {
-    public enum StatusKind { Poison, Confusion, Paralysis, AttackUp, AttackDown, EvasionUp, EvasionDown }
-    public enum StatusOperation { Apply, Remove, ClearDebuffs, ClearBuffs }
+    public enum StatusKind { Poison, Confusion, Paralysis, AttackUp, AttackDown, EvasionUp, EvasionDown, Regeneration }
+    public enum StatusOperation { Apply, Remove, ClearDebuffs, ClearBuffs, ClearAll }
     public enum StatusTarget { Self, Target }
 
     [Serializable]
@@ -25,7 +25,8 @@ namespace Dandelion.Expedition
                 ExpeditionStatus.NameOf(kind), strength, turns, chance),
             StatusOperation.Remove => GameText.Get("status.effectRemove", "Remove {0}", ExpeditionStatus.NameOf(kind)),
             StatusOperation.ClearDebuffs => GameText.Get("status.effectDebuffs", "Clear debuffs"),
-            _ => GameText.Get("status.effectBuffs", "Clear buffs")
+            StatusOperation.ClearBuffs => GameText.Get("status.effectBuffs", "Clear buffs"),
+            _ => GameText.Get("status.effectClear", "Clear all current statuses")
         };
     }
 
@@ -53,10 +54,11 @@ namespace Dandelion.Expedition
             StatusKind.AttackDown => "Attack down",
             StatusKind.EvasionUp => "Evasion up",
             StatusKind.EvasionDown => "Evasion down",
+            StatusKind.Regeneration => "Regeneration",
             _ => ""
         });
 
-        public static bool IsBuff(StatusKind kind) => kind is StatusKind.AttackUp or StatusKind.EvasionUp;
+        public static bool IsBuff(StatusKind kind) => kind is StatusKind.AttackUp or StatusKind.EvasionUp or StatusKind.Regeneration;
 
         internal static bool IsValidList(List<ExpeditionStatus> statuses)
         {

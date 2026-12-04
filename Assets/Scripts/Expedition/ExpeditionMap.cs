@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using Dandelion.Prototype;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,6 +27,11 @@ namespace Dandelion.Expedition
             FloorProgress progress = turns.Current;
             var loot = new HashSet<Vector2Int>(turns.GroundLootCells());
             var traps = new HashSet<Vector2Int>(progress.Traps);
+            var echoed = new HashSet<Vector2Int>();
+            if (turns.EchoActive)
+                foreach (EnemyProgress enemy in progress.enemies)
+                    if (enemy.health > 0 && GridGeometry.Distance(state.player, enemy.position) <= 9)
+                        echoed.Add(enemy.position);
             RectTransform panel = Region("Floor map", parent, new Vector2(.14f, .13f), new Vector2(.86f, .87f));
             Paint(panel, PanelColor);
             var map = panel.gameObject.AddComponent<ExpeditionMap>();
@@ -34,6 +40,7 @@ namespace Dandelion.Expedition
             RectTransform grid = Region("Discovered floor and corridors", panel, new Vector2(.06f, .15f), new Vector2(.67f, .80f));
             BoundsInt bounds = board.GroundBounds;
             Vector2 step = new(1f / bounds.size.x, 1f / bounds.size.y);
+            int markedRoom = progress.exitRoomRevealed ? board.DiscoveryMask(board.Exit) : 0;
             for (int y = bounds.yMin; y < bounds.yMax; y++)
             {
                 for (int x = bounds.xMin; x < bounds.xMax; x++)
@@ -47,6 +54,10 @@ namespace Dandelion.Expedition
                     tile.offsetMax = -Vector2.one;
                     bool known = board.HasGround(cell) && board.IsDiscovered(progress, cell);
                     Paint(tile, CellColor(board, cell, known));
+                    if (!known && markedRoom != 0 && board.DiscoveryMask(cell) == markedRoom)
+                        Paint(tile, Color.Lerp(UnknownColor, ExitColor, .22f));
+                    if (!known && echoed.Contains(cell))
+                        PaintEnemyOutline(tile);
                     if (!known || board.Blocks(cell))
                         continue;
 
@@ -98,6 +109,8 @@ namespace Dandelion.Expedition
                 "<color=#ff7379>□</color> Enemy\n<color=#7cdbff>■</color> Ground loot\n" +
                 "<color=#cda0ff>◆</color> Placed trap\n<color=#ffb25c>■</color> Hazard / mechanism\n"));
             int known = progress.sightedRooms | progress.discoveredRooms;
+            if (progress.exitRoomRevealed)
+                text.AppendLine(GameText.Get("map.exitRoomMarked", "Exit room marked"));
             for (int room = 0; room < board.RoomCount; room++)
             {
                 int bit = 1 << room;

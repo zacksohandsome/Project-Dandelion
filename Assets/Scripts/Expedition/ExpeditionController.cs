@@ -36,6 +36,8 @@ namespace Dandelion.Expedition
         private string dispatchId;
         private ExpeditionLoadout departureLoadout;
         private int departureSeed;
+        private DistrictFloorLayout[] departureLayout;
+        private ExpeditionBoard[] generatedBoards = Array.Empty<ExpeditionBoard>();
         private ExpeditionDifficulty difficulty = ExpeditionDifficulty.Standard;
         private CheckpointStatus checkpointStatus;
         private ExpeditionState saved;
@@ -48,15 +50,20 @@ namespace Dandelion.Expedition
         private ExpeditionBoard pendingPreviousBoard;
         private bool aimed;
         private ExpeditionAction aimAction;
+        private Vector2Int throwOffset;
         private bool holdUntilReleased;
         private Vector2Int direction = Vector2Int.right;
         private float nextMove;
         private bool acquiringDirection;
         private bool cargoOpen;
-        private IEnumerable<ExpeditionBoard> AllBoards => boards.Concat(districtBoards).Concat(districtVariants);
+        private bool AimingThrow => FieldConsumable.Cargo(aimAction).HasValue && FieldConsumable.IsAimed(aimAction);
+        private Vector2Int AimedOffset => AimingThrow ? throwOffset : direction;
+        private IEnumerable<ExpeditionBoard> AuthoredBoards => boards.Concat(districtBoards).Concat(districtVariants);
+        private IEnumerable<ExpeditionBoard> AllBoards => AuthoredBoards.Concat(generatedBoards);
 
         public void PrepareDispatch(IExpeditionSave save, string id, ExpeditionLoadout loadout, int layout,
-            ExpeditionDifficulty challenge, int seed, Action leave, CargoDistrict cargoDistrict = CargoDistrict.Trial)
+            ExpeditionDifficulty challenge, int seed, Action leave, CargoDistrict cargoDistrict = CargoDistrict.Trial,
+            DistrictFloorLayout[] generatedLayout = null)
         {
             checkpoint = save;
             dispatchId = id;
@@ -65,6 +72,7 @@ namespace Dandelion.Expedition
             district = cargoDistrict;
             difficulty = challenge;
             departureSeed = seed;
+            departureLayout = generatedLayout;
             returnToDepot = leave;
         }
 
@@ -79,10 +87,16 @@ namespace Dandelion.Expedition
             if (worldCamera == null)
                 worldCamera = Camera.main;
             InitialiseFieldControls();
-            foreach (ExpeditionBoard board in AllBoards)
+            foreach (ExpeditionBoard board in AuthoredBoards)
                 board.RememberSpawnCells();
-            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, districtVariants, tuning);
             checkpoint ??= ExpeditionCheckpoint.OpenProfile();
+            ExpeditionState resume = null;
+            bool canResume = returnToDepot != null && departureLoadout == null &&
+                checkpoint.Read(out resume) == CheckpointStatus.Ready;
+            DistrictFloorLayout[] layout = departureLayout ?? (canResume ? resume.generatedLayout : null);
+            if (layout is { Length: > 0 })
+                InitialiseGeneratedBoards(layout);
+            turns = new ExpeditionTurns(boards, attack, easyRecovery, districtBoards, districtVariants, tuning, generatedBoards);
             if (returnToDepot == null)
             {
                 OpenMenu();
@@ -90,17 +104,35 @@ namespace Dandelion.Expedition
             }
             if (departureLoadout != null)
             {
-                turns.Start(configuration, difficulty, departureSeed, dispatchId, departureLoadout, district);
+                turns.Start(configuration, difficulty, departureSeed, dispatchId, departureLoadout, district, departureLayout);
                 EnterBoard();
                 SaveTurn();
                 return;
             }
-            if (checkpoint.Read(out ExpeditionState resume) == CheckpointStatus.Ready && turns.TryRestore(resume))
+            if (canResume && turns.TryRestore(resume))
             {
                 EnterBoard();
                 return;
             }
             OpenMenu();
+        }
+
+        private void InitialiseGeneratedBoards(DistrictFloorLayout[] layout)
+        {
+            DistrictDefinition definition = DistrictDefinition.Load(district);
+            if (definition == null)
+                return;
+            ExpeditionBoard[] sources = AuthoredBoards.ToArray();
+            generatedBoards = new ExpeditionBoard[layout.Length];
+            int districtOffset = ((int)district - 1) * CargoDistricts.Floors;
+            for (int index = 0; index < layout.Length; index++)
+            {
+                int floorStyle = index == layout.Length - 1 ? 1 : 0;
+                int templateIndex = districtOffset + floorStyle;
+                ExpeditionBoard template = templateIndex >= 0 && templateIndex < districtBoards.Length
+                    ? districtBoards[templateIndex] : districtBoards[floorStyle];
+                generatedBoards[index] = ExpeditionBoard.InstantiateGenerated(template, layout[index], definition, index, sources, tuning);
+            }
         }
 
         private void OnEnable() => GameText.Changed += RefreshLocalizedText;
@@ -278,7 +310,15 @@ namespace Dandelion.Expedition
                 SetAim(false);
                 return;
             }
-            if (!holdUntilReleased && movement != Vector2Int.zero && direction != movement)
+            if (!holdUntilReleased && movement != Vector2Int.zero && AimingThrow)
+            {
+                throwOffset += movement;
+                int range = ItemCatalog.Current.ThrowRange(FieldConsumable.Cargo(aimAction).Value);
+                throwOffset.Clamp(new Vector2Int(-range, -range), new Vector2Int(range, range));
+                holdUntilReleased = true;
+                Refresh();
+            }
+            else if (!holdUntilReleased && movement != Vector2Int.zero && direction != movement)
             {
                 direction = movement;
                 Refresh();
@@ -290,7 +330,7 @@ namespace Dandelion.Expedition
                 _ => keyboard.fKey.wasPressedThisFrame
             };
             if (confirmByAction || (aimSlot >= 0 && PressedSlot(keyboard) == aimSlot) || keyboard.enterKey.wasPressedThisFrame)
-                Perform(aimAction, direction);
+                Perform(aimAction, AimedOffset);
         }
 
         private void SetAim(bool value, ExpeditionAction action = ExpeditionAction.Attack, int slot = -1)
@@ -298,6 +338,7 @@ namespace Dandelion.Expedition
             mousePath.Clear();
             aimed = value;
             aimAction = action;
+            throwOffset = direction;
             aimSlot = slot;
             holdUntilReleased = true;
             acquiringDirection = false;
@@ -508,16 +549,18 @@ namespace Dandelion.Expedition
             foreach (ExpeditionBoard board in AllBoards)
                 board.gameObject.SetActive(board == turns.Board);
             player.position = turns.Board.Center(state.player);
-            IEnumerable<Vector2Int> aimCells = AimCells();
             RefreshInspection(false);
-            turns.Board.Redraw(turns.Current, aimCells,
+            turns.Board.Redraw(turns.Current, Array.Empty<Vector2Int>(),
                 state.district != CargoDistrict.Trial, turns.UsesRoomExploration, lootBagMarker != null,
-                mousePath, aimed ? null : turns.HeavyPressArea(), turns.MechanismTargets(mechanismInspection), showSafeArea: turns.UsesSafeAreas);
+                mousePath, aimed ? null : turns.HeavyPressArea(), turns.MechanismTargets(mechanismInspection),
+                showSafeArea: turns.UsesSafeAreas, trapWarning: turns.PendingTrapWarning());
+            turns.Board.PresentTerrain(turns.Ice, turns.Conveyor, turns.Current.conveyorReversed);
+            DrawCurrentAim();
             RefreshGroundBags();
             RefreshStatusStrips();
             if (fieldHud != null)
             {
-                fieldHud.Present(state, turns.HasActiveGearEffect);
+                fieldHud.Present(state, turns.HasActiveGearEffect, turns.PotionCleanseReady, turns.BadgeReady);
                 status.text = GameText.Get("field.location", "{0} · F{1}   •   {2} vouchers   •   Turn {3}",
                     CargoDistricts.Name(state.district), state.floor + 1, state.vouchers, state.turn);
             }
@@ -577,7 +620,7 @@ namespace Dandelion.Expedition
                 return "The boss gate is one-way. The final exit works while the boss is alive.";
             if (state.hasTrialDrink)
                 return GameText.Get("field.trialReady", "Trial drink ready · {0}.", turns.TrialOffer);
-            return state.floor == 0 ? GameText.Get("field.findBagOrLift", "Look for loot bags. The green marker is the lift.") :
+            return !state.OnFinalFloor ? GameText.Get("field.findBagOrLift", "Look for loot bags. The green marker is the lift.") :
                 "Use either side of the cargo shelves to reach the evacuation marker.";
         }
 

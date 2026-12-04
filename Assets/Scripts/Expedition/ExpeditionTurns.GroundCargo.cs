@@ -14,7 +14,20 @@ namespace Dandelion.Expedition
 
         private void DropEnemyMaterials(EnemyProgress enemy)
         {
-            if (State.loadout == null || ItemCatalog.Current.Drops(enemy.kind) is not ItemCatalog.EnemyDrop[] drops)
+            if (State.loadout == null)
+                return;
+            ItemCatalog catalog = ItemCatalog.Current;
+            if (State.layoutRevision == 2 && catalog.BossDrop(enemy.kind) is GearKind reward && reward != GearKind.BasicTool)
+            {
+                string id = enemy.kind == EnemyKind.GiantShawarma ? State.dispatchId + "-salvage" :
+                    $"{State.dispatchId}-boss-{State.floor}-{enemy.placement}";
+                GroundItems.Add(new GroundCargo
+                {
+                    cell = enemy.position,
+                    stack = CargoStack.ForGear(new Gear { id = id, kind = reward, rarity = GearRarity.Uncommon })
+                });
+            }
+            if (catalog.Drops(enemy.kind) is not ItemCatalog.EnemyDrop[] drops)
                 return;
             enemy.lootTaken = true;
             foreach (ItemCatalog.EnemyDrop drop in drops)
@@ -142,6 +155,8 @@ namespace Dandelion.Expedition
             {
                 if (!loadout.AddGear(item.stack.gear))
                     return NoCargoSpace();
+                if (item.stack.gear.id == State.dispatchId + "-salvage")
+                    State.bossToolTaken = true;
                 change = new ExpeditionItemChange(item.stack.gear.kind);
             }
             else

@@ -167,14 +167,68 @@ namespace Dandelion.Expedition
         {
             if (!Board.SupportsTraps) return GameText.Get("field.trapFloor", "Traps are unavailable on this floor.");
             if (!CanPlaceTrap) return GameText.Get("field.trapMissing", "No clip trap is available.");
+            return TrapPositionProblem(target);
+        }
+
+        private string TrapPositionProblem(Vector2Int target)
+        {
             if (Board.InRefuge(target)) return GameText.Get("field.trapRefuge", "Cannot place a trap in the safe area.");
             if (target == Board.Exit) return GameText.Get("field.trapExit", "Cannot place a trap on the exit.");
             if (GridGeometry.Distance(State.player, target) != 1 || !PlayerCanStep(target))
                 return GameText.Get("field.trapReach", "Choose a reachable adjacent tile.");
             if (GroundLootAt(target).Any()) return GameText.Get("field.trapOccupiedByLoot", "Cannot place a trap on a tile with items.");
-            if (HasCrate(target) || EnemyAt(target) != null || Current.Traps.Contains(target))
+            if (HasCrate(target) || EnemyAt(target) != null || Current.Traps.Contains(target) || Current.timedTrap?.cell == target)
                 return GameText.Get("field.trapBlocked", "Something already occupies this tile.");
             return null;
+        }
+
+        public bool IsAimingTimedTrap => State.loadout?.weapon is Gear gear && ItemCatalog.Current.Balance(gear.kind).timedTrapDamage > 0;
+
+        public bool CanAimTimedTrapAt(Vector2Int cell) => Current.timedTrap == null && TrapPositionProblem(cell) == null;
+
+        public IEnumerable<Vector2Int> PendingTrapWarning() => Current.timedTrap is TimedFieldTrap trap
+            ? TimedTrapCells(trap.source, trap.cell) : System.Array.Empty<Vector2Int>();
+
+        public IEnumerable<Vector2Int> TimedTrapCells(GearKind gear, Vector2Int center)
+        {
+            int range = Mathf.Clamp(ItemCatalog.Current.Balance(gear).timedTrapRange, 1, 6);
+            yield return center;
+            foreach (Vector2Int direction in new[] { Vector2Int.left, Vector2Int.right, Vector2Int.up, Vector2Int.down })
+                for (int distance = 1; distance <= range; distance++)
+                {
+                    Vector2Int cell = center + direction * distance;
+                    if (BlocksPlayerAttack(cell))
+                        break;
+                    yield return cell;
+                }
+        }
+
+        private bool PlaceTimedTrap(Gear gear, Vector2Int target)
+        {
+            Message = Current.timedTrap != null ? GameText.Get("field.stampExists", "A return stamp is already armed.") :
+                TrapPositionProblem(target);
+            if (Message != null)
+                return false;
+            int delay = Mathf.Clamp(ItemCatalog.Current.Balance(gear.kind).timedTrapDelay, 1, 6);
+            Current.timedTrap = new TimedFieldTrap { source = gear.kind, cell = target, triggerTurn = State.turn + delay + 1 };
+            Message = GameText.Get("field.stampPlaced", "Return stamp armed.");
+            Emit(RoomCue.Trap, target, Message);
+            return true;
+        }
+
+        private void TriggerTimedTrap()
+        {
+            TimedFieldTrap trap = Current.timedTrap;
+            if (trap == null || trap.triggerTurn > State.turn)
+                return;
+            Current.timedTrap = null;
+            string label = GameText.Get("field.stampTriggered", "Return stamp triggered.");
+            Emit(RoomCue.Trap, trap.cell, label);
+            int damage = ItemCatalog.Current.Balance(trap.source).timedTrapDamage;
+            var hit = new HashSet<EnemyProgress>();
+            foreach (Vector2Int cell in TimedTrapCells(trap.source, trap.cell))
+                if (State.player == cell || (EnemyAt(cell) is EnemyProgress enemy && hit.Add(enemy)))
+                    DamageAt(cell, damage, 0, label);
         }
 
         private void React(Vector2Int cell, int depth)

@@ -53,6 +53,11 @@ namespace Dandelion.Expedition
         [Range(0, 50)] public int evasion;
         public EnemyBehavior[] behaviorOrder = { EnemyBehavior.Strike, EnemyBehavior.Pursue, EnemyBehavior.Patrol };
         public StatusResistance[] resistances = Array.Empty<StatusResistance>();
+        public Sprite idleSprite;
+        [Tooltip("Optional sprite for a left-facing warning. It is mirrored for the right-facing warning.")]
+        public Sprite warnLeft;
+        [Tooltip("Optional sprite for a left-facing action. It is mirrored for the right-facing action.")]
+        public Sprite actLeft;
     }
 
 }

@@ -1,0 +1,262 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23645b9b79878c569ecf3c441fa6e5e1, type: 3}
+  m_Name: Equipment
+  m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
+  district: 3
+  ground: {fileID: 11400000, guid: cf690a277806a9b4ea5c8ef6eeab9e64, type: 2}
+  wall: {fileID: 11400000, guid: f23db5932811bbb4f9b0dac1a11e1d3a, type: 2}
+  floors:
+  - maximumSize: {x: 33, y: 25}
+    rooms:
+    - sign: Arrival bay
+      connectFrom: 0
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers:
+      - kind: 1
+        cell: {x: 2, y: 2}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: "Supply station \xB7 safe door"
+      connectFrom: 0
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 1
+        y: 1
+        width: 3
+        height: 3
+      markers:
+      - kind: 0
+        cell: {x: 2, y: 2}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: Service passage
+      connectFrom: 0
+      size: {x: 7, y: 6}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers:
+      - kind: 2
+        cell: {x: 1, y: 1}
+      - kind: 5
+        cell: {x: 2, y: 2}
+      - kind: 6
+        cell: {x: 3, y: 2}
+      - kind: 7
+        cell: {x: 4, y: 2}
+      - kind: 8
+        cell: {x: 1, y: 3}
+      - kind: 9
+        cell: {x: 1, y: 4}
+      - kind: 10
+        cell: {x: 5, y: 3}
+      - kind: 11
+        cell: {x: 5, y: 4}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: Maintenance bay
+      connectFrom: 0
+      size: {x: 9, y: 8}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies:
+      - kind: 1
+        cell: {x: 4, y: 3}
+        hardOnly: 0
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+      loot: []
+      ice: []
+      conveyor: []
+    extraConnections: 0
+    ground: {fileID: 0}
+    wall: {fileID: 0}
+    corridor: {fileID: 0}
+    door: {fileID: 0}
+    prop: {fileID: 0}
+    exitInBossRoom: 0
+    shop:
+      enabled: 1
+      attendant: 9
+      item: 7
+      quantity: 1
+      voucherPrice: 4
+      recovery: 3
+      additionalStock: []
+    enemyTotals: []
+    lootTotals: []
+  - maximumSize: {x: 33, y: 25}
+    rooms:
+    - sign: Arrival bay
+      connectFrom: 0
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: Upper passage
+      connectFrom: 0
+      size: {x: 5, y: 4}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies:
+      - kind: 4
+        cell: {x: 2, y: 1}
+        hardOnly: 0
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: Staff passage
+      connectFrom: 0
+      size: {x: 3, y: 5}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers:
+      - kind: 3
+        cell: {x: 0, y: 1}
+      - kind: 4
+        cell: {x: 1, y: 3}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: Freight robot bay
+      connectFrom: 0
+      size: {x: 9, y: 8}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies:
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+      loot: []
+      ice: []
+      conveyor: []
+    extraConnections: 0
+    ground: {fileID: 0}
+    wall: {fileID: 0}
+    corridor: {fileID: 0}
+    door: {fileID: 0}
+    prop: {fileID: 0}
+    exitInBossRoom: 0
+    shop:
+      enabled: 0
+      attendant: 0
+      item: 0
+      quantity: 0
+      voucherPrice: 4
+      recovery: 3
+      additionalStock: []
+    enemyTotals: []
+    lootTotals: []

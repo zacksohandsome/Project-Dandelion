@@ -1,0 +1,173 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23645b9b79878c569ecf3c441fa6e5e1, type: 3}
+  m_Name: AfterHours
+  m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
+  district: 4
+  ground: {fileID: 11400000, guid: cf690a277806a9b4ea5c8ef6eeab9e64, type: 2}
+  wall: {fileID: 11400000, guid: f23db5932811bbb4f9b0dac1a11e1d3a, type: 2}
+  floors:
+  - maximumSize: {x: 33, y: 25}
+    rooms:
+    - sign: Arrival bay
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+    - sign: Supply station · safe door
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 1
+        y: 1
+        width: 3
+        height: 3
+      markers:
+      - kind: 0
+        cell: {x: 2, y: 2}
+    - sign: Service passage
+      size: {x: 7, y: 6}
+      ground: {fileID: 0}
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers:
+      - kind: 2
+        cell: {x: 1, y: 1}
+      - kind: 5
+        cell: {x: 2, y: 2}
+      - kind: 6
+        cell: {x: 3, y: 2}
+      - kind: 7
+        cell: {x: 4, y: 2}
+      - kind: 8
+        cell: {x: 1, y: 3}
+      - kind: 9
+        cell: {x: 1, y: 4}
+      - kind: 10
+        cell: {x: 5, y: 3}
+      - kind: 11
+        cell: {x: 5, y: 4}
+    - sign: Night inspection bay
+      size: {x: 9, y: 8}
+      ground: {fileID: 0}
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies:
+      - kind: 1
+        cell: {x: 4, y: 3}
+        hardOnly: 0
+      - kind: 2
+        cell: {x: 5, y: 5}
+        hardOnly: 0
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+    extraConnections: 0
+    ground: {fileID: 0}
+    exitInBossRoom: 0
+    shop:
+      enabled: 1
+      attendant: 10
+      item: 8
+      quantity: 2
+      voucherPrice: 5
+      recovery: 3
+  - maximumSize: {x: 33, y: 25}
+    rooms:
+    - sign: Arrival bay
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+    - sign: Upper passage
+      size: {x: 5, y: 4}
+      ground: {fileID: 0}
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+    - sign: Service passage
+      size: {x: 6, y: 5}
+      ground: {fileID: 0}
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers:
+      - kind: 3
+        cell: {x: 0, y: 1}
+      - kind: 4
+        cell: {x: 1, y: 3}
+    - sign: After-hours holding
+      size: {x: 9, y: 8}
+      ground: {fileID: 0}
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies:
+      - kind: 4
+        cell: {x: 4, y: 3}
+        hardOnly: 0
+      - kind: 1
+        cell: {x: 3, y: 5}
+        hardOnly: 0
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+    extraConnections: 0
+    ground: {fileID: 0}
+    exitInBossRoom: 0

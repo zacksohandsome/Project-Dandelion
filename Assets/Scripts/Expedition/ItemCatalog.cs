@@ -26,6 +26,17 @@ namespace Dandelion.Expedition
             [Min(0)] public int creditValue;
             [Range(0, 97)] public int upgradeLimit = 2;
             [Range(0, 1)] public int extraRanksPerRarity = 1;
+            [Range(0, 2)] public int pushDistance;
+            [Min(0)] public int timedTrapDamage;
+            [Range(1, 6)] public int timedTrapRange = 1;
+            [Range(1, 6)] public int timedTrapDelay = 1;
+            [Range(0f, 1f)] public float firstHitProtection;
+            [Range(0f, 1f)] public float waitProtection;
+            [Range(0, 6)] public int waitDetectionReduction;
+            [Range(0, 100)] public int poisonResistance;
+            [Min(0)] public int extraVouchers;
+            public bool cleanseWithPotion;
+            public bool interceptLethalHit;
         }
 
         [Serializable]
@@ -76,6 +87,7 @@ namespace Dandelion.Expedition
         private sealed class DropTable
         {
             public EnemyKind enemy;
+            public GearKind bossReward;
             public EnemyDrop[] drops = Array.Empty<EnemyDrop>();
         }
 
@@ -113,6 +125,8 @@ namespace Dandelion.Expedition
             public GearKind kind;
             public Sprite icon;
             public AttackPattern attackPattern;
+            [Tooltip("Optional attack presentation prefab. Uses the expedition controller's default effect when unset.")]
+            public GameObject attackEffect;
             public GearBalance balance = new();
             public CraftRecipe recipe = new();
             public GearEffect[] effects = Array.Empty<GearEffect>();
@@ -130,6 +144,11 @@ namespace Dandelion.Expedition
             [Min(0)] public int dismantleParts;
             [Tooltip("Show source enemies when used as a recipe ingredient.")]
             public bool exclusiveDrop;
+            [Min(0)] public int throwRange;
+            [Min(0)] public int impactRadius;
+            public bool requiresEmptyTarget;
+            [Min(0)] public int craftedQuantity;
+            public CraftRecipe recipe = new();
             public ItemEffect[] effects = Array.Empty<ItemEffect>();
         }
 
@@ -168,6 +187,7 @@ namespace Dandelion.Expedition
         public IEnumerable<GearKind> CraftableGear() => gear.Where(entry => entry != null).Select(entry => entry.kind)
             .Distinct().Where(kind => Enum.IsDefined(typeof(GearKind), kind) && Recipe(kind) != null);
         public AttackPattern Pattern(GearKind kind) => FindGear(kind)?.attackPattern;
+        public GameObject AttackEffect(GearKind kind) => FindGear(kind)?.attackEffect;
         public GearEffect[] Effects(GearKind kind) => FindGear(kind)?.effects ?? Array.Empty<GearEffect>();
         public EconomyBalance Economy => economy;
 
@@ -180,9 +200,19 @@ namespace Dandelion.Expedition
         public int StackLimit(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.stackLimit ?? 9, 1, CargoStack.MaximumStoredQuantity);
         public int PickupQuantity(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.pickupQuantity ?? 1, 1, CargoStack.MaximumStoredQuantity);
         public ItemEffect[] Effects(CargoKind kind) => FindCargo(kind)?.effects ?? Array.Empty<ItemEffect>();
+        public int ThrowRange(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.throwRange ?? 0, 0, 12);
+        public int ImpactRadius(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.impactRadius ?? 0, 0, 6);
+        public bool RequiresEmptyTarget(CargoKind kind) => FindCargo(kind)?.requiresEmptyTarget == true;
+        public int CraftedQuantity(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.craftedQuantity ?? 0, 0, CargoStack.MaximumStoredQuantity);
+        public CraftRecipe Recipe(CargoKind kind) => CraftedQuantity(kind) > 0 && FindCargo(kind)?.recipe is { available: true } recipe ? recipe : null;
+        public IEnumerable<CargoKind> CraftableSupplies() =>
+            cargo.Where(entry => entry != null && Recipe(entry.kind) != null).Select(entry => entry.kind).Distinct();
 
         internal EnemyDrop[] Drops(EnemyKind kind) => Array.Find(enemyDrops,
             table => table != null && table.enemy == kind)?.drops;
+
+        internal GearKind BossDrop(EnemyKind kind) => Array.Find(enemyDrops,
+            table => table != null && table.enemy == kind)?.bossReward ?? GearKind.BasicTool;
 
         public string MaterialSource(CargoKind kind)
         {

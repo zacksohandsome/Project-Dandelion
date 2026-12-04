@@ -119,7 +119,7 @@ namespace Dandelion.Expedition
             if (row.Use is ExpeditionAction use)
             {
                 SetCargo(false);
-                if (use is ExpeditionAction.PlaceTrap or ExpeditionAction.UsePowder)
+                if (FieldConsumable.IsAimed(use))
                     SetAim(true, use);
                 else
                     Perform(use);
@@ -229,7 +229,7 @@ namespace Dandelion.Expedition
                 CargoKind.DullingPowder => ExpeditionAction.UsePowder,
                 CargoKind.RecoveryPotion => ExpeditionAction.UseRecoveryPotion,
                 CargoKind.CounterfeitRecoveryPotion => ExpeditionAction.UseCounterfeitPotion,
-                _ => null
+                _ => FieldConsumable.Action(stack.kind)
             } : null;
             cargoRows.Add(new CargoRow(new ItemListView.Entry(stack.Label, category, icon), description, actionIndex, source, use, gear?.Slot, true));
         }

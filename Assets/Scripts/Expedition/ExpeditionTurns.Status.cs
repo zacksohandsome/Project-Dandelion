@@ -51,6 +51,7 @@ namespace Dandelion.Expedition
                     StatusOperation.Remove => status.kind == effect.kind,
                     StatusOperation.ClearDebuffs => !ExpeditionStatus.IsBuff(status.kind),
                     StatusOperation.ClearBuffs => ExpeditionStatus.IsBuff(status.kind),
+                    StatusOperation.ClearAll => true,
                     _ => false
                 });
                 if (removed > 0)
@@ -60,6 +61,11 @@ namespace Dandelion.Expedition
 
             if (!Chance(effect.chance))
                 return;
+            if (enemy == null && effect.kind == StatusKind.Poison && Chance(ArmorBalance?.poisonResistance ?? 0))
+            {
+                StatusCue(null, GameText.Get("status.resisted", "{0} resisted {1}", StatusSubject(null).Name, ExpeditionStatus.NameOf(effect.kind)));
+                return;
+            }
             StatusResistance resistance = enemy == null ? null :
                 Resistances(enemy.kind).FirstOrDefault(rule => rule != null && rule.kind == effect.kind);
             if (resistance?.immune == true)
@@ -102,7 +108,8 @@ namespace Dandelion.Expedition
                 !Chance(ExpeditionStatus.Strength(State.statuses, StatusKind.Confusion)))
                 return original;
             Vector2Int[] alternatives = StatusDirections.Where(offset => offset != original &&
-                (action == ExpeditionAction.Move ? CanWalk(offset) : AttackCells(offset).Any())).ToArray();
+                (action == ExpeditionAction.Move ? CanWalk(offset) : IsAimingTimedTrap
+                    ? CanAimTimedTrapAt(State.player + offset) : AttackCells(offset).Any())).ToArray();
             if (alternatives.Length == 0)
                 return original;
             StatusCue(null, GameText.Get("status.confused", "{0}: confusion changes the action", StatusSubject(null).Name));
@@ -141,6 +148,16 @@ namespace Dandelion.Expedition
                 else if (enemy != null && enemy.health > 0)
                     HurtEnemy(enemy, poison, source: "Poison");
             }
+            if (enemy == null && State.health > 0 && startingStatuses.Any(status => status.kind == StatusKind.Regeneration))
+            {
+                int regeneration = ExpeditionStatus.Strength(statuses, StatusKind.Regeneration);
+                int recovery = Mathf.Min(regeneration, State.HealthLimit - State.health);
+                if (recovery > 0)
+                {
+                    Recover(recovery);
+                    Emit(RoomCue.Recover, State.player, GameText.Get("field.regeneration", "Recovered {0} HP", recovery));
+                }
+            }
             foreach (ExpeditionStatus status in startingStatuses)
                 if (statuses.Contains(status) && --status.remaining == 0)
                     statuses.Remove(status);
@@ -149,6 +166,7 @@ namespace Dandelion.Expedition
         private bool PlayerOpportunity(Func<bool> perform, bool canAttempt)
         {
             feedback.Clear();
+            waitedThisTurn = false;
             chain = new ReactionChain();
             ExpeditionStatus[] startingStatuses = Statuses(null).ToArray();
             int randomBefore = State.randomState;
@@ -172,11 +190,18 @@ namespace Dandelion.Expedition
                 enemy.chasing = false;
                 return;
             }
-            if (enemy.kind == EnemyKind.GiantShawarma && !Current.enteredBossArea)
+            if (IsBoss(enemy.kind) && !Current.enteredBossArea)
                 return;
             ExpeditionStatus[] startingStatuses = Statuses(enemy).ToArray();
             if (!Paralyzed(enemy))
                 ActEnemy(enemy);
+            else if (enemy.kind == EnemyKind.RepairSpider && enemy.warning.Count > 0)
+            {
+                enemy.specialTarget = -1;
+                enemy.warning.Clear();
+                Emit(RoomCue.Recover, enemy.position, GameText.Get("field.repairInterrupted", "Repair interrupted."),
+                    silent: true, actorIndex: enemy.placement).warning = Array.Empty<Vector2Int>();
+            }
             EndStatusOpportunity(enemy, startingStatuses);
         }
 
@@ -184,6 +209,7 @@ namespace Dandelion.Expedition
         {
             foreach (FloorProgress floor in State.floors)
             {
+                floor.frost ??= new List<FrostCell>();
                 foreach (EnemyProgress enemy in floor.enemies)
                 {
                     if (enemy.dazedUntilTurn > State.turn && enemy.evasionPenalty > 0)

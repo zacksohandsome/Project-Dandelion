@@ -17,7 +17,13 @@ namespace Dandelion.Expedition
         [SerializeField] private ServiceRoster serviceRoster;
         private const string QuickPreference = "Dandelion.Expedition.QuickSlot.";
         private static readonly ExpeditionAction[] QuickActions =
-            { ExpeditionAction.UseTrial, ExpeditionAction.PlaceTrap, ExpeditionAction.UsePowder, ExpeditionAction.UseRecoveryPotion, ExpeditionAction.UseCounterfeitPotion };
+        {
+            ExpeditionAction.UseTrial, ExpeditionAction.PlaceTrap, ExpeditionAction.UsePowder, ExpeditionAction.UseRecoveryPotion,
+            ExpeditionAction.UseCounterfeitPotion, ExpeditionAction.UseLifelineTea, ExpeditionAction.UseLikeNewSpray,
+            ExpeditionAction.UseRabbitHerb, ExpeditionAction.UseComplaintTape, ExpeditionAction.UseExitLamp,
+            ExpeditionAction.UseOversizeWeight, ExpeditionAction.UseBloatedHerring, ExpeditionAction.UseSofteningPowder,
+            ExpeditionAction.UseStaticFoamBall
+        };
 
         private readonly int[] quickBindings = { 0, 1, 2 };
         private int aimSlot = -1;
@@ -119,11 +125,18 @@ namespace Dandelion.Expedition
                 HandleWorldClick(pointerCell);
                 return true;
             }
-            if (aimed && pointerMoved && delta != Vector2Int.zero && direction != GridGeometry.Direction(delta))
+            if (aimed && AimingThrow && pointerMoved && throwOffset != delta)
+            {
+                throwOffset = delta;
+                Refresh();
+            }
+            else if (aimed && !AimingThrow && pointerMoved && delta != Vector2Int.zero && direction != GridGeometry.Direction(delta))
             {
                 direction = GridGeometry.Direction(delta);
                 Refresh();
             }
+            else if (aimed && pointerMoved)
+                DrawCurrentAim();
             RefreshInspection();
             return false;
         }
@@ -152,7 +165,7 @@ namespace Dandelion.Expedition
             else
                 ShowInspection(enemy);
             if (redraw && previous != inspectedMechanism)
-                turns.Board.DrawOverlays(AimCells(), mousePath, aimed ? null : turns.HeavyPressArea(),
+                turns.Board.DrawOverlays(Array.Empty<Vector2Int>(), mousePath, aimed ? null : turns.HeavyPressArea(),
                     turns.MechanismTargets(mechanismInspection));
         }
 
@@ -204,18 +217,57 @@ namespace Dandelion.Expedition
 
         private IEnumerable<Vector2Int> AimCells()
         {
-            if (!aimed)
+            if (!aimed || !TargetIsValid())
                 return Array.Empty<Vector2Int>();
+            Vector2Int cell = turns.State.player + AimedOffset;
             if (aimAction == ExpeditionAction.Attack)
-                return turns.AttackCells(direction);
-            return TargetIsValid() ? new[] { turns.State.player + direction } : Array.Empty<Vector2Int>();
+                return turns.IsAimingTimedTrap ? turns.TimedTrapCells(turns.State.loadout.weapon.kind, cell) : turns.AttackCells(direction);
+            return FieldConsumable.Cargo(aimAction) is CargoKind kind ? turns.ConsumableArea(kind, cell) : new[] { cell };
         }
 
-        private bool TargetIsValid() => aimAction switch
+        private void DrawCurrentAim()
         {
-            ExpeditionAction.PlaceTrap => turns.CanPlaceTrapAt(turns.State.player + direction),
-            ExpeditionAction.UsePowder => turns.CanUsePowderAt(turns.State.player + direction),
-            _ => true
+            if (!aimed)
+            {
+                turns.Board.DrawAim(null, null, Array.Empty<Vector2Int>());
+                return;
+            }
+            Vector2Int[] selectable = AimChoices().Distinct().ToArray();
+            Vector2Int cell = turns.State.player + AimedOffset;
+            if (!AimingThrow && pointerOverWorld && GridGeometry.Direction(pointerCell - turns.State.player) == direction &&
+                selectable.Contains(pointerCell))
+                cell = pointerCell;
+            turns.Board.DrawAim(selectable, selectable.Contains(cell) ? cell : null, AimCells());
+        }
+
+        private IEnumerable<Vector2Int> AimChoices()
+        {
+            Vector2Int origin = turns.State.player;
+            int range = AimingThrow ? ItemCatalog.Current.ThrowRange(FieldConsumable.Cargo(aimAction).Value) : 1;
+            for (int x = -range; x <= range; x++)
+                for (int y = -range; y <= range; y++)
+                {
+                    var offset = new Vector2Int(x, y);
+                    Vector2Int cell = origin + offset;
+                    if (offset == Vector2Int.zero || !turns.Board.HasGround(cell) || !TargetIsValid(cell))
+                        continue;
+                    yield return cell;
+                    if (aimAction != ExpeditionAction.Attack || turns.IsAimingTimedTrap)
+                        continue;
+                    foreach (Vector2Int affected in turns.AttackCells(offset))
+                        if (GridGeometry.Direction(affected - origin) == offset)
+                            yield return affected;
+                }
+        }
+
+        private bool TargetIsValid() => TargetIsValid(turns.State.player + AimedOffset);
+
+        private bool TargetIsValid(Vector2Int cell) => aimAction switch
+        {
+            ExpeditionAction.PlaceTrap => turns.CanPlaceTrapAt(cell),
+            ExpeditionAction.UsePowder => turns.CanUsePowderAt(cell),
+            ExpeditionAction.Attack => !turns.IsAimingTimedTrap || turns.CanAimTimedTrapAt(cell),
+            _ => FieldConsumable.Cargo(aimAction) is not CargoKind kind || turns.CanUseConsumable(kind, cell)
         };
 
         private string AimGuidance()
@@ -343,19 +395,13 @@ namespace Dandelion.Expedition
 
         private ServiceDialogue FindFieldService(ExpeditionInteraction kind)
         {
-            ServiceRole role = kind == ExpeditionInteraction.Researcher ? ServiceRole.Research : turns.State.district switch
-            {
-                CargoDistrict.Receiving => ServiceRole.ReceivingClerk,
-                CargoDistrict.LiveHolding => ServiceRole.AnimalHandler,
-                CargoDistrict.Equipment => ServiceRole.MaintenanceTechnician,
-                CargoDistrict.AfterHours => ServiceRole.NightInspector,
-                _ => ServiceRole.Warehouse
-            };
+            ServiceRole role = kind == ExpeditionInteraction.Researcher ? ServiceRole.Research : turns.ShopAttendant;
             return serviceRoster == null ? null : serviceRoster.Find(role);
         }
 
         private void OfferFieldService()
         {
+            turns.ShopSelection = 0;
             fieldServiceActive = true;
             ((RectTransform)menu.transform).sizeDelta = expandedCargoSize;
             RenderFieldService();
@@ -388,6 +434,25 @@ namespace Dandelion.Expedition
             {
                 if (fieldNpc != null)
                     fieldNpc.Hide();
+                if (trade && turns.ShopStockCount > 1 && cargoList != null)
+                {
+                    var stock = Enumerable.Range(0, turns.ShopStockCount).Select(index =>
+                    {
+                        RegionalSupply supply = turns.SupplyAt(index);
+                        string label = supply.quantity > 0 ? $"{CargoStack.MaterialName(supply.item)} ×{supply.quantity}" :
+                            GameText.Get("supply.firstAid", "First aid");
+                        Sprite icon = supply.quantity > 0 ? ItemCatalog.Current.Icon(supply.item) : null;
+                        return new ItemListView.Entry(label, GameText.Get("supply.offerPrice", "{0} vouchers", supply.voucherCost), icon);
+                    }).ToArray();
+                    menuText.rectTransform.anchorMin = new Vector2(.49f, menuTextAnchor.y);
+                    cargoList.Show(GameText.Get("supply.stock", "Supplies"), stock, turns.ShopSelection, index =>
+                    {
+                        if (turns.ShopSelection == index)
+                            return;
+                        turns.ShopSelection = index;
+                        RenderFieldService();
+                    }, false);
+                }
                 menuText.text = trade
                     ? GameText.Get("supply.purchaseDetails", "{0}\n\nCost: {1} vouchers · On hand: {2}\n{3}",
                         turns.SupplyName, turns.SupplyVoucherCost, turns.State.vouchers, turns.SupplyDescription)
@@ -474,6 +539,12 @@ namespace Dandelion.Expedition
                 {
                     selectedInteraction = (selectedInteraction + count + step) % count;
                     RenderInteractions();
+                }
+                else if (step != 0 && fieldServiceDetails && interactionChoices[selectedInteraction].Kind == ExpeditionInteraction.Trade &&
+                    turns.ShopStockCount > 1)
+                {
+                    turns.ShopSelection = (turns.ShopSelection + step + turns.ShopStockCount) % turns.ShopStockCount;
+                    RenderFieldService();
                 }
                 if (keyboard.enterKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame)
                     ConfirmInteraction();
@@ -643,6 +714,12 @@ namespace Dandelion.Expedition
                 case ExpeditionAction.UseRecoveryPotion or ExpeditionAction.UseCounterfeitPotion when ShortcutCount(action) > 0:
                     Perform(action);
                     break;
+                case var consumable when FieldConsumable.Cargo(consumable).HasValue && ShortcutCount(consumable) > 0:
+                    if (FieldConsumable.IsAimed(consumable))
+                        SetAim(true, consumable, slot);
+                    else
+                        Perform(consumable);
+                    break;
                 default:
                     history.text = GameText.Get("field.noQuickItem", "No {0} is available for slot {1}.",
                         ActionLabel(QuickActions[quickBindings[slot]]).ToLowerInvariant(), slot + 1);
@@ -662,7 +739,7 @@ namespace Dandelion.Expedition
             ExpeditionAction.PlaceTrap => "Trap",
             ExpeditionAction.UsePowder => "Powder",
             ExpeditionAction.UseRecoveryPotion or ExpeditionAction.UseCounterfeitPotion => CargoStack.MaterialName(CargoKind.RecoveryPotion),
-            _ => "Trial drink"
+            _ => FieldConsumable.Cargo(action) is CargoKind kind ? CargoStack.MaterialName(kind) : "Trial drink"
         });
     }
 }

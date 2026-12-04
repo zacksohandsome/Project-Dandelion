@@ -55,7 +55,7 @@ namespace Dandelion.Expedition
             fieldButtons[2].onClick.AddListener(() =>
             {
                 if (TrialMenuActive) { ConfirmStart(); RefreshMouseControls(); }
-                else if (CanActWithMouse()) { if (aimed) Perform(aimAction, direction); else SetAim(true); }
+                else if (CanActWithMouse()) { if (aimed) Perform(aimAction, AimedOffset); else SetAim(true); }
             });
             fieldButtons[3].onClick.AddListener(() => { if (FieldReady && fieldPanel == FieldPanel.None && map == null && turns.State.loadout != null) SetCargo(!cargoOpen); });
             fieldButtons[4].onClick.AddListener(() => { if (map != null) { CloseMap(); Refresh(); } else if (CanActWithMouse()) OpenMap(); });
@@ -161,7 +161,15 @@ namespace Dandelion.Expedition
             Vector2Int current = turns.State.player;
             if (aimed)
             {
-                if (cell != current && (aimAction == ExpeditionAction.Attack || GridGeometry.Distance(current, cell) == 1))
+                if (AimingThrow)
+                {
+                    throwOffset = cell - current;
+                    if (TargetIsValid())
+                        Perform(aimAction, throwOffset);
+                    else
+                        Refresh();
+                }
+                else if (cell != current && AimChoices().Contains(cell))
                     Perform(aimAction, GridGeometry.Direction(cell - current));
                 return;
             }
@@ -407,7 +415,7 @@ namespace Dandelion.Expedition
             ExpeditionAction.PlaceTrap => CargoKind.ClipTrap,
             ExpeditionAction.UsePowder => CargoKind.DullingPowder,
             ExpeditionAction.UseCounterfeitPotion => CargoKind.CounterfeitRecoveryPotion,
-            _ => CargoKind.RecoveryPotion
+            _ => FieldConsumable.Cargo(action) ?? CargoKind.RecoveryPotion
         };
 
         private static string ShortcutName(ExpeditionAction action) => action == ExpeditionAction.UseTrial

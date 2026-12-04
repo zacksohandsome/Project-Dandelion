@@ -1,11 +1,18 @@
 namespace Dandelion.Expedition
 {
-    public enum CargoDistrict { Trial, Receiving, LiveHolding, Equipment, AfterHours }
+    public enum CargoDistrict { Trial, Receiving, LiveHolding, Equipment, AfterHours, ColdChain, AnomalyArchive }
 
     public static class CargoDistricts
     {
         public const int Count = 4;
         public const int Floors = 2;
+        private static readonly CargoDistrict[] Mainline =
+            { CargoDistrict.LiveHolding, CargoDistrict.Equipment, CargoDistrict.ColdChain, CargoDistrict.AnomalyArchive };
+
+        public static CargoDistrict NextMainline(CargoDistrict current) =>
+            Mainline[(System.Array.IndexOf(Mainline, current) + 1) % Mainline.Length];
+
+        public static bool IsMainline(CargoDistrict district) => System.Array.IndexOf(Mainline, district) >= 0;
 
         public static string Name(CargoDistrict district) => GameText.Ui(district switch
         {
@@ -13,6 +20,8 @@ namespace Dandelion.Expedition
             CargoDistrict.LiveHolding => "Live holding",
             CargoDistrict.Equipment => "Faulty equipment",
             CargoDistrict.AfterHours => "After-hours inspection",
+            CargoDistrict.ColdChain => "冷鏈退貨倉",
+            CargoDistrict.AnomalyArchive => "異常退貨封存庫",
             _ => "Receiving trial"
         });
 
@@ -22,6 +31,8 @@ namespace Dandelion.Expedition
             CargoDistrict.LiveHolding => CargoKind.HeatCloth,
             CargoDistrict.Equipment => CargoKind.Spring,
             CargoDistrict.AfterHours => CargoKind.Specimen,
+            CargoDistrict.ColdChain => CargoKind.InsulatingFilling,
+            CargoDistrict.AnomalyArchive => CargoKind.AnomalySeal,
             _ => CargoKind.Cloth
         };
 
@@ -31,6 +42,7 @@ namespace Dandelion.Expedition
             CargoDistrict.LiveHolding => "Animal handler",
             CargoDistrict.Equipment => "Maintenance technician",
             CargoDistrict.AfterHours => "Night inspector",
+            CargoDistrict.ColdChain or CargoDistrict.AnomalyArchive => "Supply attendant",
             _ => "Supply attendant"
         };
     }

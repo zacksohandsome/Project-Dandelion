@@ -16,7 +16,7 @@ namespace Dandelion.Campaign
                 return;
             var save = new CampaignDispatchSave(CampaignFlow.Store, visit.ProfileId, visit.Id, visit.Revision);
             expedition.PrepareDispatch(save, visit.Id, visit.Loadout, visit.Layout, visit.Difficulty, visit.Seed,
-                () => SceneManager.LoadScene(CampaignFlow.DepotScene), visit.District);
+                () => SceneManager.LoadScene(CampaignFlow.DepotScene), visit.District, visit.GeneratedLayout);
         }
     }
 }

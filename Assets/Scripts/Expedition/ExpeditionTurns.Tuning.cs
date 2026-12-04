@@ -10,14 +10,16 @@ namespace Dandelion.Expedition
         private readonly ExpeditionTuning tuning;
 
         private ExpeditionFieldBalance FieldBalance => tuning != null ? tuning.field : DefaultFieldBalance;
-        private bool Tuned => tuning != null && State.mechanismsRevision != 0;
+        private bool Tuned => tuning != null && (State.mechanismsRevision != 0 || State.layoutRevision == 2);
         public bool CanUsePowder => Tuned && State.loadout != null &&
             State.loadout.HasMaterial(CargoKind.DullingPowder);
 
+        private EnemyBehavior[] Behaviors(EnemyProgress enemy) =>
+            Tuned ? tuning.ForEnemy(enemy.kind)?.behaviorOrder ?? DefaultBehavior : DefaultBehavior;
+
         private void EnemyLogic(EnemyProgress enemy, bool seesPlayer, int range)
         {
-            EnemyBehavior[] order = Tuned ? tuning.ForEnemy(enemy.kind)?.behaviorOrder ?? DefaultBehavior : DefaultBehavior;
-            foreach (EnemyBehavior behavior in order)
+            foreach (EnemyBehavior behavior in Behaviors(enemy))
             {
                 bool acted = behavior switch
                 {

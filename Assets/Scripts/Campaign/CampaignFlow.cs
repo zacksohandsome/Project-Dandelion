@@ -27,13 +27,20 @@ namespace Dandelion.Campaign
             SceneManager.LoadScene("EntryTest");
         }
 
-        internal static void Depart(CampaignProgress progress, CargoDistrict district, ExpeditionDifficulty difficulty)
+        internal static string Depart(CampaignProgress progress, CargoDistrict district, ExpeditionDifficulty difficulty)
         {
-            if (CampaignRules.DistrictRequirement(progress, district) != null)
-                return;
+            string requirement = CampaignRules.DistrictRequirement(progress, district);
+            if (requirement != null)
+                return requirement;
+            int seed = Environment.TickCount;
+            DistrictDefinition definition = DistrictDefinition.Load(district);
+            DistrictFloorLayout[] layout = null;
+            if (definition != null && !DistrictLayout.TryGenerate(definition, seed, out layout, out string error))
+                return error;
             Dispatch = new DispatchVisit(progress.profileId, Guid.NewGuid().ToString("N"), progress.revision,
-                progress.PrepareLoadout(), 0, difficulty, Environment.TickCount, district);
+                progress.PrepareLoadout(), 0, difficulty, seed, district, layout);
             SceneManager.LoadScene("ExpeditionTrial");
+            return null;
         }
 
         internal static void Continue(CampaignProgress progress)
@@ -80,9 +87,10 @@ namespace Dandelion.Campaign
             internal readonly ExpeditionDifficulty Difficulty;
             internal readonly int Seed;
             internal readonly CargoDistrict District;
+            internal readonly DistrictFloorLayout[] GeneratedLayout;
 
             internal DispatchVisit(string profileId, string id, int revision, ExpeditionLoadout loadout, int layout,
-                ExpeditionDifficulty difficulty, int seed, CargoDistrict district)
+                ExpeditionDifficulty difficulty, int seed, CargoDistrict district, DistrictFloorLayout[] generatedLayout = null)
             {
                 ProfileId = profileId;
                 Id = id;
@@ -92,6 +100,7 @@ namespace Dandelion.Campaign
                 Difficulty = difficulty;
                 Seed = seed;
                 District = district;
+                GeneratedLayout = generatedLayout;
             }
         }
     }

@@ -93,6 +93,7 @@ namespace Dandelion.Expedition
                     StatusKind.AttackUp => ("ATK+", "#80E7FE"),
                     StatusKind.AttackDown => ("ATK−", "#FFAD91"),
                     StatusKind.EvasionUp => ("EVA+", "#80E7FE"),
+                    StatusKind.Regeneration => ("HP+", "#8FEB9E"),
                     _ => ("EVA−", "#FFAD91")
                 };
                 return $"<color={color}>{symbol}{entry.remaining}</color>";
@@ -140,6 +141,7 @@ namespace Dandelion.Expedition
         private static string StatusMagnitude(ExpeditionStatus entry) => entry.kind switch
         {
             StatusKind.Poison => GameText.Get("status.poisonMagnitude", "−{0} HP per action", entry.strength),
+            StatusKind.Regeneration => GameText.Get("status.regenerationMagnitude", "+{0} HP per action", entry.strength),
             StatusKind.Confusion or StatusKind.Paralysis => GameText.Get("status.procMagnitude", "{0}% trigger chance", entry.strength),
             StatusKind.AttackUp => GameText.Get("status.attackMagnitude", "{0:+0;-0} attack", entry.strength),
             StatusKind.AttackDown => GameText.Get("status.attackMagnitude", "{0:+0;-0} attack", -entry.strength),

@@ -9,6 +9,8 @@ namespace Dandelion.Expedition
     public sealed partial class ExpeditionTurns
     {
         public bool HasActiveGearEffect => State.gearEffects.Exists(effect => effect.IsActive(State.turn));
+        public bool PotionCleanseReady => !Current.potionCleanseUsed && CharmBalance?.cleanseWithPotion == true;
+        public bool BadgeReady => string.IsNullOrEmpty(State.destroyedBadgeId) && CharmBalance?.interceptLethalHit == true;
 
         private IEnumerable<Gear> EquippedGear() => State.loadout?.EquippedGear() ?? Enumerable.Empty<Gear>();
 
@@ -85,10 +87,57 @@ namespace Dandelion.Expedition
             var change = new ExpeditionItemChange(kind, -1);
             Emit(RoomCue.Recover, State.player, "", item: change);
             ApplyItemEffects(ItemCatalog.Current.Effects(kind), ItemEffectTrigger.Use, State.player, "Counterfeit recovery potion");
+            if (!counterfeit)
+                TryCleanseWithPotion();
             Message = counterfeit ? "The recovery potion was counterfeit." : change.Description;
             if (counterfeit)
                 Emit(RoomCue.PickUp, State.player, Message, silent: true);
             return true;
+        }
+
+        private void TryCleanseWithPotion()
+        {
+            if (!PotionCleanseReady)
+                return;
+            if (Statuses(null).RemoveAll(status => !ExpeditionStatus.IsBuff(status.kind)) == 0)
+                return;
+            Current.potionCleanseUsed = true;
+            StatusCue(null, GameText.Get("gear.potionCleansed", "Recovery potion cleared debuffs."));
+        }
+
+        private ItemCatalog.GearBalance ArmorBalance => State.loadout?.armor is Gear armor
+            ? ItemCatalog.Current.Balance(armor.kind) : null;
+
+        private ItemCatalog.GearBalance CharmBalance => State.loadout?.charm is Gear charm
+            ? ItemCatalog.Current.Balance(charm.kind) : null;
+
+        private float PlayerProtection(bool environment)
+        {
+            float protection = State.loadout?.Mitigation(environment) ?? 0f;
+            if (environment || ArmorBalance is not ItemCatalog.GearBalance armor)
+                return protection;
+            if (waitedThisTurn)
+                protection += armor.waitProtection;
+            if (!Current.firstHitProtectionUsed && armor.firstHitProtection > 0)
+            {
+                Current.firstHitProtectionUsed = true;
+                protection += armor.firstHitProtection;
+                StatusCue(null, GameText.Get("gear.armorBroke", "The outer bubble layer absorbed the hit."));
+            }
+            return Mathf.Clamp01(protection);
+        }
+
+        private int InterceptLethalHit(int damage)
+        {
+            if (State.health <= 0 || damage < State.health || !string.IsNullOrEmpty(State.destroyedBadgeId) ||
+                CharmBalance?.interceptLethalHit != true)
+                return damage;
+            Gear badge = State.loadout.charm;
+            State.destroyedBadgeId = badge.id;
+            State.loadout.RemoveEquipped(GearSlot.Charm);
+            State.gearEffects.RemoveAll(effect => effect.gearId == badge.id);
+            StatusCue(null, GameText.Get("gear.badgeBroke", "Substitute badge broke. Survived at 1 HP."));
+            return State.health - 1;
         }
 
         private void ApplyItemEffects(ItemEffect[] effects, ItemEffectTrigger trigger, Vector2Int target, string source, int depth = 0)
@@ -96,7 +145,7 @@ namespace Dandelion.Expedition
             foreach (ItemEffect effect in effects)
             {
                 if (effect == null || effect.trigger != trigger || !MeetsCondition(effect.condition) ||
-                    (effect.effect != ItemEffectKind.Status && effect.amount <= 0))
+                    !effect.HasEffect)
                     continue;
                 switch (effect.effect)
                 {
@@ -115,8 +164,51 @@ namespace Dandelion.Expedition
                     case ItemEffectKind.Status:
                         ApplyStatus(effect.status, target);
                         break;
+                    case ItemEffectKind.HealOverTime when State.health > 0:
+                        ExpeditionStatus.Merge(Statuses(null), StatusKind.Regeneration, effect.amount, effect.durationTurns);
+                        break;
+                    case ItemEffectKind.DirectDamage when EnemyAt(target) is EnemyProgress enemy:
+                        HurtEnemy(enemy, ExpeditionDamage.Resolve(effect.amount, EnemyDefense(enemy)), source: source);
+                        break;
+                    case ItemEffectKind.InvestigateNoise:
+                        StartNoiseInvestigation(target, effect.amount);
+                        break;
+                    case ItemEffectKind.RevealExit:
+                        Current.exitRoomRevealed = true;
+                        break;
+                    case ItemEffectKind.TemporaryHealth:
+                        State.temporaryHealth = Mathf.Max(State.temporaryHealth, Mathf.Clamp(effect.amount, 0, 999));
+                        State.temporaryHealthUntil = EffectExpires(effect);
+                        break;
+                    case ItemEffectKind.DirectDamageChange:
+                        State.directDamageChange = Mathf.Clamp(effect.amount, -999, 999);
+                        State.directDamageUntil = EffectExpires(effect);
+                        break;
+                    case ItemEffectKind.TerrainResistance:
+                        State.terrainResistanceUntil = EffectExpires(effect);
+                        break;
+                    case ItemEffectKind.EchoLocation:
+                        State.echoUntil = EffectExpires(effect);
+                        StartNoiseInvestigation(target, effect.durationTurns);
+                        break;
                 }
             }
+        }
+
+        private int EffectExpires(ItemEffect effect) => State.turn + Mathf.Clamp(effect.durationTurns, 1, 99);
+
+        private int DirectDamageModifier => State.directDamageUntil > 0 && State.turn <= State.directDamageUntil
+            ? State.directDamageChange : 0;
+
+        private bool ResistsTerrain => State.terrainResistanceUntil > 0 && State.turn <= State.terrainResistanceUntil;
+
+        public bool EchoActive => State.echoUntil > 0 && State.turn <= State.echoUntil;
+
+        private int SpendTemporaryHealth(int damage)
+        {
+            int absorbed = Mathf.Min(damage, State.temporaryHealth);
+            State.temporaryHealth -= absorbed;
+            return damage - absorbed;
         }
 
         private void ReduceEvasion(EnemyProgress enemy, int amount, int turns)
