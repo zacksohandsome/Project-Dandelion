@@ -13,8 +13,19 @@ MonoBehaviour:
   m_Name: LiveHolding
   m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
   district: 2
-  ground: {fileID: 11400000, guid: cf690a277806a9b4ea5c8ef6eeab9e64, type: 2}
-  wall: {fileID: 11400000, guid: f23db5932811bbb4f9b0dac1a11e1d3a, type: 2}
+  ground: {fileID: 11400000, guid: 8dc43c5064c1e924381b537cf0d66495, type: 2}
+  wall: {fileID: 11400000, guid: e485a001c6763bd449eb9768d242b788, type: 2}
+  corridor: {fileID: 11400000, guid: bf0c3fba000aabb44ba2b7ff4e08eda6, type: 2}
+  door: {fileID: 11400000, guid: fe25a0ec1ed61404fb4bc732e56ebcd2, type: 2}
+  prop: {fileID: 11400000, guid: e485a001c6763bd449eb9768d242b788, type: 2}
+  requireThemedTiles: 1
+  districtOnlyTiles:
+  - {fileID: 11400000, guid: 8dc43c5064c1e924381b537cf0d66495, type: 2}
+  - {fileID: 11400000, guid: bf0c3fba000aabb44ba2b7ff4e08eda6, type: 2}
+  - {fileID: 11400000, guid: e485a001c6763bd449eb9768d242b788, type: 2}
+  - {fileID: 11400000, guid: fe25a0ec1ed61404fb4bc732e56ebcd2, type: 2}
+  groundTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 1, g: 1, b: 1, a: 1}
   floors:
   - maximumSize: {x: 33, y: 25}
     rooms:
@@ -101,7 +112,10 @@ MonoBehaviour:
         cell: {x: 5, y: 3}
       - kind: 11
         cell: {x: 5, y: 4}
-      loot: []
+      loot:
+      - kind: 4
+        cell: {x: 5, y: 2}
+        quantity: 2
       ice: []
       conveyor: []
     - sign: Live freight pens
@@ -207,7 +221,10 @@ MonoBehaviour:
         width: 0
         height: 0
       markers: []
-      loot: []
+      loot:
+      - kind: 1
+        cell: {x: 1, y: 1}
+        quantity: 2
       ice: []
       conveyor: []
     - sign: Service passage
@@ -247,8 +264,8 @@ MonoBehaviour:
       wall: {fileID: 0}
       door: {fileID: 0}
       prop: {fileID: 0}
-      template: {fileID: 0}
-      restyleTemplateGround: 0
+      template: {fileID: 451183624285092170, guid: b3ce758560779e44abde1872cf176a0a, type: 3}
+      restyleTemplateGround: 1
       bossRoom: 1
       entrances:
       - {x: 0, y: 4}

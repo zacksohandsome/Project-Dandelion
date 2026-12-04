@@ -4,7 +4,7 @@ namespace Dandelion.Expedition
 
     public static class CargoDistricts
     {
-        public const int Count = 4;
+        public const int Count = 6;
         public const int Floors = 2;
         private static readonly CargoDistrict[] Mainline =
             { CargoDistrict.LiveHolding, CargoDistrict.Equipment, CargoDistrict.ColdChain, CargoDistrict.AnomalyArchive };

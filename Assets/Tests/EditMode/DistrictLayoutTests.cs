@@ -56,6 +56,22 @@ namespace Dandelion.Tests
             }
         }
 
+        [TestCase(CargoDistrict.LiveHolding)]
+        [TestCase(CargoDistrict.Equipment)]
+        [TestCase(CargoDistrict.ColdChain)]
+        [TestCase(CargoDistrict.AnomalyArchive)]
+        public void MainlineBossTemplatesGenerateAndContainEvacuation(CargoDistrict district)
+        {
+            DistrictDefinition definition = DistrictDefinition.Load(district);
+            Assert.That(definition.floors[1].rooms[3].template, Is.Not.Null);
+            for (int seed = 0; seed < 32; seed++)
+            {
+                Assert.That(DistrictLayout.TryGenerate(definition, seed, out DistrictFloorLayout[] floors, out string error),
+                    Is.True, $"Seed {seed}: {error}");
+                Assert.That(floors[1].rooms[floors[1].bossRoom].Contains(floors[1].exit), Is.True);
+            }
+        }
+
         [TestCase(1)]
         [TestCase(3)]
         public void FloorCountIsTakenFromTheConfiguredList(int count)
@@ -75,5 +91,21 @@ namespace Dandelion.Tests
             }
         }
 
+        [Test]
+        public void TileOwnedByAnotherDistrictReportsRoomAndOwner()
+        {
+            DistrictDefinition original = DistrictDefinition.Load(CargoDistrict.Equipment);
+            DistrictDefinition definition = Object.Instantiate(original);
+            try
+            {
+                definition.floors[0].rooms[0].ground = DistrictDefinition.Load(CargoDistrict.ColdChain).ground;
+                Assert.That(DistrictLayout.TryGenerate(definition, 19, out _, out string error), Is.False);
+                Assert.That(error, Does.Contain("Equipment").And.Contain("floor 1").And.Contain("Arrival bay").And.Contain("ColdChain"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(definition);
+            }
+        }
     }
 }

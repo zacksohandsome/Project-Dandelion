@@ -173,6 +173,28 @@ namespace Dandelion.Campaign
             return true;
         }
 
+        public static bool CraftSupply(CampaignProgress progress, CargoKind kind)
+        {
+            ItemCatalog catalog = ItemCatalog.Current;
+            ItemCatalog.CraftRecipe recipe = catalog.Recipe(kind);
+            if (!CampaignSupplyStorage.IsSupply(kind) || !CanCraft(progress, recipe, false))
+                return false;
+            foreach (ItemCatalog.MaterialAmount requirement in recipe.Requirements(false))
+                progress.ChangeMaterialQuantity(requirement.kind, -requirement.quantity);
+            CampaignSupplyStorage.Deposit(progress, new CargoStack { kind = kind, quantity = catalog.CraftedQuantity(kind) });
+            return true;
+        }
+
+        public static bool BuySubstituteBadge(CampaignProgress progress)
+        {
+            int price = ItemCatalog.Current.Balance(GearKind.SubstituteBadge).creditValue;
+            if (progress.HasDispatch || price <= 0 || progress.credits < price)
+                return false;
+            progress.credits -= price;
+            progress.warehouse.Add(progress.CreateGear(GearKind.SubstituteBadge, GearRarity.Common));
+            return true;
+        }
+
         public static bool Train(CampaignProgress progress, bool attack)
         {
             int rank = attack ? progress.attackRank : progress.healthRank;
@@ -237,13 +259,13 @@ namespace Dandelion.Campaign
 
         public static string DistrictRequirement(CampaignProgress progress, CargoDistrict district) => district switch
         {
-            CargoDistrict.Trial or CargoDistrict.Receiving => null,
-            CargoDistrict.LiveHolding when progress.HasCleared(CargoDistrict.Receiving) => null,
+            CargoDistrict.Trial or CargoDistrict.LiveHolding => null,
             CargoDistrict.Equipment when progress.HasCleared(CargoDistrict.LiveHolding) => null,
-            CargoDistrict.AfterHours when progress.evacuatedWithBossTool => null,
-            CargoDistrict.LiveHolding => "Evacuate from General receiving.",
+            CargoDistrict.ColdChain when progress.HasCleared(CargoDistrict.Equipment) => null,
+            CargoDistrict.AnomalyArchive when progress.HasCleared(CargoDistrict.ColdChain) => null,
             CargoDistrict.Equipment => "Evacuate from Live holding.",
-            CargoDistrict.AfterHours => "Evacuate from Live holding with the giant shawarma's salvage tool.",
+            CargoDistrict.ColdChain => "先從故障設備區撤離。",
+            CargoDistrict.AnomalyArchive => "先從冷鏈退貨倉撤離。",
             _ => "Unavailable district."
         };
 

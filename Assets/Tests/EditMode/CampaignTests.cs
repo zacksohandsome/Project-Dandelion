@@ -281,16 +281,57 @@ namespace Dandelion.Tests
             Assert.That(crafted.specimens, Is.EqualTo(boosted ? 0 : 1));
         }
 
+        [Test]
+        public void DistrictFirstClearsUnlockTheMainRouteWithoutAnEquipmentRequirement()
+        {
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.LiveHolding), Is.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Not.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.ColdChain), Is.Not.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AnomalyArchive), Is.Not.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AfterHours), Is.Not.Null);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Receiving), Is.Not.Null);
+            Finish(Depart(out CampaignDispatchSave holding, CargoDistrict.LiveHolding), holding);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Null);
+            Finish(Depart(out CampaignDispatchSave equipment, CargoDistrict.Equipment), equipment);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.ColdChain), Is.Null);
+            Finish(Depart(out CampaignDispatchSave coldChain, CargoDistrict.ColdChain), coldChain);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AnomalyArchive), Is.Null);
+            Finish(Depart(out CampaignDispatchSave archive, CargoDistrict.AnomalyArchive), archive);
+            Assert.That(Read().HasCleared(CargoDistrict.AnomalyArchive), Is.True);
+            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.LiveHolding), Is.Null);
+
+            static void Finish(ExpeditionState run, CampaignDispatchSave save)
+            {
+                run.turn++;
+                run.result = ExpeditionResult.Evacuated;
+                Assert.That(save.Save(run), Is.True);
+            }
+        }
+
+        [TestCase(CargoDistrict.Receiving)]
+        [TestCase(CargoDistrict.AfterHours)]
+        public void ActiveLegacyDistrictCanSettleAfterRemovalFromDispatchMenu(CargoDistrict district)
+        {
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            Change(progress =>
+            {
+                run.district = district;
+                progress.activeCheckpoint = UnityEngine.JsonUtility.ToJson(run);
+                return true;
+            });
+            Assert.That(adapter.Read(out ExpeditionState resumed), Is.EqualTo(CheckpointStatus.Ready));
+            resumed.turn++;
+            resumed.result = ExpeditionResult.Evacuated;
+            Assert.That(adapter.Save(resumed), Is.True);
+            Assert.That(Read().HasCleared(district), Is.True);
+        }
+
         [TestCase(ExpeditionResult.Evacuated)]
         [TestCase(ExpeditionResult.Defeated)]
         public void BrokenBadgeIsRemovedEvenWhenItWasInsured(ExpeditionResult result)
         {
-            string id = "qa-substitute-badge";
-            Change(progress =>
-            {
-                progress.warehouse.Add(new Gear { id = id, kind = GearKind.SubstituteBadge });
-                return true;
-            });
+            Change(CampaignRules.BuySubstituteBadge);
+            string id = Read().warehouse.Single(gear => gear.kind == GearKind.SubstituteBadge).id;
             Change(progress => CampaignRules.SelectGear(progress, id, GearSlot.Charm));
             Change(progress => CampaignRules.Insure(progress, id));
             ExpeditionState run = Depart(out CampaignDispatchSave save);
@@ -302,48 +343,6 @@ namespace Dandelion.Tests
             Assert.That(save.Save(run), Is.True);
             Assert.That(Read().FindGear(id), Is.Null);
             Assert.That(save.Settlement.claims, Is.Zero);
-        }
-
-        [Test]
-        public void DistrictFirstClearsUnlockTheMainRouteAndTheBonusRequiresTheActualBossTool()
-        {
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.LiveHolding), Is.Not.Null);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Not.Null);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AfterHours), Is.Not.Null);
-
-            Finish(Depart(out CampaignDispatchSave receiving, CargoDistrict.Receiving), receiving);
-            Assert.That(Read().HasCleared(CargoDistrict.Receiving), Is.True);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Receiving), Is.Null);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.LiveHolding), Is.Null);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Not.Null);
-
-            ExpeditionState lostTool = Depart(out CampaignDispatchSave holding, CargoDistrict.LiveHolding);
-            lostTool.bossDefeated = true;
-            lostTool.bossToolTaken = true;
-            Finish(lostTool, holding);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Null);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AfterHours), Is.Not.Null);
-
-            ExpeditionState keptTool = Depart(out holding, CargoDistrict.LiveHolding);
-            keptTool.bossDefeated = true;
-            keptTool.bossToolTaken = true;
-            Assert.That(keptTool.loadout.AddGear(new Gear
-            {
-                id = keptTool.dispatchId + "-salvage",
-                kind = GearKind.SalvageTool,
-                rarity = GearRarity.Uncommon
-            }), Is.True);
-            Finish(keptTool, holding);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AfterHours), Is.Null);
-            Finish(Depart(out CampaignDispatchSave inspection, CargoDistrict.AfterHours), inspection);
-            Assert.That(Read().HasCleared(CargoDistrict.AfterHours), Is.True);
-
-            static void Finish(ExpeditionState run, CampaignDispatchSave save)
-            {
-                run.turn++;
-                run.result = ExpeditionResult.Evacuated;
-                Assert.That(save.Save(run), Is.True);
-            }
         }
 
         [Test]

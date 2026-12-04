@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Dandelion.Expedition;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 
 namespace Dandelion.Campaign
@@ -13,6 +14,7 @@ namespace Dandelion.Campaign
         [SerializeField] private Text districtMaterialLabel;
         [SerializeField] private Sprite[] districtArt;
         private CargoKind? shopSelection;
+        private CargoKind? supplyRecipe;
         private int shopQuantity = 1;
 
         private void ShowDistrictPreview()
@@ -20,7 +22,11 @@ namespace Dandelion.Campaign
             if (districtPreview == null)
                 return;
             int index = (int)district - 1;
-            districtPreview.sprite = districtArt[index];
+            districtPreview.sprite = index >= 0 && index < districtArt.Length ? districtArt[index] : null;
+            if (districtPreview.sprite == null && DistrictDefinition.Load(district) is DistrictDefinition definition &&
+                definition.ground is Tile tile)
+                districtPreview.sprite = tile.sprite;
+            districtPreview.enabled = districtPreview.sprite != null;
             CargoKind material = CargoDistricts.Specialty(district);
             ItemCatalog.ShowIcon(districtMaterialIcon, ItemCatalog.Current.Icon(material));
             districtMaterialLabel.text = GameText.Get("depot.districtCaption", "{0} · Regional cargo: {1}",
@@ -109,7 +115,48 @@ namespace Dandelion.Campaign
                 new Command(GameText.Get("shop.buyPack", "Buy into backpack"), () => ConfirmPurchase(item, total, true), fits && total <= progress.credits),
                 new Command(GameText.Get("shop.buyStock", "Buy into warehouse"), () => ConfirmPurchase(item, total, false), total <= progress.credits),
                 new Command(GameText.Get("warehouse.less", "− Quantity"), () => { shopQuantity--; Render(); }, shopQuantity > 1),
-                new Command(GameText.Get("warehouse.more", "+ Quantity"), () => { shopQuantity++; Render(); }, shopQuantity < CargoStack.MaximumStoredQuantity), Back());
+                new Command(GameText.Get("warehouse.more", "+ Quantity"), () => { shopQuantity++; Render(); }, shopQuantity < CargoStack.MaximumStoredQuantity),
+                new Command(GameText.Get("shop.buyBadge", "購買替身名牌"), ConfirmBadgePurchase,
+                    progress.credits >= catalog.Balance(GearKind.SubstituteBadge).creditValue), Back());
+        }
+
+        private void ConfirmBadgePurchase()
+        {
+            int price = ItemCatalog.Current.Balance(GearKind.SubstituteBadge).creditValue;
+            Confirm(GameText.Get("shop.confirmBadge", "花 {0} Zenn 購買替身名牌並存入倉庫？", price),
+                () => Apply(CampaignRules.BuySubstituteBadge, GameText.Get("shop.bought", "Purchase saved."), Page.Shop));
+        }
+
+        private void RenderSupplyBlueprints()
+        {
+            ItemCatalog catalog = ItemCatalog.Current;
+            CargoKind[] recipes = catalog.CraftableSupplies().ToArray();
+            if (recipes.Length == 0)
+            {
+                Show("製作消耗道具", "目前沒有配方。", Back());
+                return;
+            }
+            CargoKind selected = supplyRecipe.HasValue && recipes.Contains(supplyRecipe.Value) ? supplyRecipe.Value : recipes[0];
+            var entries = recipes.Select(kind => new ItemListView.Entry(CargoStack.MaterialName(kind),
+                $"×{catalog.CraftedQuantity(kind)}", catalog.Icon(kind))).ToArray();
+            itemList.Show("消耗道具配方", entries, Array.IndexOf(recipes, selected), index =>
+            {
+                if (recipes[index] == selected)
+                    return;
+                supplyRecipe = recipes[index];
+                Render();
+            }, true);
+            ItemCatalog.CraftRecipe recipe = catalog.Recipe(selected);
+            string materials = string.Join("\n", recipe.Requirements(false).Select(requirement =>
+            {
+                string source = catalog.MaterialSource(requirement.kind);
+                return $"{CargoStack.MaterialName(requirement.kind)} {progress.MaterialQuantity(requirement.kind)}/{requirement.quantity}" +
+                    (source.Length > 0 ? $" · {source}" : "");
+            }));
+            string product = $"{CargoStack.MaterialName(selected)} ×{catalog.CraftedQuantity(selected)}";
+            Show(product, materials, new Command("製作並存入倉庫",
+                () => Apply(p => CampaignRules.CraftSupply(p, selected), "已製作並存入倉庫。", Page.WorkshopSupplies),
+                CampaignRules.CanCraft(progress, recipe, false)), Back());
         }
 
         private void ConfirmPurchase(CargoKind item, long total, bool toPack)

@@ -13,8 +13,19 @@ MonoBehaviour:
   m_Name: Equipment
   m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
   district: 3
-  ground: {fileID: 11400000, guid: cf690a277806a9b4ea5c8ef6eeab9e64, type: 2}
-  wall: {fileID: 11400000, guid: f23db5932811bbb4f9b0dac1a11e1d3a, type: 2}
+  ground: {fileID: 11400000, guid: a579effbc657cce418c81cfb085773d8, type: 2}
+  wall: {fileID: 11400000, guid: 6fe934b75b6276747928872ec430f13b, type: 2}
+  corridor: {fileID: 11400000, guid: ad67e4eae4553124b85de06387ec45fb, type: 2}
+  door: {fileID: 11400000, guid: 3dfca836f019e2745a5b8d2f28a2bc81, type: 2}
+  prop: {fileID: 11400000, guid: 6fe934b75b6276747928872ec430f13b, type: 2}
+  requireThemedTiles: 1
+  districtOnlyTiles:
+  - {fileID: 11400000, guid: a579effbc657cce418c81cfb085773d8, type: 2}
+  - {fileID: 11400000, guid: ad67e4eae4553124b85de06387ec45fb, type: 2}
+  - {fileID: 11400000, guid: 6fe934b75b6276747928872ec430f13b, type: 2}
+  - {fileID: 11400000, guid: 3dfca836f019e2745a5b8d2f28a2bc81, type: 2}
+  groundTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 1, g: 1, b: 1, a: 1}
   floors:
   - maximumSize: {x: 33, y: 25}
     rooms:
@@ -101,9 +112,15 @@ MonoBehaviour:
         cell: {x: 5, y: 3}
       - kind: 11
         cell: {x: 5, y: 4}
-      loot: []
+      loot:
+      - kind: 16
+        cell: {x: 6, y: 3}
+        quantity: 1
       ice: []
-      conveyor: []
+      conveyor:
+      - {x: 2, y: 2}
+      - {x: 3, y: 2}
+      - {x: 4, y: 2}
     - sign: Maintenance bay
       connectFrom: 0
       size: {x: 9, y: 8}
@@ -119,6 +136,9 @@ MonoBehaviour:
       enemies:
       - kind: 1
         cell: {x: 4, y: 3}
+        hardOnly: 0
+      - kind: 5
+        cell: {x: 3, y: 5}
         hardOnly: 0
       refuge:
         x: 0
@@ -221,35 +241,49 @@ MonoBehaviour:
       loot: []
       ice: []
       conveyor: []
-    - sign: Freight robot bay
+    - sign: "\u5831\u5EE2\u5206\u63C0\u4E3B\u6A5F"
       connectFrom: 0
       size: {x: 9, y: 8}
       ground: {fileID: 0}
       wall: {fileID: 0}
       door: {fileID: 0}
       prop: {fileID: 0}
-      template: {fileID: 0}
-      restyleTemplateGround: 0
-      bossRoom: 0
-      entrances: []
+      template: {fileID: 3100577377130514358, guid: febb83d4d11e96b499438873de567afd, type: 3}
+      restyleTemplateGround: 1
+      bossRoom: 1
+      entrances:
+      - {x: 0, y: 4}
       obstacles: []
       enemies:
+      - kind: 6
+        cell: {x: 4, y: 3}
+        hardOnly: 0
       refuge:
         x: 0
         y: 0
         width: 0
         height: 0
-      markers: []
+      markers:
+      - kind: 5
+        cell: {x: 3, y: 4}
+      - kind: 6
+        cell: {x: 2, y: 4}
+      - kind: 7
+        cell: {x: 3, y: 5}
       loot: []
       ice: []
-      conveyor: []
+      conveyor:
+      - {x: 2, y: 4}
+      - {x: 3, y: 4}
+      - {x: 4, y: 4}
+      - {x: 5, y: 4}
     extraConnections: 0
     ground: {fileID: 0}
     wall: {fileID: 0}
     corridor: {fileID: 0}
     door: {fileID: 0}
     prop: {fileID: 0}
-    exitInBossRoom: 0
+    exitInBossRoom: 1
     shop:
       enabled: 0
       attendant: 0

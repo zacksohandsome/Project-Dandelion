@@ -28,7 +28,7 @@ namespace Dandelion.Campaign
         };
 
         private bool ShowsItemList => !title && progress != null && itemList != null &&
-            page is Page.Warehouse or Page.Insurance or Page.WorkshopBlueprints or Page.WorkshopUpgrade or Page.AbandonConfirm or Page.Shop;
+            page is Page.Warehouse or Page.Insurance or Page.WorkshopBlueprints or Page.WorkshopSupplies or Page.WorkshopUpgrade or Page.AbandonConfirm or Page.Shop;
 
         private string GearPlacement(Gear gear) => IsEquipped(gear) ? GameText.Ui("Equipped") :
             GameText.Get(progress.GearPacked(gear.id) ? "warehouse.packed" : "warehouse.inStorage",

@@ -58,6 +58,7 @@ namespace Dandelion.Campaign
                 Page.Workshop => new[]
                 {
                     new Command("Craft equipment", () => Navigate(Page.WorkshopBlueprints)),
+                    new Command("製作消耗道具", () => Navigate(Page.WorkshopSupplies)),
                     new Command("Upgrade equipment", () => Navigate(Page.WorkshopUpgrade)), Back()
                 },
                 Page.Insurance => new[] { Entry("insurance", "View insurance", Page.Insurance), Back() },

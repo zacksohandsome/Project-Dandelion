@@ -101,7 +101,7 @@ namespace Dandelion.Expedition
         {
             get
             {
-                if (!State.bossDefeated || State.bossToolTaken)
+                if (State.layoutRevision == 2 || !State.bossDefeated || State.bossToolTaken)
                     return null;
                 foreach (EnemyProgress enemy in Current.enemies)
                 {
@@ -129,7 +129,7 @@ namespace Dandelion.Expedition
                 district = district,
                 itemEffectsRevision = 1,
                 researchFormula = district == CargoDistrict.Trial ? ResearchFormula.GlideTonic :
-                    ResearchSamples.Select(seed),
+                    generatedLayout != null ? ResearchSamples.Select(seed, district) : ResearchSamples.Select(seed),
                 layoutRevision = generatedLayout != null ? 2 : district != CargoDistrict.Trial && districtVariants.Length != 0 ? 1 : 0,
                 generatedLayout = generatedLayout,
                 health = loadout?.MaxHealth ?? ExpeditionState.MaximumHealth

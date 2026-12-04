@@ -1,0 +1,288 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23645b9b79878c569ecf3c441fa6e5e1, type: 3}
+  m_Name: AnomalyArchive
+  m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
+  district: 6
+  ground: {fileID: 11400000, guid: b1c2d6b5b9ab0e64f9febfff546e0c1e, type: 2}
+  wall: {fileID: 11400000, guid: 673a53c7e9f631544a4bbaead509b806, type: 2}
+  corridor: {fileID: 11400000, guid: 347edc19fcfff7a4d8ea86b32238b9d4, type: 2}
+  door: {fileID: 11400000, guid: 1b8dc5ae72530ec428f1dd9b272b6c9c, type: 2}
+  prop: {fileID: 11400000, guid: 673a53c7e9f631544a4bbaead509b806, type: 2}
+  requireThemedTiles: 1
+  districtOnlyTiles:
+  - {fileID: 11400000, guid: b1c2d6b5b9ab0e64f9febfff546e0c1e, type: 2}
+  - {fileID: 11400000, guid: 347edc19fcfff7a4d8ea86b32238b9d4, type: 2}
+  - {fileID: 11400000, guid: 673a53c7e9f631544a4bbaead509b806, type: 2}
+  - {fileID: 11400000, guid: 1b8dc5ae72530ec428f1dd9b272b6c9c, type: 2}
+  groundTint: {r: 1, g: 1, b: 1, a: 1}
+  wallTint: {r: 1, g: 1, b: 1, a: 1}
+  floors:
+  - maximumSize: {x: 33, y: 25}
+    rooms:
+    - sign: "\u5C01\u5B58\u5EAB\u5165\u53E3"
+      connectFrom: 0
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers:
+      - kind: 1
+        cell: {x: 1, y: 2}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: "\u5C01\u5B58\u5EAB\u88DC\u7D66\u7AD9"
+      connectFrom: 1
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 1
+        y: 1
+        width: 3
+        height: 3
+      markers:
+      - kind: 0
+        cell: {x: 2, y: 2}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: "\u5C01\u5B58\u6E05\u9EDE\u9593"
+      connectFrom: 0
+      size: {x: 7, y: 6}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers:
+      - kind: 2
+        cell: {x: 1, y: 1}
+      - kind: 5
+        cell: {x: 2, y: 2}
+      - kind: 6
+        cell: {x: 3, y: 2}
+      - kind: 7
+        cell: {x: 4, y: 2}
+      - kind: 8
+        cell: {x: 1, y: 3}
+      - kind: 9
+        cell: {x: 1, y: 4}
+      - kind: 10
+        cell: {x: 5, y: 3}
+      - kind: 11
+        cell: {x: 5, y: 4}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: "\u7570\u5E38\u9000\u8CA8\u8CA8\u67B6"
+      connectFrom: 0
+      size: {x: 9, y: 8}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies:
+      - kind: 10
+        cell: {x: 3, y: 3}
+        hardOnly: 0
+      - kind: 11
+        cell: {x: 5, y: 4}
+        hardOnly: 0
+      - kind: 12
+        cell: {x: 7, y: 5}
+        hardOnly: 0
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+      loot: []
+      ice: []
+      conveyor: []
+    extraConnections: 0
+    ground: {fileID: 0}
+    wall: {fileID: 0}
+    corridor: {fileID: 0}
+    door: {fileID: 0}
+    prop: {fileID: 0}
+    exitInBossRoom: 0
+    shop:
+      enabled: 1
+      attendant: 6
+      item: 9
+      quantity: 1
+      voucherPrice: 5
+      recovery: 3
+      additionalStock:
+      - district: 0
+        item: 17
+        quantity: 1
+        voucherCost: 2
+    enemyTotals: []
+    lootTotals: []
+  - maximumSize: {x: 33, y: 25}
+    rooms:
+    - sign: "\u5C01\u5B58\u5EAB\u5165\u53E3"
+      connectFrom: 0
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers:
+      - kind: 1
+        cell: {x: 1, y: 2}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: Upper passage
+      connectFrom: 0
+      size: {x: 6, y: 6}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: "\u5C01\u5B58\u5EAB\u88DC\u7D66\u7AD9"
+      connectFrom: 1
+      size: {x: 5, y: 5}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 0}
+      restyleTemplateGround: 0
+      bossRoom: 0
+      entrances: []
+      obstacles: []
+      enemies: []
+      refuge:
+        x: 1
+        y: 1
+        width: 3
+        height: 3
+      markers:
+      - kind: 0
+        cell: {x: 2, y: 2}
+      loot: []
+      ice: []
+      conveyor: []
+    - sign: "\u4E8C\u6B21\u9000\u8CA8\u6AC3"
+      connectFrom: 2
+      size: {x: 10, y: 9}
+      ground: {fileID: 0}
+      wall: {fileID: 0}
+      door: {fileID: 0}
+      prop: {fileID: 0}
+      template: {fileID: 4507308133705755105, guid: 449925e6d3b435841b018dc728bfc767, type: 3}
+      restyleTemplateGround: 1
+      bossRoom: 1
+      entrances:
+      - {x: 0, y: 4}
+      obstacles: []
+      enemies:
+      - kind: 13
+        cell: {x: 5, y: 4}
+        hardOnly: 0
+      refuge:
+        x: 0
+        y: 0
+        width: 0
+        height: 0
+      markers: []
+      loot: []
+      ice: []
+      conveyor: []
+    extraConnections: 0
+    ground: {fileID: 0}
+    wall: {fileID: 0}
+    corridor: {fileID: 0}
+    door: {fileID: 0}
+    prop: {fileID: 0}
+    exitInBossRoom: 1
+    shop:
+      enabled: 1
+      attendant: 6
+      item: 9
+      quantity: 1
+      voucherPrice: 5
+      recovery: 3
+      additionalStock:
+      - district: 0
+        item: 17
+        quantity: 1
+        voucherCost: 2
+    enemyTotals: []
+    lootTotals: []

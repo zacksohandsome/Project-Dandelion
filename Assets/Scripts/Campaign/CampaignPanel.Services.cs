@@ -44,7 +44,7 @@ namespace Dandelion.Campaign
             Page current = page == Page.Confirm ? confirmFrom : page;
             current = current switch
             {
-                Page.WorkshopBlueprints or Page.WorkshopRecipe or Page.WorkshopUpgrade => Page.Workshop,
+                Page.WorkshopBlueprints or Page.WorkshopRecipe or Page.WorkshopSupplies or Page.WorkshopUpgrade => Page.Workshop,
                 Page.Pockets or Page.Expansion => Page.Training,
                 Page.Service => servicePage,
                 Page.Warehouse when servicePage == Page.Departure => Page.Departure,

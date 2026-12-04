@@ -10,7 +10,7 @@ namespace Dandelion.Campaign
 {
     public sealed partial class CampaignPanel : MonoBehaviour
     {
-        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopRecipe, WorkshopUpgrade, Training, Pockets, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion }
+        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopRecipe, WorkshopUpgrade, Training, Pockets, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion, WorkshopSupplies }
 
         [SerializeField] private bool title;
         [SerializeField] private Text facility;
@@ -49,7 +49,7 @@ namespace Dandelion.Campaign
         private float detailsBottomEdge;
         private float detailsLeftAnchor;
         private float detailsLeftEdge;
-        private CargoDistrict district = CargoDistrict.Receiving;
+        private CargoDistrict district = CargoDistrict.LiveHolding;
         private ExpeditionDifficulty difficulty = ExpeditionDifficulty.Standard;
         private Gear craftedGear;
 
@@ -178,6 +178,7 @@ namespace Dandelion.Campaign
                 case Page.Warehouse: if (draftPackList != null) RenderStorage(); else RenderWarehouse(); break;
                 case Page.Insurance: RenderInsurance(); break;
                 case Page.WorkshopBlueprints: RenderBlueprints(); break;
+                case Page.WorkshopSupplies: RenderSupplyBlueprints(); break;
                 case Page.WorkshopRecipe: RenderWorkshopRecipe(); break;
                 case Page.WorkshopUpgrade: RenderWorkshopUpgrade(); break;
                 case Page.Training: RenderTraining(); break;
@@ -338,7 +339,7 @@ namespace Dandelion.Campaign
                 GameText.Ui(progress.HasCleared(district) ? "Cleared · available for another dispatch" : "Available");
             ShowDistrictPreview();
             Show("Dispatcher", $"{CargoDistricts.Name(district)} · {GameText.Ui(difficulty.ToString())}\n\n{availability}",
-                new Command("Switch district", () => { district = (CargoDistrict)((int)district % CargoDistricts.Count + 1); Render(); }),
+                new Command("Switch district", () => { district = CargoDistricts.NextMainline(district); Render(); }),
                 new Command("Switch difficulty", () => { difficulty = (ExpeditionDifficulty)(((int)difficulty + 1) % 3); Render(); }),
                 new Command(GameText.Get("service.startDispatch", "Start dispatch"), Depart, requirement == null),
                 Back());

@@ -41,19 +41,111 @@ MonoBehaviour:
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 0}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
   - kind: 1
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 0}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
   - kind: 2
     defense: 0
     evasion: 40
     behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 0}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
   - kind: 3
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 0}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
   - kind: 4
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 0}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
+  - kind: 5
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: 6b69da1e0608e224291f611a9813cb88, type: 3}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
+  - kind: 6
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: ee0e722f0217e464e9560be87484bbc8, type: 3}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
+  - kind: 7
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: 8f135427876fc4e41a6dde18f3405f21, type: 3}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
+  - kind: 8
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: 1fd1487d1b448e24a8fc2054fcde9cdf, type: 3}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
+  - kind: 9
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: ba42d3bc13d634445af70b9d82519c0d, type: 3}
+    warnLeft: {fileID: 21300000, guid: 3eb53904b05fcb04ab09af0c86ebfe8d, type: 3}
+    actLeft: {fileID: 21300000, guid: 71132e992bfbff743beb20400209c17d, type: 3}
+  - kind: 10
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: 55c6ebdf60b5a9446ada2ac228d00f8a, type: 3}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
+  - kind: 11
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: 922fe77320cb70340948f9c6ab86fe05, type: 3}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
+  - kind: 12
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: 1cdaa2cdda8cccf4296fa10086d26bb3, type: 3}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
+  - kind: 13
+    defense: 0
+    evasion: 0
+    behaviorOrder: 000000000100000002000000
+    resistances: []
+    idleSprite: {fileID: 21300000, guid: e097593ddaac0d847ad8065f3f9db719, type: 3}
+    warnLeft: {fileID: 0}
+    actLeft: {fileID: 0}
