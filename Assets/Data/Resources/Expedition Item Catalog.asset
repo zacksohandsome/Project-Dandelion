@@ -461,6 +461,494 @@ MonoBehaviour:
       boostSpecimens: 1
       materials: []
     effects: []
+  - kind: 13
+    icon: {fileID: 21300000, guid: 2e758710eb871bf49883a22f1ff6928a, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 1
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0.65
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 14
+    icon: {fileID: 21300000, guid: ae008331c87749b4c8ab74cd878e56d2, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 1
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0.4
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 15
+    icon: {fileID: 21300000, guid: 9e4a5e053effe5240baf2e3ddcb1171c, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 3
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 16
+    icon: {fileID: 21300000, guid: 16ef094e2e2199d4b8af064f58aa1fc4, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 1
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - id: 5f4393e7c018079d22968ac3878b7ad1
+      trigger: 4
+      condition: 2
+      effect: 2
+      strength: 0
+      rarityIncrease: 0
+      rankIncrease: 0
+      durationTurns: 0
+      refreshOnTrigger: 1
+      stackCap: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 3
+        strength: 1
+        chance: 100
+        turns: 2
+  - kind: 17
+    icon: {fileID: 21300000, guid: 556d4a4bcb7bc8149971dfd67eb4425e, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - id: d1456157efa8d8021b3570e05cc3dcfd
+      trigger: 5
+      condition: 0
+      effect: 2
+      strength: 0
+      rarityIncrease: 0
+      rankIncrease: 0
+      durationTurns: 0
+      refreshOnTrigger: 1
+      stackCap: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 5
+        strength: 25
+        chance: 100
+        turns: 2
+  - kind: 18
+    icon: {fileID: 21300000, guid: b9433af32cf834f43b9257e522a1855d, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 1
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 60
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 19
+    icon: {fileID: 21300000, guid: 52d6ef6f0e14d9049a56ee170d2a81c2, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 4
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 20
+    icon: {fileID: 21300000, guid: 30f3f58d3fbc37c4aa7194de437a4eb7, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 1
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 21
+    icon: {fileID: 21300000, guid: ed35a03ce7dfd7149889103c611e9edc, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 1
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 22
+    icon: {fileID: 21300000, guid: 9db358a36fa54934e899fb96a96466e0, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - id: a346ba17f213cc979ae118de48af75ec
+      trigger: 2
+      condition: 0
+      effect: 0
+      strength: 1
+      rarityIncrease: 0
+      rankIncrease: 0
+      durationTurns: 1
+      refreshOnTrigger: 1
+      stackCap: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 23
+    icon: {fileID: 21300000, guid: ca2e8cc426a7fa9438cb5712c961faa3, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - id: bde98a25531fb3b5476d568e405b55d2
+      trigger: 1
+      condition: 0
+      effect: 2
+      strength: 0
+      rarityIncrease: 0
+      rankIncrease: 0
+      durationTurns: 0
+      refreshOnTrigger: 1
+      stackCap: 1
+      status:
+        operation: 1
+        target: 0
+        kind: 1
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 24
+    icon: {fileID: 21300000, guid: 7884cd85da2a98e49aab96a052be7ca8, type: 3}
+    attackPattern: {fileID: 0}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 12
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 1
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
   cargo:
   - kind: 1
     icon: {fileID: 21300000, guid: 871c7e09f453601488040c3f99b4a149, type: 3}

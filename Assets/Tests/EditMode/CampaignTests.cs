@@ -281,6 +281,29 @@ namespace Dandelion.Tests
             Assert.That(crafted.specimens, Is.EqualTo(boosted ? 0 : 1));
         }
 
+        [TestCase(ExpeditionResult.Evacuated)]
+        [TestCase(ExpeditionResult.Defeated)]
+        public void BrokenBadgeIsRemovedEvenWhenItWasInsured(ExpeditionResult result)
+        {
+            string id = "qa-substitute-badge";
+            Change(progress =>
+            {
+                progress.warehouse.Add(new Gear { id = id, kind = GearKind.SubstituteBadge });
+                return true;
+            });
+            Change(progress => CampaignRules.SelectGear(progress, id, GearSlot.Charm));
+            Change(progress => CampaignRules.Insure(progress, id));
+            ExpeditionState run = Depart(out CampaignDispatchSave save);
+            run.loadout.charm = null;
+            run.destroyedBadgeId = id;
+            run.turn++;
+            run.result = result;
+            run.health = result == ExpeditionResult.Defeated ? 0 : 1;
+            Assert.That(save.Save(run), Is.True);
+            Assert.That(Read().FindGear(id), Is.Null);
+            Assert.That(save.Settlement.claims, Is.Zero);
+        }
+
         [Test]
         public void DistrictFirstClearsUnlockTheMainRouteAndTheBonusRequiresTheActualBossTool()
         {

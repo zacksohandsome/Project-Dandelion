@@ -261,7 +261,8 @@ namespace Dandelion.Campaign
             {
                 Gear gear = progress.FindGear(id);
                 if (gear != null && shown.Add(id))
-                    yield return (CargoStack.ForGear(gear), gear.insured ? DispatchLossOutcome.Insured : DispatchLossOutcome.Lost);
+                    yield return (CargoStack.ForGear(gear), gear.insured && state.destroyedBadgeId != id
+                        ? DispatchLossOutcome.Insured : DispatchLossOutcome.Lost);
             }
             foreach (Gear gear in state.loadout.AllGear())
                 if (shown.Add(gear.id))
