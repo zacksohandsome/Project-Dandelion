@@ -22,6 +22,7 @@ namespace Dandelion.Expedition
         private const string FeedbackPreference = "Dandelion.Expedition.FastFeedback";
         [SerializeField] private ItemListView logList;
         [SerializeField] private ExpeditionRecentLog recentLog;
+        [SerializeField] private Text chainMultiplier;
         [SerializeField] private Image historyItemIcon;
         [SerializeField] private Vector2 logMenuSize = new(760f, 550f);
         [SerializeField, Min(0f)] private float floorArrivalPause = .45f;
@@ -60,8 +61,16 @@ namespace Dandelion.Expedition
             for (int index = 0; index < events.Length; index++)
             {
                 ExpeditionEvent entry = events[index];
+                if (chainMultiplier != null && entry.multiplier > 1f)
+                {
+                    chainMultiplier.text = $"×{entry.multiplier:0.##}";
+                    chainMultiplier.canvasRenderer.SetAlpha(1f);
+                    chainMultiplier.gameObject.SetActive(true);
+                }
                 if (entry.warning != null)
                     board.PresentWarning(entry.actorIndex, entry.warning);
+                if (entry.cue == RoomCue.Plate && tuning != null)
+                    board.PresentSidePress(tuning.field.sidePressClosed);
                 PlayCueSound(entry);
                 if (entry.attackVisual != ExpeditionAttackVisual.None)
                 {
@@ -91,13 +100,30 @@ namespace Dandelion.Expedition
                         continue;
                     }
                 }
-                yield return PresentCue(board, entry);
+                if (entry.cue == RoomCue.Plate && index + 1 < events.Length &&
+                    events[index + 1].cue == RoomCue.Damage && events[index + 1].cell == entry.cell)
+                {
+                    ExpeditionEvent hit = events[++index];
+                    PlayCueSound(hit);
+                    yield return PresentCue(board, hit);
+                }
+                else
+                    yield return PresentCue(board, entry);
+                if (entry.cue == RoomCue.Plate && tuning != null)
+                    board.PresentSidePress(tuning.field.sidePressOpen);
                 if (entry.endsAttack && Time.unscaledTime < attackEnds)
                     yield return new WaitForSecondsRealtime(attackEnds - Time.unscaledTime);
             }
 
             if (board != turns.Board && floorArrivalPause > 0f)
                 yield return new WaitForSecondsRealtime(floorArrivalPause);
+            if (chainMultiplier != null && chainMultiplier.gameObject.activeSelf)
+            {
+                float fade = fastFeedback ? .08f : .22f;
+                chainMultiplier.CrossFadeAlpha(0f, fade, true);
+                yield return new WaitForSecondsRealtime(fade);
+                chainMultiplier.gameObject.SetActive(false);
+            }
             bool stoppedRoute = StopMousePathForWarning();
             feedbackPlayback = null;
             feedbackBoard = null;
@@ -303,7 +329,7 @@ namespace Dandelion.Expedition
             text.color = entry.damage > 0 ? new Color(1f, .60f, .40f) : new Color(.74f, .94f, .93f);
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
-            text.text = entry.damage > 0 ? $"−{entry.damage}  ×{entry.multiplier:0.##}" : entry.DisplayLabel;
+            text.text = entry.damage > 0 ? $"−{entry.damage}" : entry.cue == RoomCue.Damage ? "" : entry.DisplayLabel;
             var outline = feedbackPulse.AddComponent<Outline>();
             outline.effectColor = new Color(.04f, .05f, .07f, .9f);
             outline.effectDistance = new Vector2(1.3f, -1.3f);
@@ -321,9 +347,13 @@ namespace Dandelion.Expedition
         {
             if (feedbackPlayback != null)
                 StopCoroutine(feedbackPlayback);
+            if (feedbackBoard != null && tuning != null)
+                feedbackBoard.PresentSidePress(tuning.field.sidePressOpen);
             feedbackPlayback = null;
             feedbackBoard = null;
             RemovePulse();
+            if (chainMultiplier != null)
+                chainMultiplier.gameObject.SetActive(false);
         }
 
         private bool UpdateLogInput(Keyboard keyboard)

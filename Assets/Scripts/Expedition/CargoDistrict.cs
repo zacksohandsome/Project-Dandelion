@@ -12,6 +12,12 @@ namespace Dandelion.Expedition
         public static CargoDistrict NextMainline(CargoDistrict current) =>
             Mainline[(System.Array.IndexOf(Mainline, current) + 1) % Mainline.Length];
 
+        public static CargoDistrict? AdjacentMainline(CargoDistrict current, int step)
+        {
+            int target = System.Array.IndexOf(Mainline, current) + step;
+            return target >= 0 && target < Mainline.Length ? Mainline[target] : null;
+        }
+
         public static bool IsMainline(CargoDistrict district) => System.Array.IndexOf(Mainline, district) >= 0;
 
         public static string Name(CargoDistrict district) => GameText.Ui(district switch

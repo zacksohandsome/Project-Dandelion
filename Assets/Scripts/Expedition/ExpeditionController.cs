@@ -146,6 +146,8 @@ namespace Dandelion.Expedition
                 RefreshMenu();
             else if (fieldPanel == FieldPanel.Interactions)
                 RenderInteractions();
+            else if (fieldPanel == FieldPanel.PickupReplacement)
+                RenderPickupReplacement();
             else if (fieldPanel == FieldPanel.Sign)
                 RenderSign();
             else if (fieldPanel == FieldPanel.Shortcuts)
@@ -156,6 +158,8 @@ namespace Dandelion.Expedition
                 RenderControls();
             else if (fieldPanel == FieldPanel.EnemyDetails)
                 RenderEnemyDetails();
+            else if (fieldPanel == FieldPanel.PlayerDetails)
+                RenderPlayerDetails();
             else if (map != null)
             {
                 CloseMap();
@@ -171,6 +175,8 @@ namespace Dandelion.Expedition
             Keyboard keyboard = Keyboard.current;
             if (!Application.isFocused || feedbackBoard != null)
                 return;
+            if (ViewingSupplies)
+                RefreshSupplyHint();
             if (keyboard == null)
             {
                 if (CanActWithMouse() && !UpdatePointer())
@@ -215,6 +221,11 @@ namespace Dandelion.Expedition
             if (cargoOpen)
             {
                 UpdateCargo(keyboard);
+                return;
+            }
+            if (keyboard.cKey.wasPressedThisFrame)
+            {
+                OpenPlayerDetails();
                 return;
             }
             if (UpdatePointer())
@@ -352,12 +363,13 @@ namespace Dandelion.Expedition
             ApplyPlayerAction(action, offset);
         }
 
-        private void ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1)
+        private void ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1,
+            (FieldCargoSlot Slot, int Index)? replacement = null)
         {
             if (pendingSave || inMenu || feedbackBoard != null)
                 return;
             ExpeditionBoard previousBoard = turns.Board;
-            if (!turns.Act(action, offset, interaction, pickupIndex))
+            if (!turns.Act(action, offset, interaction, pickupIndex, replacement))
             {
                 if (!string.IsNullOrEmpty(turns.Message))
                 {
@@ -555,6 +567,8 @@ namespace Dandelion.Expedition
                 mousePath, aimed ? null : turns.HeavyPressArea(), turns.MechanismTargets(mechanismInspection),
                 showSafeArea: turns.UsesSafeAreas, trapWarning: turns.PendingTrapWarning());
             turns.Board.PresentTerrain(turns.Ice, turns.Conveyor, turns.Current.conveyorReversed);
+            if (tuning != null)
+                turns.Board.PresentSidePress(tuning.field.sidePressOpen);
             DrawCurrentAim();
             RefreshGroundBags();
             RefreshStatusStrips();
@@ -601,6 +615,8 @@ namespace Dandelion.Expedition
 
         private string ContextHint(ExpeditionState state)
         {
+            if (!turns.Current.enteredBossArea && turns.Board.AtOneWayEntrance(state.player))
+                return GameText.Get("field.oneWayEntrance", "One-way gate ahead. You cannot return after entering.");
             if (turns.RecentHeavyPress is ExpeditionEvent press)
                 return press.DisplayLabel;
             if (turns.CanActivateHeavyPress)
@@ -614,10 +630,7 @@ namespace Dandelion.Expedition
             if (turns.BossReward is Vector2Int reward && GridGeometry.Distance(reward, state.player) <= 1)
                 return "The salvage tool is on the boss's last tile. Stand there and press E to recover it.";
             if (turns.Board.Shop == state.player)
-                return GameText.Get("supply.fieldHint", "{0}: E to view {1} ({2} vouchers).",
-                    GameText.Ui(CargoDistricts.Attendant(state.district)), turns.SupplyName, turns.SupplyVoucherCost);
-            if (turns.Board.HasBossArea && !turns.Current.enteredBossArea)
-                return "The boss gate is one-way. The final exit works while the boss is alive.";
+                return GameText.Get("supply.browseHint", "{0}: E to view supplies.", GameText.Ui(CargoDistricts.Attendant(state.district)));
             if (state.hasTrialDrink)
                 return GameText.Get("field.trialReady", "Trial drink ready · {0}.", turns.TrialOffer);
             return !state.OnFinalFloor ? GameText.Get("field.findBagOrLift", "Look for loot bags. The green marker is the lift.") :

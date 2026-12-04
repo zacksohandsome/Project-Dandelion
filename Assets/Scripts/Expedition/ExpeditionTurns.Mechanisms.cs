@@ -42,11 +42,11 @@ namespace Dandelion.Expedition
                     "Clip trap · Triggers once when stepped on by either side. {0}",
                     ItemEffectText.Describe(ItemCatalog.Current.Effects(CargoKind.ClipTrap))), cell);
             if (Mechanisms != null && Board.CrateSwitch == cell && Board.DropPlate is Vector2Int drop)
-                return new MechanismInspection(GameText.Get("field.inspectCrateSwitch",
-                    "Pressure switch · A step or crate drops the linked plate for {0} base damage.", FieldBalance.dropPlateDamage), drop);
+                return new MechanismInspection(GameText.Get("field.inspectSidePressSwitch",
+                    "Pressure switch · A step or crate closes the linked side press for {0} base damage.", FieldBalance.dropPlateDamage), drop);
             if (Mechanisms != null && Board.DropPlate == cell)
-                return new MechanismInspection(GameText.Get("field.inspectDropPlate",
-                    "Drop plate · The linked switch drops it onto this tile for {0} base damage.", FieldBalance.dropPlateDamage), cell);
+                return new MechanismInspection(GameText.Get("field.inspectSidePress",
+                    "Side press · The linked switch closes both jaws on this tile for {0} base damage.", FieldBalance.dropPlateDamage), cell);
             if (Board.HeavySwitch == cell)
                 return Current.heavyPressUsed
                     ? new MechanismInspection(GameText.Get("field.pressSpent", "Heavy press · Already activated."), null)
@@ -132,6 +132,13 @@ namespace Dandelion.Expedition
                 Message = "The backpack is full.";
                 return false;
             }
+            MarkFieldSupplyTaken(item);
+            var change = new ExpeditionItemChange(item, quantity);
+            return PickedUp(change.Description, change);
+        }
+
+        private void MarkFieldSupplyTaken(CargoKind item)
+        {
             switch (item)
             {
                 case CargoKind.CounterfeitRecoveryPotion: Mechanisms.decoyTaken = true; break;
@@ -139,8 +146,6 @@ namespace Dandelion.Expedition
                 case CargoKind.DullingPowder: Mechanisms.powderTaken = true; break;
                 case CargoKind.ClipTrap: Mechanisms.supplyTaken = true; break;
             }
-            var change = new ExpeditionItemChange(item, quantity);
-            return PickedUp(change.Description, change);
         }
 
         public bool CanPlaceTrapAt(Vector2Int target)
@@ -238,9 +243,9 @@ namespace Dandelion.Expedition
                 chain.firedSwitch = true;
                 TriggerGearEffects(GearEffectTrigger.SwitchFired);
                 Emit(RoomCue.Switch, cell, "Switch pressed");
-                Emit(RoomCue.Plate, plate, "Drop plate released");
-                Message = "Switch pressed. The drop plate fired.";
-                DamageAt(plate, FieldBalance.dropPlateDamage, depth + 1, "Drop plate");
+                Emit(RoomCue.Plate, plate, "Side press closed", multiplier: ChainMultiplier(depth + 1));
+                Message = GameText.Get("field.sidePressFired", "Switch pressed. The side press closed.");
+                DamageAt(plate, FieldBalance.dropPlateDamage, depth + 1, "Side press");
             }
             if (Current.Traps.Remove(cell))
             {

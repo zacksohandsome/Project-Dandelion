@@ -152,6 +152,7 @@ namespace Dandelion.Expedition
     public sealed class ExpeditionLoadout
     {
         public const int InitialCapacity = 6;
+        public const int MaximumTrainingRank = 20;
 
         [SerializeReference] public Gear weapon;
         [SerializeReference] public Gear armor;
@@ -167,7 +168,8 @@ namespace Dandelion.Expedition
         public int attackRank;
         public int healthRank;
 
-        public int Attack => (weapon?.Attack ?? 1) + (armor?.Attack ?? 0) + (charm?.Attack ?? 0) + attackRank;
+        public int Attack => (weapon?.Attack ?? 1) + (armor?.Attack ?? 0) + (charm?.Attack ?? 0) +
+            attackRank * ItemCatalog.Current.Economy.attackTrainingGain;
         public AttackPattern ResolveAttackPattern(AttackPattern fallback)
         {
             AttackPattern pattern = weapon != null ? ItemCatalog.Current.Pattern(weapon.kind) : null;
@@ -176,46 +178,70 @@ namespace Dandelion.Expedition
         public int Defense => (weapon?.Defense ?? 0) + (armor?.Defense ?? 0) + (charm?.Defense ?? 0);
         public float Mitigation(bool environment) => Mathf.Clamp01((weapon?.Mitigation(environment) ?? 0f) +
             (armor?.Mitigation(environment) ?? 0f) + (charm?.Mitigation(environment) ?? 0f));
-        public int MaxHealth => ExpeditionState.MaximumHealth + (weapon?.Health ?? 0) + (armor?.Health ?? 0) + (charm?.Health ?? 0) + healthRank;
+        public int MaxHealth => ExpeditionState.MaximumHealth + (weapon?.Health ?? 0) + (armor?.Health ?? 0) + (charm?.Health ?? 0) +
+            healthRank * ItemCatalog.Current.Economy.healthTrainingGain;
 
         public bool AddMaterial(CargoKind kind, int count)
         {
-            if (kind == CargoKind.Gear || !Enum.IsDefined(typeof(CargoKind), kind) || count <= 0 || count > CargoStack.MaximumStoredQuantity)
+            if (!ValidMaterialQuantity(kind, count) || MaterialRoom(kind) < count)
                 return false;
-            int limit = ItemCatalog.Current.StackLimit(kind);
-            if (kind == CargoKind.ClipTrap && trapPocketUnlocked && AddToPocket(ref trapPocket, kind, count, limit))
-                return true;
-            if (kind == CargoKind.DullingPowder && supplyPocketUnlocked && AddToPocket(ref supplyPocket, kind, count, limit))
-                return true;
-            foreach (CargoStack item in pack)
-            {
-                if (item.kind != kind || item.quantity + count > limit)
-                    continue;
-                item.quantity += count;
-                return true;
-            }
-            if (pack.Count + (count - 1) / limit + 1 > capacity)
-                return false;
-            while (count > 0)
-            {
-                int amount = Mathf.Min(count, limit);
-                pack.Add(new CargoStack { kind = kind, quantity = amount });
-                count -= amount;
-            }
+            PackMaterial(kind, count);
             return true;
         }
 
-        private static bool AddToPocket(ref CargoStack pocket, CargoKind kind, int count, int limit)
+        private static bool ValidMaterialQuantity(CargoKind kind, int count) =>
+            kind != CargoKind.Gear && Enum.IsDefined(typeof(CargoKind), kind) && count is > 0 and <= CargoStack.MaximumStoredQuantity;
+
+        internal int MaterialRoom(CargoKind kind)
         {
-            if ((pocket?.quantity ?? 0) + count > limit)
-                return false;
-            if (pocket == null)
+            int limit = ItemCatalog.Current.StackLimit(kind);
+            int room = (capacity - pack.Count) * limit;
+            if (kind == CargoKind.ClipTrap && trapPocketUnlocked)
+                room += StackRoom(trapPocket, kind, limit);
+            if (supplyPocketUnlocked && FieldConsumable.FitsSupplyPocket(kind))
+                room += StackRoom(supplyPocket, kind, limit);
+            foreach (CargoStack item in pack)
+                if (item.kind == kind)
+                    room += StackRoom(item, kind, limit);
+            return room;
+        }
+
+        internal int PackMaterial(CargoKind kind, int count)
+        {
+            if (!ValidMaterialQuantity(kind, count))
+                return 0;
+            int remaining = count;
+            int limit = ItemCatalog.Current.StackLimit(kind);
+            if (kind == CargoKind.ClipTrap && trapPocketUnlocked)
+                remaining -= FillStack(ref trapPocket, kind, remaining, limit);
+            if (supplyPocketUnlocked && FieldConsumable.FitsSupplyPocket(kind))
+                remaining -= FillStack(ref supplyPocket, kind, remaining, limit);
+            foreach (CargoStack item in pack)
             {
-                pocket = new CargoStack { kind = kind, quantity = count };
-                return true;
+                int amount = Mathf.Min(remaining, StackRoom(item, kind, limit));
+                item.quantity += amount;
+                remaining -= amount;
             }
-            pocket.quantity += count;
-            return true;
+            while (remaining > 0 && pack.Count < capacity)
+            {
+                int amount = Mathf.Min(remaining, limit);
+                pack.Add(new CargoStack { kind = kind, quantity = amount });
+                remaining -= amount;
+            }
+            return count - remaining;
+        }
+
+        private static int StackRoom(CargoStack stack, CargoKind kind, int limit) =>
+            stack == null ? limit : stack.kind == kind ? Mathf.Max(0, limit - stack.quantity) : 0;
+
+        private static int FillStack(ref CargoStack stack, CargoKind kind, int count, int limit)
+        {
+            int amount = Mathf.Min(count, StackRoom(stack, kind, limit));
+            if (amount == 0)
+                return 0;
+            stack ??= new CargoStack { kind = kind };
+            stack.quantity += amount;
+            return amount;
         }
 
         public bool HasMaterial(CargoKind kind) =>
@@ -342,11 +368,11 @@ namespace Dandelion.Expedition
 
         public bool IsValid()
         {
-            if (capacity is < InitialCapacity or > 12 || attackRank is < 0 or > 3 || healthRank is < 0 or > 3 ||
+            if (capacity is < InitialCapacity or > 12 || attackRank is < 0 or > MaximumTrainingRank || healthRank is < 0 or > MaximumTrainingRank ||
                 pack == null || pack.Count > capacity || (!retainUnlocked && retained != null) ||
                 (retained != null && !retained.IsValid()) ||
                 !ValidPocket(trapPocket, trapPocketUnlocked, CargoKind.ClipTrap) ||
-                !ValidPocket(supplyPocket, supplyPocketUnlocked, CargoKind.DullingPowder) ||
+                (supplyPocket != null && (!supplyPocketUnlocked || !FieldConsumable.FitsSupplyPocket(supplyPocket.kind) || !supplyPocket.IsValid())) ||
                 (weapon != null && weapon.Slot != GearSlot.Weapon) || (armor != null && armor.Slot != GearSlot.Armor) ||
                 (charm != null && charm.Slot != GearSlot.Charm))
                 return false;

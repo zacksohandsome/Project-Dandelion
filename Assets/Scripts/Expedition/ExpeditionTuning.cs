@@ -32,6 +32,10 @@ namespace Dandelion.Expedition
         [Min(1)] public int heavyPressDamage = 3;
         [Min(1)] public int heavyPressRange = 3;
         [Min(1)] public int dropPlateDamage = 3;
+        public Sprite sidePressOpen;
+        public Sprite sidePressClosed;
+        [Min(1)] public int freezerBreathDamage = 4;
+        [Min(1)] public int sortingPulseDamage = 3;
         [Min(0)] public float chainIncreasePerLink = .25f;
         [Min(1)] public float chainMultiplierCap = 2f;
     }
@@ -49,6 +53,8 @@ namespace Dandelion.Expedition
     public sealed class EnemyTuning
     {
         public EnemyKind kind;
+        [Tooltip("Zero uses the original enemy health. This value applies to newly generated floors.")]
+        [Min(0)] public int health;
         [Min(0)] public int defense;
         [Range(0, 50)] public int evasion;
         public EnemyBehavior[] behaviorOrder = { EnemyBehavior.Strike, EnemyBehavior.Pursue, EnemyBehavior.Patrol };

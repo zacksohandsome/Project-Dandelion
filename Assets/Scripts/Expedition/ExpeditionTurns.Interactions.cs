@@ -160,7 +160,7 @@ namespace Dandelion.Expedition
             ExpeditionInteraction.EncounterLoot => "Pack encounter material",
             ExpeditionInteraction.GroundCargo => GameText.Get("field.collectGroundCargo", "Pick up ground cargo"),
             ExpeditionInteraction.HeavyPress => GameText.Get("field.activatePress", "Activate heavy press"),
-            ExpeditionInteraction.Trade => GameText.Get("supply.offer", "{0} · {1} vouchers", SupplyName, SupplyVoucherCost),
+            ExpeditionInteraction.Trade => GameText.Get("service.viewSupplies", "View supplies"),
             _ => GameText.Get("service.talkResearcher", "Talk to researcher")
         });
 
@@ -172,7 +172,7 @@ namespace Dandelion.Expedition
             return pickupIndex < offers.Length && selection == offers[pickupIndex].Kind;
         }
 
-        private bool Interact(ExpeditionInteraction? selection, int pickupIndex)
+        private bool Interact(ExpeditionInteraction? selection, int pickupIndex, (FieldCargoSlot Slot, int Index)? replacement)
         {
             if (pickupIndex >= 0)
             {
@@ -180,12 +180,9 @@ namespace Dandelion.Expedition
                 if (pickupIndex >= offers.Length || !selection.HasValue || offers[pickupIndex].Kind != selection.Value)
                     return false;
                 FieldPickup offer = offers[pickupIndex];
-                return offer.Kind switch
-                {
-                    ExpeditionInteraction.GroundCargo => CollectGroundCargo(offer.Dropped),
-                    ExpeditionInteraction.EncounterLoot => CollectLoot(offer.Enemy),
-                    _ => ExecuteInteraction(offer.Kind),
-                };
+                return offer.Item.type is ExpeditionItemType.Material or ExpeditionItemType.Gear && State.loadout != null
+                    ? CollectOfferedCargo(offer, replacement)
+                    : offer.Kind == ExpeditionInteraction.GroundCargo ? CollectGroundCargo(offer.Dropped) : ExecuteInteraction(offer.Kind);
             }
             foreach (ExpeditionInteraction interaction in AvailableInteractions())
             {
@@ -314,8 +311,7 @@ namespace Dandelion.Expedition
             }
             State.vouchers -= cost;
             Current.tradedSupplies = true;
-            Recover(SupplyRecovery);
-            var phrase = new JournalPhrase(JournalPhraseKind.SupplyUsed, amount: SupplyRecovery);
+            var phrase = new JournalPhrase(JournalPhraseKind.SupplyHealthRecovered, amount: Recover(SupplyRecovery));
             return PickedUp(phrase.Present(""), phrase: phrase);
         }
 

@@ -15,14 +15,19 @@ namespace Dandelion.Expedition
             public readonly Sprite Icon;
             public readonly bool IsSection;
             public readonly bool RightNote;
+            public readonly Color? TextColor;
+            public readonly bool WrapLabel;
 
-            public Entry(string label, string note, Sprite icon, bool isSection = false, bool rightNote = false)
+            public Entry(string label, string note, Sprite icon, bool isSection = false, bool rightNote = false,
+                Color? textColor = null, bool wrapLabel = false)
             {
                 Label = label;
                 Note = note;
                 Icon = icon;
                 IsSection = isSection;
                 RightNote = rightNote;
+                TextColor = textColor;
+                WrapLabel = wrapLabel;
             }
         }
 
@@ -50,7 +55,8 @@ namespace Dandelion.Expedition
         {
             bool wasVisible = gameObject.activeSelf;
             gameObject.SetActive(true);
-            heading.text = title;
+            if (heading != null)
+                heading.text = title;
             count = entries.Count;
             for (int i = 0; i < count; i++)
             {

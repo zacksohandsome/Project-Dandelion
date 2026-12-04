@@ -217,7 +217,8 @@ namespace Dandelion.Expedition
             return index < layouts.Length ? layouts[index] : null;
         }
 
-        public bool Act(ExpeditionAction action, Vector2Int direction = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1)
+        public bool Act(ExpeditionAction action, Vector2Int direction = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1,
+            (FieldCargoSlot Slot, int Index)? replacement = null)
         {
             if (State.result != ExpeditionResult.Exploring)
                 return false;
@@ -240,16 +241,16 @@ namespace Dandelion.Expedition
                 _ => FieldConsumable.Cargo(action) is CargoKind kind && CanUseConsumable(kind, State.player + direction)
             };
             return PlayerOpportunity(() => ExecuteAction(action, canAttempt ? ConfusedDirection(action, direction) : direction,
-                adjacent, interaction, pickupIndex), canAttempt);
+                adjacent, interaction, pickupIndex, replacement), canAttempt);
         }
 
         private bool ExecuteAction(ExpeditionAction action, Vector2Int direction, bool adjacent,
-            ExpeditionInteraction? interaction, int pickupIndex) => action switch
+            ExpeditionInteraction? interaction, int pickupIndex, (FieldCargoSlot Slot, int Index)? replacement) => action switch
             {
                 ExpeditionAction.Move => adjacent && Walk(direction),
                 ExpeditionAction.Wait => Wait(),
                 ExpeditionAction.Attack => adjacent && Strike(direction),
-                ExpeditionAction.Interact => Interact(interaction, pickupIndex),
+                ExpeditionAction.Interact => Interact(interaction, pickupIndex, replacement),
                 ExpeditionAction.UseTrial => DrinkTrial(),
                 ExpeditionAction.UseRecoveryPotion => DrinkRecoveryPotion(CargoKind.RecoveryPotion),
                 ExpeditionAction.UseCounterfeitPotion => DrinkRecoveryPotion(CargoKind.CounterfeitRecoveryPotion),
@@ -533,7 +534,12 @@ namespace Dandelion.Expedition
             return true;
         }
 
-        private void Recover(int amount) => State.health = Mathf.Min(State.HealthLimit, State.health + amount);
+        private int Recover(int amount)
+        {
+            int before = State.health;
+            State.health = Mathf.Min(State.HealthLimit, before + amount);
+            return State.health - before;
+        }
 
         public bool CanActivateHeavyPress => Board.HeavySwitch == State.player && !Current.heavyPressUsed;
 
@@ -746,7 +752,8 @@ namespace Dandelion.Expedition
         {
             if (enemy.health == 0)
                 return;
-            enemy.health = Mathf.Max(0, enemy.health - damage);
+            damage = Mathf.Clamp(damage, 0, enemy.health);
+            enemy.health -= damage;
             ExpeditionEvent hit = Emit(RoomCue.Damage, enemy.position, "", damage, multiplier, motion: ActorMotion.Hurt, actorIndex: enemy.placement,
                 phrase: new JournalPhrase(JournalPhraseKind.Hit, JournalSubject.Text(source), JournalSubject.Enemy(enemy.kind)));
             hit.defeated = enemy.health == 0;
@@ -776,7 +783,8 @@ namespace Dandelion.Expedition
 
         private void ApplyHealthDamage(JournalSubject source, int damage, float multiplier)
         {
-            State.health = Mathf.Max(0, State.health - damage);
+            damage = Mathf.Clamp(damage, 0, State.health);
+            State.health -= damage;
             Emit(RoomCue.Damage, State.player, "", damage, multiplier, motion: ActorMotion.Hurt,
                 phrase: new JournalPhrase(JournalPhraseKind.Hit, source, JournalSubject.Text("You"))).playerHealth = State.health;
             Message = GameText.Get("field.playerHurt", "{0} hits you for {1} HP.", source.Name, damage);

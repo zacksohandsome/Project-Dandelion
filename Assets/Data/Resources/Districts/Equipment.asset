@@ -18,6 +18,7 @@ MonoBehaviour:
   corridor: {fileID: 11400000, guid: ad67e4eae4553124b85de06387ec45fb, type: 2}
   door: {fileID: 11400000, guid: 3dfca836f019e2745a5b8d2f28a2bc81, type: 2}
   prop: {fileID: 11400000, guid: 6fe934b75b6276747928872ec430f13b, type: 2}
+  terrain: {fileID: 11400000, guid: 3e47bb76aa867244f9ac30f6e1ec4be3, type: 2}
   requireThemedTiles: 1
   districtOnlyTiles:
   - {fileID: 11400000, guid: a579effbc657cce418c81cfb085773d8, type: 2}

@@ -3032,6 +3032,550 @@ MonoBehaviour:
     m_Key: workshop.noMaterials
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906213
+    m_Key: journal.healthRecovered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906214
+    m_Key: journal.supplyHealthRecovered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906215
+    m_Key: journal.consumableResult
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906216
+    m_Key: field.replaceCargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906217
+    m_Key: field.replaceSupplyPocket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906218
+    m_Key: field.pickupRemainder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906219
+    m_Key: supply.itemDetails
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906220
+    m_Key: supply.insufficient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906221
+    m_Key: supply.browseHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906222
+    m_Key: status.playerButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906223
+    m_Key: status.playerTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906224
+    m_Key: status.playerStats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906225
+    m_Key: status.temporaryHealth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906226
+    m_Key: status.chainMagnitude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906227
+    m_Key: status.gearUntilUsed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906228
+    m_Key: status.directDamage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906229
+    m_Key: status.terrainResistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906230
+    m_Key: status.echo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906231
+    m_Key: "field.inspectSidePressSwitch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906232
+    m_Key: "field.inspectSidePress"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906233
+    m_Key: "field.sidePressFired"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906234
+    m_Key: "Side press closed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906235
+    m_Key: "Side press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906236
+    m_Key: "field.oneWayEntrance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906237
+    m_Key: "map.evacuation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906238
+    m_Key: "map.lift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906239
+    m_Key: "map.terrainLegend"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906240
+    m_Key: "map.sidePress"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906241
+    m_Key: "dispatch.previous"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906242
+    m_Key: "dispatch.next"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906243
+    m_Key: "dispatch.liveIntroduction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906244
+    m_Key: "dispatch.equipmentIntroduction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906245
+    m_Key: "dispatch.coldIntroduction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906246
+    m_Key: "dispatch.anomalyIntroduction"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906247
+    m_Key: "workshop.missingQuantity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906248
+    m_Key: "training.ranks"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906249
+    m_Key: "shop.buyBadge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906250
+    m_Key: "shop.confirmBadge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906251
+    m_Key: "supply.stock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906252
+    m_Key: "status.regenerationMagnitude"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906253
+    m_Key: "gear.potionReady"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906254
+    m_Key: "gear.badgeReady"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906255
+    m_Key: "map.exitRoomMarked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906256
+    m_Key: "status.effectClear"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906257
+    m_Key: "field.usedSupply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906258
+    m_Key: "field.findEvacuation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906259
+    m_Key: "field.specialWarning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906260
+    m_Key: "field.repaired"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906261
+    m_Key: "gear.potionCleansed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906262
+    m_Key: "gear.armorBroke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906263
+    m_Key: "gear.badgeBroke"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906264
+    m_Key: "field.stampExists"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906265
+    m_Key: "field.stampPlaced"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906266
+    m_Key: "field.stampTriggered"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906267
+    m_Key: "field.regeneration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906268
+    m_Key: "field.repairInterrupted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906269
+    m_Key: "item.effect.healOverTime"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906270
+    m_Key: "item.effect.directDamage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906271
+    m_Key: "item.effect.investigate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906272
+    m_Key: "item.effect.revealExit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906273
+    m_Key: "item.effect.temporaryHealth"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906274
+    m_Key: "item.effect.directDamageChange"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906275
+    m_Key: "item.effect.terrainResistance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906276
+    m_Key: "item.effect.echoLocation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906277
+    m_Key: "gear.firstHitProtection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906278
+    m_Key: "gear.waitProtection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906279
+    m_Key: "gear.waitDetection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906280
+    m_Key: "gear.poisonResistance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906281
+    m_Key: "gear.extraVouchers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906282
+    m_Key: "gear.cleanseWithPotion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906283
+    m_Key: "gear.interceptLethalHit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906284
+    m_Key: "gear.trigger.escapedWarning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906285
+    m_Key: "Retry  [R]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906286
+    m_Key: "Save failed \u00b7 select Continue again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906287
+    m_Key: "The policy survives evacuation. A death claim consumes it. Retained cargo takes priority."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906288
+    m_Key: "A / B layout  \u2022  X difficulty  \u2022  Enter new run  \u2022  C continue  \u2022  P previous checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906289
+    m_Key: "Save failed. R retry this checkpoint  \u2022  Q return to the last saved turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906290
+    m_Key: "The dispatch checkpoint could not be loaded. Press Q to return to the depot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906295
+    m_Key: "\u88fd\u4f5c\u4e26\u5b58\u5165\u5009\u5eab"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906296
+    m_Key: "\u88fd\u4f5c\u6d88\u8017\u9053\u5177"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906297
+    m_Key: "field.cancelReplacement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906300
+    m_Key: "\u51b7\u93c8\u9000\u8ca8\u5009"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906301
+    m_Key: "\u7570\u5e38\u9000\u8ca8\u5c01\u5b58\u5eab"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906302
+    m_Key: "\u5148\u5f9e\u6545\u969c\u8a2d\u5099\u5340\u64a4\u96e2\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906303
+    m_Key: "\u5148\u5f9e\u51b7\u93c8\u9000\u8ca8\u5009\u64a4\u96e2\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906304
+    m_Key: "\u76ee\u524d\u6c92\u6709\u914d\u65b9\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906305
+    m_Key: "\u6d88\u8017\u9053\u5177\u914d\u65b9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906306
+    m_Key: "\u5df2\u88fd\u4f5c\u4e26\u5b58\u5165\u5009\u5eab\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906307
+    m_Key: "gear.SnowLeopardClaw.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906308
+    m_Key: "gear.JellyFoamNozzle.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906309
+    m_Key: "gear.LiveRecoveryNet.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906310
+    m_Key: "gear.ScrapBat.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906311
+    m_Key: "gear.OverdueStamp.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906312
+    m_Key: "gear.DualExtendingPole.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906313
+    m_Key: "gear.BubbleSuit.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906314
+    m_Key: "gear.StocktakeStatue.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906315
+    m_Key: "gear.OriginalBoxSuit.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906316
+    m_Key: "gear.ClearanceVest.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906317
+    m_Key: "gear.SidestepKneepads.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906318
+    m_Key: "gear.KimchiSuit.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906319
+    m_Key: "gear.OversizePlushSuit.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906320
+    m_Key: "gear.LittleJoy.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906321
+    m_Key: "gear.VoucherCase.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906322
+    m_Key: "gear.PunchCard.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906323
+    m_Key: "gear.HereCompass.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906324
+    m_Key: "gear.SubstituteBadge.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906325
+    m_Key: "cargo.LifelineTea.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906326
+    m_Key: "cargo.LikeNewSpray.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906327
+    m_Key: "cargo.ScreamingRabbitHerb.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906328
+    m_Key: "cargo.ComplaintTape.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906329
+    m_Key: "cargo.ExitLamp.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906330
+    m_Key: "cargo.OversizeWeight.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906331
+    m_Key: "cargo.BloatedHerring.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906332
+    m_Key: "cargo.SofteningPowder.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906333
+    m_Key: "cargo.StaticFoamBall.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906334
+    m_Key: "cargo.ChickenDown.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906335
+    m_Key: "cargo.GreaseproofFilm.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906336
+    m_Key: "cargo.InsulatingFilling.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906337
+    m_Key: "cargo.AnomalySeal.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906338
+    m_Key: "cargo.MisprintedReceipt.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906339
+    m_Key: "\u88dc\u7834\u7db2\u7dad\u4fee\u86db"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906340
+    m_Key: "\u5831\u5ee2\u5206\u63c0\u4e3b\u6a5f"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906341
+    m_Key: "\u8a66\u7a7f\u6d77\u8c79"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906342
+    m_Key: "\u51b7\u7b11\u8a71\u8ca9\u8ce3\u6a5f"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906343
+    m_Key: "\u51b0\u7bb1\u9580\u5927\u738b"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906344
+    m_Key: "\u9006\u5411\u758f\u6563\u71c8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906345
+    m_Key: "\u672a\u76e4\u9ede\u5c55\u793a\u5076"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906346
+    m_Key: "\u7121\u4eba\u7c3d\u6536\u4ef6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906347
+    m_Key: "\u4e8c\u6b21\u9000\u8ca8\u6ac3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906348
+    m_Key: "formula.BorrowedHeart.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906349
+    m_Key: "formula.MutualHarmJelly.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906350
+    m_Key: "formula.RebootTablet.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906351
+    m_Key: "formula.SourShellCandy.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906352
+    m_Key: "formula.FloorIsLavaCovers.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906353
+    m_Key: "formula.EchoCandy.name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906354
+    m_Key: "dispatch.missingDistrict"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

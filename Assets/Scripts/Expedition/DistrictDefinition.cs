@@ -19,6 +19,7 @@ namespace Dandelion.Expedition
         public TileBase door;
         [Tooltip("Optional blocking prop tile for obstacles specified by room coordinates.")]
         public TileBase prop;
+        public DistrictTerrain terrain;
         [Tooltip("When enabled the district must have explicit corridor, threshold and prop artwork.")]
         public bool requireThemedTiles;
         [Tooltip("Tiles reserved for this district. Tiles absent from all district-only lists can be shared.")]

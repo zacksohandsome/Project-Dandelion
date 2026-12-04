@@ -120,7 +120,8 @@ namespace Dandelion.Expedition
                     return false;
                 foreach (EnemyProgress enemy in progress.enemies)
                 {
-                    if (enemy == null || !Enum.IsDefined(typeof(EnemyKind), enemy.kind) || enemy.health < 0 || enemy.warning == null ||
+                    if (enemy == null || !Enum.IsDefined(typeof(EnemyKind), enemy.kind) || enemy.health < 0 || enemy.maxHealth < 0 ||
+                        (enemy.maxHealth > 0 && enemy.health > enemy.maxHealth) || enemy.warning == null ||
                         enemy.evasionPenalty is < 0 or > 50 || enemy.investigateUntil < 0 || !ExpeditionStatus.IsValidList(enemy.statuses))
                         return false;
                 }
@@ -201,6 +202,7 @@ namespace Dandelion.Expedition
         public int placement;
         public Vector2Int position;
         public int health;
+        public int maxHealth;
         public int room;
         public bool chasing;
         public Vector2Int lastSeen;
@@ -218,5 +220,6 @@ namespace Dandelion.Expedition
         public Vector2Int warningOrigin;
         public List<Vector2Int> warning = new();
         public List<ExpeditionStatus> statuses = new();
+        public int HealthLimit => maxHealth > 0 ? maxHealth : ExpeditionBoard.Health(kind);
     }
 }

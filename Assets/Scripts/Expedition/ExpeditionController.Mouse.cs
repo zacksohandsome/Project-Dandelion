@@ -64,6 +64,8 @@ namespace Dandelion.Expedition
             fieldButtons[7].onClick.AddListener(() => { if (pendingSave) SaveTurn(); else if (TrialMenuActive) StartMouseTrial(); });
             dialogButtons[0].onClick.AddListener(ConfirmFieldDialog);
             dialogButtons[1].onClick.AddListener(BackFieldDialog);
+            if (playerDetailsButton != null)
+                playerDetailsButton.onClick.AddListener(OpenPlayerDetails);
             if (signConfirm != null)
                 signConfirm.onClick.AddListener(ConfirmFieldDialog);
             for (int i = 0; i < shortcutButtons.Length; i++)
@@ -107,6 +109,11 @@ namespace Dandelion.Expedition
             SetFieldButton(6, ready && loaded, "mouse.shortcuts", "Shortcuts");
             SetFieldButton(7, pendingSave || (inMenu && returnToDepot == null), pendingSave ? "mouse.retry" : "mouse.start",
                 pendingSave ? "Retry save" : "Start / continue");
+            if (playerDetailsButton != null)
+            {
+                playerDetailsButton.gameObject.SetActive(ready);
+                LabelButton(playerDetailsButton, GameText.Get("status.playerButton", "Status [C]"));
+            }
             if (TrialMenuActive)
             {
                 SetFieldButton(0, true, "mouse.switchLayout", "Switch layout");
@@ -121,18 +128,30 @@ namespace Dandelion.Expedition
                 shortcutButtons[i].gameObject.SetActive(show);
                 if (!show)
                     continue;
-                LabelButton(shortcutButtons[i], $"{(setting && shortcutEditSlot == i ? "▸ " : "")}{i + 1} · {ShortcutCount(action)}");
+                int quantity = ShortcutCount(action);
+                LabelButton(shortcutButtons[i], $"{(setting && shortcutEditSlot == i ? "▸ " : "")}{i + 1} · x{quantity}");
                 ItemCatalog.ShowIcon(shortcutIcons[i], ShortcutIcon(action));
+                if (shortcutIcons[i] != null)
+                    shortcutIcons[i].color = new Color(1f, 1f, 1f, quantity == 0 ? .35f : 1f);
             }
             foreach (Button button in dialogButtons)
-                button.gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts or FieldPanel.Log or FieldPanel.Controls or FieldPanel.EnemyDetails);
-            dialogButtons[0].interactable = !fieldServiceDetails ||
-                interactionChoices[selectedInteraction].Kind != ExpeditionInteraction.Researcher || turns.TrialClaimBlock == null;
-            dialogButtons[0].gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts ||
+                button.gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts or FieldPanel.Log or FieldPanel.Controls or
+                    FieldPanel.EnemyDetails or FieldPanel.PlayerDetails or FieldPanel.PickupReplacement);
+            dialogButtons[0].interactable = ViewingSupplies ? turns.State.vouchers >= turns.SupplyVoucherCost :
+                !fieldServiceDetails || interactionChoices[selectedInteraction].Kind != ExpeditionInteraction.Researcher || turns.TrialClaimBlock == null;
+            if (supplyPrice != null)
+            {
+                supplyPrice.SetActive(ViewingSupplies);
+                if (ViewingSupplies)
+                    supplyPriceAmount.text = turns.SupplyVoucherCost.ToString();
+            }
+            dialogButtons[0].gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts or FieldPanel.PickupReplacement ||
                 (fieldPanel == FieldPanel.Sign && signConfirm == null));
             if (signConfirm != null)
                 signConfirm.gameObject.SetActive(fieldPanel == FieldPanel.Sign);
-            LabelButton(dialogButtons[1], fieldServiceDetails ? GameText.Get("service.back", "Back to service") : GameText.Get("mouse.close", "Close"));
+            string cancel = fieldPanel == FieldPanel.PickupReplacement ? GameText.Get("field.cancelReplacement", "Keep what fits") :
+                fieldServiceDetails ? GameText.Get("service.back", "Back to service") : GameText.Get("mouse.close", "Close");
+            LabelButton(dialogButtons[1], cancel);
         }
 
         private void SetFieldButton(int index, bool visible, string key, string fallback)
@@ -347,6 +366,7 @@ namespace Dandelion.Expedition
             switch (fieldPanel)
             {
                 case FieldPanel.Interactions: ConfirmInteraction(); break;
+                case FieldPanel.PickupReplacement: FinishPickup(true); break;
                 case FieldPanel.Sign: CloseFieldPanel(); Refresh(); break;
                 case FieldPanel.Shortcuts:
                     quickBindings[shortcutEditSlot] = shortcutEditChoice;

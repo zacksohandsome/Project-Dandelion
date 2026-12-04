@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Dandelion.Prototype;
+using UnityEngine;
 
 namespace Dandelion.Expedition
 {
@@ -139,34 +140,105 @@ namespace Dandelion.Expedition
             ExpeditionLoadout loadout = State.loadout;
             if (item == null || loadout == null)
                 return false;
-            ExpeditionItemChange change;
-            if (item.isFormula)
+            ExpeditionItemChange change = DropChange(item);
+            if (!item.isFormula)
+                return CollectOfferedCargo(new FieldPickup(ExpeditionInteraction.GroundCargo, change, item), null);
+            if (State.hasTrialDrink)
             {
-                if (State.hasTrialDrink)
-                {
-                    Message = "Already carrying a trial drink.";
-                    return false;
-                }
-                State.hasTrialDrink = true;
-                State.researchFormula = item.formula;
-                change = new ExpeditionItemChange(item.formula, 1);
+                Message = "Already carrying a trial drink.";
+                return false;
             }
-            else if (item.stack.gear != null)
-            {
-                if (!loadout.AddGear(item.stack.gear))
-                    return NoCargoSpace();
-                if (item.stack.gear.id == State.dispatchId + "-salvage")
-                    State.bossToolTaken = true;
-                change = new ExpeditionItemChange(item.stack.gear.kind);
-            }
-            else
-            {
-                if (!loadout.AddMaterial(item.stack.kind, item.stack.quantity))
-                    return NoCargoSpace();
-                change = new ExpeditionItemChange(item.stack.kind, item.stack.quantity);
-            }
+            State.hasTrialDrink = true;
+            State.researchFormula = item.formula;
             GroundItems.Remove(item);
             return PickedUp(change.Description, change);
+        }
+
+        internal int PickupRemainder(ExpeditionItemChange item)
+        {
+            ExpeditionLoadout loadout = State.loadout;
+            if (loadout == null)
+                return 0;
+            return item.type switch
+            {
+                ExpeditionItemType.Material => Mathf.Max(0, item.amount - loadout.MaterialRoom((CargoKind)item.itemId)),
+                ExpeditionItemType.Gear when loadout.pack.Count >= loadout.capacity => 1,
+                _ => 0
+            };
+        }
+
+        internal IEnumerable<(FieldCargoSlot Slot, int Index, CargoStack Cargo)> PickupReplacements(ExpeditionItemChange item)
+        {
+            ExpeditionLoadout loadout = State.loadout;
+            if (PickupRemainder(item) == 0)
+                yield break;
+            for (int index = 0; index < loadout.pack.Count; index++)
+                if (item.type == ExpeditionItemType.Gear || loadout.pack[index].kind != (CargoKind)item.itemId)
+                    yield return (FieldCargoSlot.Backpack, index, loadout.pack[index]);
+            if (item.type == ExpeditionItemType.Material && FieldConsumable.FitsSupplyPocket((CargoKind)item.itemId) &&
+                loadout.supplyPocketUnlocked && loadout.supplyPocket != null && loadout.supplyPocket.kind != (CargoKind)item.itemId)
+                yield return (FieldCargoSlot.SupplyPocket, 0, loadout.supplyPocket);
+        }
+
+        private bool CollectOfferedCargo(FieldPickup offer, (FieldCargoSlot Slot, int Index)? replacement)
+        {
+            ExpeditionLoadout loadout = State.loadout;
+            ExpeditionItemChange item = offer.Item;
+            if (replacement is { } target && !PickupReplacements(item).Any(option => (option.Slot, option.Index) == target))
+                return false;
+
+            Gear gear = item.type != ExpeditionItemType.Gear ? null : offer.Dropped?.stack.gear ?? new Gear
+            {
+                id = State.dispatchId + "-salvage",
+                kind = GearKind.SalvageTool,
+                rarity = GearRarity.Uncommon
+            };
+            CargoKind kind = (CargoKind)item.itemId;
+            int packed = gear != null ? (loadout.AddGear(gear) ? 1 : 0) : loadout.PackMaterial(kind, item.amount);
+            if (packed < item.amount && replacement is { } slot)
+            {
+                CargoStack removed = TakeCargo(loadout, slot.Slot, slot.Index);
+                GroundItems.Add(new GroundCargo { cell = State.player, stack = removed });
+                if (gear != null)
+                {
+                    loadout.AddGear(gear);
+                    packed = 1;
+                }
+                else
+                {
+                    int amount = Mathf.Min(item.amount - packed, ItemCatalog.Current.StackLimit(kind));
+                    var stack = new CargoStack { kind = kind, quantity = amount };
+                    if (slot.Slot == FieldCargoSlot.SupplyPocket)
+                        loadout.supplyPocket = stack;
+                    else
+                        loadout.pack.Insert(slot.Index, stack);
+                    packed += amount;
+                }
+            }
+            if (packed == 0)
+                return NoCargoSpace();
+
+            if (offer.Dropped != null)
+            {
+                if (packed == item.amount)
+                    GroundItems.Remove(offer.Dropped);
+                else
+                    offer.Dropped.stack.quantity -= packed;
+            }
+            else if (packed < item.amount)
+                GroundItems.Add(new GroundCargo { cell = State.player, stack = new CargoStack { kind = kind, quantity = item.amount - packed } });
+
+            switch (offer.Kind)
+            {
+                case ExpeditionInteraction.FieldSupply: MarkFieldSupplyTaken(kind); break;
+                case ExpeditionInteraction.Cloth: Current.clothTaken = true; break;
+                case ExpeditionInteraction.RegionalCargo: Current.specialtyTaken = true; break;
+                case ExpeditionInteraction.EncounterLoot: offer.Enemy.lootTaken = true; break;
+            }
+            if (gear?.id == State.dispatchId + "-salvage")
+                State.bossToolTaken = true;
+            item.amount = packed;
+            return PickedUp(item.Description, item);
         }
     }
 }

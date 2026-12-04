@@ -16,6 +16,8 @@ namespace Dandelion.Expedition
         private Action selected;
         private float defaultHeight;
         private Color defaultColor;
+        private Color defaultNoteColor;
+        private HorizontalWrapMode defaultLabelWrap;
         private (Vector2 Min, Vector2 Max, Vector2 Low, Vector2 High) nameLayout;
         private (Vector2 Min, Vector2 Max, Vector2 Low, Vector2 High) noteLayout;
         private TextAnchor nameAlignment;
@@ -26,6 +28,8 @@ namespace Dandelion.Expedition
         {
             defaultHeight = GetComponent<LayoutElement>().preferredHeight;
             defaultColor = itemName.color;
+            defaultNoteColor = note.color;
+            defaultLabelWrap = itemName.horizontalOverflow;
             nameLayout = Bounds(itemName.rectTransform);
             noteLayout = Bounds(note.rectTransform);
             nameAlignment = itemName.alignment;
@@ -39,8 +43,9 @@ namespace Dandelion.Expedition
             note.text = entry.Note;
             if (entry.RightNote)
             {
-                Place(itemName.rectTransform, (Vector2.zero, Vector2.one, new Vector2(56f, 3f), new Vector2(-112f, -3f)));
-                Place(note.rectTransform, (Vector2.right, Vector2.one, new Vector2(-107f, 3f), new Vector2(-13f, -3f)));
+                float noteWidth = entry.WrapLabel ? 128f : 107f;
+                Place(itemName.rectTransform, (Vector2.zero, Vector2.one, new Vector2(56f, 3f), new Vector2(-noteWidth - 5f, -3f)));
+                Place(note.rectTransform, (Vector2.right, Vector2.one, new Vector2(-noteWidth, 3f), new Vector2(-13f, -3f)));
                 itemName.alignment = TextAnchor.MiddleLeft;
                 note.alignment = TextAnchor.MiddleRight;
             }
@@ -52,7 +57,9 @@ namespace Dandelion.Expedition
                 note.alignment = noteAlignment;
             }
             ItemCatalog.ShowIcon(icon, entry.Icon);
-            itemName.color = entry.IsSection ? new Color(1f, .80f, .43f) : defaultColor;
+            itemName.horizontalOverflow = entry.WrapLabel ? HorizontalWrapMode.Wrap : defaultLabelWrap;
+            itemName.color = entry.TextColor ?? (entry.IsSection ? new Color(1f, .80f, .43f) : defaultColor);
+            note.color = entry.TextColor ?? defaultNoteColor;
             button.interactable = !entry.IsSection;
             selected = entry.IsSection ? null : onSelected;
             float height = rowHeight > 0f ? rowHeight : defaultHeight;

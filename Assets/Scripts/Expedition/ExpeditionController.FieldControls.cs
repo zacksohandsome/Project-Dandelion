@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using Dandelion.Prototype;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -11,7 +12,7 @@ namespace Dandelion.Expedition
 {
     public sealed partial class ExpeditionController
     {
-        private enum FieldPanel { None, Interactions, Controls, Log, Sign, Shortcuts, EnemyDetails }
+        private enum FieldPanel { None, Interactions, Controls, Log, Sign, Shortcuts, EnemyDetails, PickupReplacement, PlayerDetails }
 
         [SerializeField] private Text fieldHeader;
         [SerializeField] private ServiceRoster serviceRoster;
@@ -31,6 +32,9 @@ namespace Dandelion.Expedition
         private InteractionChoice[] interactionChoices;
         private int selectedInteraction;
         private bool pickupListOpen;
+        private InteractionChoice pendingPickup;
+        private (FieldCargoSlot Slot, int Index, CargoStack Cargo)[] pickupReplacements;
+        private int selectedReplacement;
         private Text inspect;
         private Vector2 lastPointer = new(-1f, -1f);
         private Vector2Int pointerCell;
@@ -39,6 +43,11 @@ namespace Dandelion.Expedition
         private ExpeditionTurns.MechanismInspection mechanismInspection;
         private ServicePortraitPanel fieldNpc;
         private int displayedSign;
+        [SerializeField] private GameObject supplyPrice;
+        [SerializeField] private Text supplyPriceAmount;
+
+        private bool ViewingSupplies => fieldPanel == FieldPanel.Interactions && fieldServiceDetails &&
+            interactionChoices[selectedInteraction].Kind == ExpeditionInteraction.Trade;
 
         private void InitialiseFieldControls()
         {
@@ -192,7 +201,7 @@ namespace Dandelion.Expedition
             bool targeted = aimed && aimAction == ExpeditionAction.Attack && EnemyFootprint.Hit(enemy, turns.AttackCells(direction));
             string hit = targeted ? "  •  " + GameText.Get("field.hit", "Hit {0}%", 100 - evasion) : "";
             inspect.text = GameText.Get("field.inspect", "{0}  •  HP {1}/{2}  •  DEF {3}  •  EVA {4}%  •  {5}",
-                ExpeditionTurns.Name(enemy.kind), enemy.health, ExpeditionBoard.Health(enemy.kind), turns.EnemyDefense(enemy), evasion, statusText) + hit;
+                ExpeditionTurns.Name(enemy.kind), enemy.health, enemy.HealthLimit, turns.EnemyDefense(enemy), evasion, statusText) + hit;
             string summary = StatusSummary(enemy);
             if (!string.IsNullOrEmpty(summary))
                 inspect.text += "\n" + summary;
@@ -304,7 +313,7 @@ namespace Dandelion.Expedition
             if (!forceChoice && !npc && choices.Length == 1)
             {
                 if (choices.Length == 1 && choices[0].PickupIndex >= 0)
-                    ApplyPlayerAction(ExpeditionAction.Interact, interaction: choices[0].Kind, pickupIndex: choices[0].PickupIndex);
+                    PickUp(choices[0]);
                 else
                     Perform(ExpeditionAction.Interact);
                 return;
@@ -442,7 +451,7 @@ namespace Dandelion.Expedition
                         string label = supply.quantity > 0 ? $"{CargoStack.MaterialName(supply.item)} ×{supply.quantity}" :
                             GameText.Get("supply.firstAid", "First aid");
                         Sprite icon = supply.quantity > 0 ? ItemCatalog.Current.Icon(supply.item) : null;
-                        return new ItemListView.Entry(label, GameText.Get("supply.offerPrice", "{0} vouchers", supply.voucherCost), icon);
+                        return new ItemListView.Entry(label, "", icon);
                     }).ToArray();
                     menuText.rectTransform.anchorMin = new Vector2(.49f, menuTextAnchor.y);
                     cargoList.Show(GameText.Get("supply.stock", "Supplies"), stock, turns.ShopSelection, index =>
@@ -454,8 +463,7 @@ namespace Dandelion.Expedition
                     }, false);
                 }
                 menuText.text = trade
-                    ? GameText.Get("supply.purchaseDetails", "{0}\n\nCost: {1} vouchers · On hand: {2}\n{3}",
-                        turns.SupplyName, turns.SupplyVoucherCost, turns.State.vouchers, turns.SupplyDescription)
+                    ? GameText.Get("supply.itemDetails", "{0}\n\n{1}", turns.SupplyName, turns.SupplyDescription)
                     : claimBlock ?? GameText.Get("service.fieldSample", "Free sample\n\n{0}\n{1}\n\n“Use it while you’re down here. If you still have it when you leave, we’ll take it back.”", turns.TrialOffer,
                         ResearchSamples.Description(turns.State.researchFormula));
                 guidance.text = claimBlock == null
@@ -497,6 +505,11 @@ namespace Dandelion.Expedition
         {
             if (fieldPanel == FieldPanel.None)
                 return;
+            if (fieldPanel == FieldPanel.PickupReplacement)
+            {
+                FinishPickup(false);
+                return;
+            }
             if (fieldServiceDetails)
             {
                 fieldServiceDetails = false;
@@ -526,6 +539,7 @@ namespace Dandelion.Expedition
         private bool UpdateFieldPanel(Keyboard keyboard)
         {
             if (fieldPanel != FieldPanel.None && (keyboard.escapeKey.wasPressedThisFrame || keyboard.f1Key.wasPressedThisFrame ||
+                (fieldPanel == FieldPanel.PlayerDetails && keyboard.cKey.wasPressedThisFrame) ||
                 (fieldPanel == FieldPanel.Log && keyboard.lKey.wasPressedThisFrame)))
             {
                 BackFieldDialog();
@@ -548,6 +562,23 @@ namespace Dandelion.Expedition
                 }
                 if (keyboard.enterKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame)
                     ConfirmInteraction();
+                if (ViewingSupplies)
+                {
+                    if (keyboard.tabKey.wasPressedThisFrame && EventSystem.current != null)
+                        EventSystem.current.SetSelectedGameObject(dialogButtons[0].gameObject);
+                }
+                return true;
+            }
+            if (fieldPanel == FieldPanel.PickupReplacement)
+            {
+                int step = GridKeyboard.MenuStep(keyboard);
+                if (step != 0)
+                {
+                    selectedReplacement = (selectedReplacement + pickupReplacements.Length + step) % pickupReplacements.Length;
+                    RenderPickupReplacement();
+                }
+                if (keyboard.enterKey.wasPressedThisFrame || keyboard.eKey.wasPressedThisFrame)
+                    FinishPickup(true);
                 return true;
             }
             if (fieldPanel is FieldPanel.Sign or FieldPanel.Shortcuts)
@@ -571,7 +602,7 @@ namespace Dandelion.Expedition
                     RebindSlot(slot);
                 return true;
             }
-            if (fieldPanel == FieldPanel.EnemyDetails)
+            if (fieldPanel is FieldPanel.EnemyDetails or FieldPanel.PlayerDetails)
                 return true;
             if (UpdateLogInput(keyboard))
                 return true;
@@ -601,6 +632,11 @@ namespace Dandelion.Expedition
             }
             if (choice.Kind == ExpeditionInteraction.Researcher && turns.TrialClaimBlock != null)
                 return;
+            if (ViewingSupplies && turns.State.vouchers < turns.SupplyVoucherCost)
+            {
+                guidance.text = GameText.Get("supply.insufficient", "Not enough supply vouchers.");
+                return;
+            }
             CloseFieldPanel();
             if (choice.SignIndex >= 0)
             {
@@ -608,9 +644,77 @@ namespace Dandelion.Expedition
                 return;
             }
             Refresh();
-            ApplyPlayerAction(ExpeditionAction.Interact, interaction: choice.Kind, pickupIndex: choice.PickupIndex);
-            if (choice.PickupIndex >= 0 && !pendingSave && turns.State.result == ExpeditionResult.Exploring && turns.GroundLootAt(turns.State.player).Any())
-                OpenInteractions(true);
+            PickUp(choice);
+        }
+
+        private void PickUp(InteractionChoice choice)
+        {
+            var replacements = turns.PickupReplacements(choice.Item).ToArray();
+            if (choice.PickupIndex < 0 || replacements.Length == 0)
+            {
+                ApplyPlayerAction(ExpeditionAction.Interact, interaction: choice.Kind, pickupIndex: choice.PickupIndex);
+                return;
+            }
+
+            pendingPickup = choice;
+            pickupReplacements = replacements;
+            selectedReplacement = 0;
+            OpenFieldPanel(FieldPanel.PickupReplacement);
+            pickupListOpen = cargoList != null;
+            if (pickupListOpen)
+            {
+                ((RectTransform)menu.transform).sizeDelta = expandedCargoSize;
+                menuText.rectTransform.anchorMin = new Vector2(.49f, menuTextAnchor.y);
+            }
+            RenderPickupReplacement();
+        }
+
+        private void RenderPickupReplacement()
+        {
+            string title = GameText.Get("field.replaceCargo", "Replace cargo");
+            ItemListView.Entry[] rows = pickupReplacements.Select(option =>
+            {
+                CargoStack cargo = option.Cargo;
+                var item = cargo.gear != null ? new ExpeditionItemChange(cargo.gear.kind) :
+                    new ExpeditionItemChange(cargo.kind, cargo.quantity);
+                string name = option.Slot == FieldCargoSlot.SupplyPocket
+                    ? GameText.Get("field.replaceSupplyPocket", "Supply pocket · {0}", item.Name) : item.Name;
+                return new ItemListView.Entry(name, $"x{item.amount}", item.Icon(ItemCatalog.Current));
+            }).ToArray();
+            if (pickupListOpen)
+                cargoList.Show(title, rows, selectedReplacement, index =>
+                {
+                    selectedReplacement = index;
+                    RenderPickupReplacement();
+                }, false);
+            int remaining = turns.PickupRemainder(pendingPickup.Item);
+            menuText.text = GameText.Get("field.pickupRemainder", "On the ground after packing: {0} ×{1}\n\nLeave behind: {2} {3}",
+                pendingPickup.Item.Name, remaining, rows[selectedReplacement].Label, rows[selectedReplacement].Note);
+            if (dialogButtons != null && dialogButtons.Length > 0)
+                LabelButton(dialogButtons[0], title);
+        }
+
+        private void FinishPickup(bool replace)
+        {
+            InteractionChoice choice = pendingPickup;
+            var target = pickupReplacements[selectedReplacement];
+            CloseFieldPanel();
+            Refresh();
+            if (replace || turns.PickupRemainder(choice.Item) < choice.Item.amount)
+                ApplyPlayerAction(ExpeditionAction.Interact, interaction: choice.Kind, pickupIndex: choice.PickupIndex,
+                    replacement: replace ? (target.Slot, target.Index) : null);
+        }
+
+        private void RefreshSupplyHint()
+        {
+            Button purchase = dialogButtons[0];
+            var rect = (RectTransform)purchase.transform;
+            bool hovered = Mouse.current != null && RectTransformUtility.RectangleContainsScreenPoint(rect,
+                Mouse.current.position.ReadValue(), purchase.GetComponentInParent<Canvas>().worldCamera);
+            bool focused = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == purchase.gameObject;
+            guidance.text = !purchase.interactable && (hovered || focused)
+                ? GameText.Get("supply.insufficient", "Not enough supply vouchers.")
+                : GameText.Get("service.fieldConfirm", "Enter / E confirm  •  Esc back");
         }
 
         private void OpenFieldPanel(FieldPanel panel)
@@ -634,7 +738,7 @@ namespace Dandelion.Expedition
                 logList.Hide();
                 ((RectTransform)menu.transform).sizeDelta = menuSize;
             }
-            if (fieldPanel is FieldPanel.Sign or FieldPanel.EnemyDetails)
+            if (fieldPanel is FieldPanel.Sign or FieldPanel.EnemyDetails or FieldPanel.PlayerDetails)
                 ((RectTransform)menu.transform).sizeDelta = menuSize;
             if (pickupListOpen)
             {

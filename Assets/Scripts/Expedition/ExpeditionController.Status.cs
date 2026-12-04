@@ -9,6 +9,7 @@ namespace Dandelion.Expedition
     public sealed partial class ExpeditionController
     {
         [SerializeField] private Text statusStripPrefab;
+        [SerializeField] private Button playerDetailsButton;
         [SerializeField] private Vector2 enemyDetailsSize = new(760f, 510f);
         private Text playerStatusStrip;
         private Canvas statusCanvas;
@@ -111,11 +112,41 @@ namespace Dandelion.Expedition
             RenderEnemyDetails();
         }
 
+        private void OpenPlayerDetails()
+        {
+            if (!CanActWithMouse())
+                return;
+            mousePath.Clear();
+            OpenFieldPanel(FieldPanel.PlayerDetails);
+            ((RectTransform)menu.transform).sizeDelta = enemyDetailsSize;
+            RenderPlayerDetails();
+        }
+
+        private void RenderPlayerDetails()
+        {
+            ExpeditionState state = turns.State;
+            var text = new StringBuilder(GameText.Get("status.playerTitle", "Player status"));
+            text.AppendLine().AppendLine(GameText.Get("status.playerStats", "HP {0}/{1} · ATK {2} · DEF {3}",
+                state.health, state.HealthLimit, turns.DisplayAttack, state.Defense));
+            text.AppendLine().AppendLine(GameText.Get("status.active", "Active statuses"));
+            int statusStart = text.Length;
+            if (state.statuses != null)
+                foreach (ExpeditionStatus entry in state.statuses)
+                    text.AppendLine(GameText.Get("status.detailsLine", "{0} · {1} · {2} turns remaining",
+                        ExpeditionStatus.NameOf(entry.kind), StatusMagnitude(entry), entry.remaining));
+            if (state.slideTurns > 0)
+                text.AppendLine(GameText.Get("field.slide", "Slide {0}", state.slideTurns));
+            turns.AppendTemporaryStatus(text);
+            if (statusStart == text.Length)
+                text.AppendLine(GameText.Get("status.none", "None"));
+            menuText.text = text.ToString().TrimEnd();
+        }
+
         private void RenderEnemyDetails()
         {
             var text = new StringBuilder(ExpeditionTurns.Name(detailedEnemy.kind));
             text.AppendLine().AppendLine(GameText.Get("status.enemyStats", "HP {0}/{1} · DEF {2} · EVA {3}%",
-                detailedEnemy.health, ExpeditionBoard.Health(detailedEnemy.kind), turns.EnemyDefense(detailedEnemy),
+                detailedEnemy.health, detailedEnemy.HealthLimit, turns.EnemyDefense(detailedEnemy),
                 turns.EnemyEvasion(detailedEnemy)));
             text.AppendLine().AppendLine(GameText.Get("status.active", "Active statuses"));
             if (detailedEnemy.statuses == null || detailedEnemy.statuses.Count == 0)

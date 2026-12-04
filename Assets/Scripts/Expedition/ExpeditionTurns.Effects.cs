@@ -78,6 +78,42 @@ namespace Dandelion.Expedition
         }
 
         private int ConsumeAttackBonus() => Mathf.RoundToInt(GearEffectStrength(GearEffectKind.NextAttack, consume: true));
+        internal int DisplayAttack => Mathf.Max(0, State.Attack + Mathf.RoundToInt(GearEffectStrength(GearEffectKind.NextAttack)) + DirectDamageModifier);
+
+        internal void AppendTemporaryStatus(System.Text.StringBuilder text)
+        {
+            if (State.temporaryHealth > 0)
+                text.AppendLine(GameText.Get("status.temporaryHealth", "Temporary HP: {0} · {1} turns remaining",
+                    State.temporaryHealth, Mathf.Max(1, State.temporaryHealthUntil - State.turn + 1)));
+            if (DirectDamageModifier != 0)
+                text.AppendLine(GameText.Get("status.directDamage", "{0:+0;-0} outgoing and incoming direct damage · {1} turns remaining",
+                    DirectDamageModifier, State.directDamageUntil - State.turn + 1));
+            if (ResistsTerrain)
+                text.AppendLine(GameText.Get("status.terrainResistance", "Ice and conveyor resistance · {0} turns remaining",
+                    State.terrainResistanceUntil - State.turn + 1));
+            if (EchoActive)
+                text.AppendLine(GameText.Get("status.echo", "Enemy detection · {0} turns remaining", State.echoUntil - State.turn + 1));
+            if (State.gearEffects == null)
+                return;
+            foreach (Gear gear in EquippedGear())
+            {
+                foreach (GearEffect effect in ItemCatalog.Current.Effects(gear.kind))
+                {
+                    if (effect == null || effect.effect == GearEffectKind.Status)
+                        continue;
+                    ActiveGearEffect active = State.gearEffects.Find(entry => entry.gearId == gear.id &&
+                        entry.effectId == effect.id && entry.IsActive(State.turn));
+                    if (active == null)
+                        continue;
+                    string value = effect.effect == GearEffectKind.NextAttack
+                        ? GameText.Get("status.attackMagnitude", "{0:+0;-0} attack", effect.Strength(gear) * active.stacks)
+                        : GameText.Get("status.chainMagnitude", "{0:+0.##;-0.##} chain multiplier", effect.Strength(gear) * active.stacks);
+                    text.AppendLine(active.expiresAtTurn == 0
+                        ? GameText.Get("status.gearUntilUsed", "{0} · {1} · until used", gear.Name, value)
+                        : GameText.Get("status.detailsLine", "{0} · {1} · {2} turns remaining", gear.Name, value, active.expiresAtTurn - State.turn));
+                }
+            }
+        }
 
         private bool DrinkRecoveryPotion(CargoKind kind)
         {
@@ -85,11 +121,17 @@ namespace Dandelion.Expedition
                 return false;
             bool counterfeit = kind == CargoKind.CounterfeitRecoveryPotion;
             var change = new ExpeditionItemChange(kind, -1);
-            Emit(RoomCue.Recover, State.player, "", item: change);
+            ExpeditionEvent drink = Emit(RoomCue.Recover, State.player, "", item: change);
+            int before = State.health;
             ApplyItemEffects(ItemCatalog.Current.Effects(kind), ItemEffectTrigger.Use, State.player, "Counterfeit recovery potion");
+            var recovery = counterfeit ? default : new JournalPhrase(JournalPhraseKind.HealthRecovered,
+                amount: Mathf.Max(0, State.health - before));
+            drink.phrase = recovery;
+            if (!counterfeit)
+                drink.playerHealth = State.health;
             if (!counterfeit)
                 TryCleanseWithPotion();
-            Message = counterfeit ? "The recovery potion was counterfeit." : change.Description;
+            Message = counterfeit ? "The recovery potion was counterfeit." : recovery.Present("");
             if (counterfeit)
                 Emit(RoomCue.PickUp, State.player, Message, silent: true);
             return true;

@@ -3079,6 +3079,558 @@ MonoBehaviour:
     m_Localized: "No materials needed"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906213
+    m_Localized: "Restored {0} HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906214
+    m_Localized: "Bought first aid and restored {0} HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906215
+    m_Localized: "{0} \u00b7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906216
+    m_Localized: "Replace cargo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906217
+    m_Localized: "Supply pocket \u00b7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906218
+    m_Localized: "On the ground after packing: {0} \u00d7{1}\n\nLeave behind: {2} {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906219
+    m_Localized: "{0}\n\n{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906220
+    m_Localized: "Not enough supply vouchers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906221
+    m_Localized: "{0}: E to view supplies."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906222
+    m_Localized: "Status [C]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906223
+    m_Localized: "Player status"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906224
+    m_Localized: "HP {0}/{1} \u00b7 ATK {2} \u00b7 DEF {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906225
+    m_Localized: "Temporary HP: {0} \u00b7 {1} turns remaining"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906226
+    m_Localized: "{0:+0.##;-0.##} chain multiplier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906227
+    m_Localized: "{0} \u00b7 {1} \u00b7 until used"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906228
+    m_Localized: "{0:+0;-0} outgoing and incoming direct damage \u00b7 {1} turns remaining"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906229
+    m_Localized: "Ice and conveyor resistance \u00b7 {0} turns remaining"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906230
+    m_Localized: "Enemy detection \u00b7 {0} turns remaining"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906231
+    m_Localized: "Pressure switch \u00b7 A step or crate closes the linked side press for {0} base damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906232
+    m_Localized: "Side press \u00b7 The linked switch closes both jaws on this tile for {0} base damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906233
+    m_Localized: "Switch pressed. The side press closed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906234
+    m_Localized: "Side press closed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906235
+    m_Localized: "Side press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906236
+    m_Localized: "One-way gate ahead. You cannot return after entering."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906237
+    m_Localized: "<color=#8cc7ff>\u25a0</color> Evacuation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906238
+    m_Localized: "<color=#6ed688>\u25a0</color> Freight lift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906239
+    m_Localized: "<color=#fac462>\u25a0</color> You\n{0}\n<color=#30948c>\u25a0</color> Safe area\n<color=#ff7379>\u25a1</color> Enemy\n<color=#7cdbff>\u25a0</color> Ground loot\n<color=#cda0ff>\u25c6</color> Placed trap\n<color=#ffb25c>\u25a0</color> Hazard / mechanism\n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906240
+    m_Localized: "<color=#ffb25c>\u2161</color> Side press"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906241
+    m_Localized: "\u2039 Previous"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906242
+    m_Localized: "Next \u203a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906243
+    m_Localized: "The four-legged chickens refuse to queue, and the shawarma refuses to stay on the rack. If you see the extra-large one, pretend you've just eaten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906244
+    m_Localized: "The pallet tugs are still rushing orders, and the repair spiders are still rescuing coworkers. The sorting mainframe thinks reversing the conveyor counts as a repair."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906245
+    m_Localized: "The seals refuse to return their life jackets, and the vending machines insist cold jokes belong in cold storage. Stand clear when the Freezer King opens its door. This warehouse has no low setting."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906246
+    m_Localized: "If a parcel has already signed your name, check that you're still here. If the returns cabinet returns your return, please don't argue procedure with the cabinet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906247
+    m_Localized: "{0}/{1} \u00b7 Missing"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906248
+    m_Localized: "Attack rank {0}/{1} \u00b7 Health rank {2}/{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906249
+    m_Localized: "Buy a substitute badge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906250
+    m_Localized: "Buy a substitute badge for {0} Zenn and send it to storage?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906251
+    m_Localized: "Supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906252
+    m_Localized: "+{0} HP per action"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906253
+    m_Localized: "Potion cleanse ready"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906254
+    m_Localized: "Substitute badge ready"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906255
+    m_Localized: "Exit room marked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906256
+    m_Localized: "Clear all current statuses"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906257
+    m_Localized: "Used {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906258
+    m_Localized: "Find the evacuation marker."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906259
+    m_Localized: "{0} is preparing an action."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906260
+    m_Localized: "{0} was repaired."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906261
+    m_Localized: "Recovery potion cleared debuffs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906262
+    m_Localized: "The outer bubble layer absorbed the hit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906263
+    m_Localized: "Substitute badge broke. Survived at 1 HP."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906264
+    m_Localized: "A return stamp is already armed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906265
+    m_Localized: "Return stamp armed."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906266
+    m_Localized: "Return stamp triggered."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906267
+    m_Localized: "Recovered {0} HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906268
+    m_Localized: "Repair interrupted."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906269
+    m_Localized: "+{0} HP for the next {1} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906270
+    m_Localized: "{0} direct damage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906271
+    m_Localized: "Patrolling enemies investigate for up to {0} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906272
+    m_Localized: "Mark the exit room on the floor map"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906273
+    m_Localized: "+{0} temporary HP for {1} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906274
+    m_Localized: "{0:+0;-0} outgoing and incoming direct damage for {1} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906275
+    m_Localized: "Resist ice and conveyor movement for {0} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906276
+    m_Localized: "Mark nearby enemies for {0} turns and emit a sound"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906277
+    m_Localized: "First direct hit each floor: {0:P0} protection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906278
+    m_Localized: "Waiting grants {0:P0} direct protection this turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906279
+    m_Localized: "While waiting, enemies that are not pursuing must be {0} tiles closer to spot you"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906280
+    m_Localized: "Poison resistance {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906281
+    m_Localized: "+{0} vouchers on pickup each floor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906282
+    m_Localized: "Once per floor, a recovery potion also clears your debuffs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906283
+    m_Localized: "Once per expedition, breaks to survive a lethal direct hit at 1 HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906284
+    m_Localized: "After stepping out of a warning"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906285
+    m_Localized: "Retry  [R]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906286
+    m_Localized: "Save failed \u00b7 select Continue again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906287
+    m_Localized: "The policy survives evacuation. A death claim consumes it. Retained cargo takes priority."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906288
+    m_Localized: "A / B layout  \u2022  X difficulty  \u2022  Enter new run  \u2022  C continue  \u2022  P previous checkpoint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906289
+    m_Localized: "Save failed. R retry this checkpoint  \u2022  Q return to the last saved turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906290
+    m_Localized: "The dispatch checkpoint could not be loaded. Press Q to return to the depot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906295
+    m_Localized: "Craft and send to storage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906296
+    m_Localized: "Craft consumables"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906297
+    m_Localized: "Keep what fits"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906173
+    m_Localized: "One-way gate closed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906174
+    m_Localized: "Charge warning ahead. Automatic movement stopped."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906300
+    m_Localized: "Cold Chain Returns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906301
+    m_Localized: "Anomaly Returns Archive"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906302
+    m_Localized: "Evacuate from Faulty Equipment first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906303
+    m_Localized: "Evacuate from Cold Chain Returns first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906304
+    m_Localized: "No recipes available."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906305
+    m_Localized: "Consumable recipes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906306
+    m_Localized: "Crafted and sent to storage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906307
+    m_Localized: "Snow Leopard Claw"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906308
+    m_Localized: "Jelly Foam Nozzle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906309
+    m_Localized: "Live Recovery Net"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906310
+    m_Localized: "Scrap Home Run Bat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906311
+    m_Localized: "Overdue Return Stamp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906312
+    m_Localized: "Dual Extending Pole"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906313
+    m_Localized: "Fragile Goods Bubble Suit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906314
+    m_Localized: "Inventory Statue Suit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906315
+    m_Localized: "Original Box Workwear"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906316
+    m_Localized: "Clearance Red Tag Vest"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906317
+    m_Localized: "Sidestep Kneepads"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906318
+    m_Localized: "Leakproof Pickle Jar Suit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906319
+    m_Localized: "Oversize Plush Suit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906320
+    m_Localized: "Little Moment of Luck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906321
+    m_Localized: "Anomaly Voucher Case"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906322
+    m_Localized: "Combo Stamp Card"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906323
+    m_Localized: "You Are Here Compass"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906324
+    m_Localized: "Substitute Badge"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906325
+    m_Localized: "Extra-Large Lifeline Tea"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906326
+    m_Localized: "Like-New Dispatch Spray"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906327
+    m_Localized: "Screaming Rabbit Herb"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906328
+    m_Localized: "Customer Complaint Tape"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906329
+    m_Localized: "Emergency Exit Lamp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906330
+    m_Localized: "Oversize Weight"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906331
+    m_Localized: "Bloated Herring Tin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906332
+    m_Localized: "Softening Powder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906333
+    m_Localized: "Static Foam Ball"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906334
+    m_Localized: "Four-Legged Chicken Down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906335
+    m_Localized: "Oilproof Wrap"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906336
+    m_Localized: "Insulating Filling"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906337
+    m_Localized: "Anomaly Seal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906338
+    m_Localized: "Misprinted Receipt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906339
+    m_Localized: "Patchwork Repair Spider"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906340
+    m_Localized: "Scrapped Sorting Mainframe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906341
+    m_Localized: "Fitting Seal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906342
+    m_Localized: "Cold Joke Vending Machine"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906343
+    m_Localized: "Freezer King"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906344
+    m_Localized: "Reverse Exit Light"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906345
+    m_Localized: "Uncounted Mannequin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906346
+    m_Localized: "Unclaimed Parcel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906347
+    m_Localized: "Second Return Cabinet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906348
+    m_Localized: "Heart on Credit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906349
+    m_Localized: "Mutual Damage Jelly"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906350
+    m_Localized: "Reboot Tablet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906351
+    m_Localized: "Shell-Shrinking Sour Candy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906352
+    m_Localized: "Floor-Is-Lava Shoe Covers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906353
+    m_Localized: "Echolocation Candy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906354
+    m_Localized: "The district data for {0} is missing."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

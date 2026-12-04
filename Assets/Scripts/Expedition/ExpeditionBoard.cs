@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Dandelion.Prototype;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -88,11 +89,27 @@ namespace Dandelion.Expedition
         public bool HasGround(Vector2Int cell) => ground.HasTile((Vector3Int)cell);
         public bool Blocks(Vector2Int cell) => !HasGround(cell) || obstacles.HasTile((Vector3Int)cell);
         public bool InBossArea(Vector2Int cell) => bossArea.Contains(cell);
+        public bool AtOneWayEntrance(Vector2Int cell)
+        {
+            if (!HasBossArea || InBossArea(cell))
+                return false;
+            for (int x = -1; x <= 1; x++)
+            {
+                for (int y = -1; y <= 1; y++)
+                {
+                    Vector2Int adjacent = cell + new Vector2Int(x, y);
+                    if (InBossArea(adjacent) && GridGeometry.CanStep(cell, adjacent, Blocks))
+                        return true;
+                }
+            }
+            return false;
+        }
         public bool InRefuge(Vector2Int cell) => refuge.Contains(cell);
         public Vector2Int Cell(Transform marker) => Cell(marker.position);
         public Vector2Int Cell(Vector3 world) => (Vector2Int)GetComponent<Grid>().WorldToCell(world);
         public Vector3 Center(Vector2Int cell) => GetComponent<Grid>().GetCellCenterWorld((Vector3Int)cell);
         internal Transform CrateActor => crate;
+        private ExpeditionTuning generatedTuning;
 
         internal static ExpeditionBoard InstantiateGenerated(ExpeditionBoard template, DistrictFloorLayout layout,
             DistrictDefinition district, int floorIndex, IReadOnlyList<ExpeditionBoard> sources, ExpeditionTuning tuning)
@@ -101,6 +118,7 @@ namespace Dandelion.Expedition
             board.gameObject.SetActive(false);
             board.name = $"Generated floor {floorIndex + 1}";
             board.ApplyGeneratedLayout(layout, district, floorIndex, sources);
+            board.generatedTuning = tuning;
             board.InitialiseAppearances(tuning);
             return board;
         }
@@ -179,6 +197,7 @@ namespace Dandelion.Expedition
                 obstacles.SetTile((Vector3Int)cell, wallTile);
             }
             ApplyRoomTiles(layout, style, floorTile, district, doorTile);
+            ApplyTerrainConnections(layout, district, floorTile, wallTile, doorTile);
             ground.CompressBounds();
             obstacles.CompressBounds();
 
@@ -237,6 +256,54 @@ namespace Dandelion.Expedition
                     };
             }
             RememberSpawnCells();
+        }
+
+        private void ApplyTerrainConnections(DistrictFloorLayout layout, DistrictDefinition district, TileBase floorTile,
+            TileBase wallTile, TileBase oneWayThreshold)
+        {
+            DistrictTerrain terrain = district.terrain;
+            if (terrain == null)
+                return;
+            var open = new HashSet<Vector2Int>(layout.walkable);
+            var wall = new HashSet<Vector2Int>(layout.walls);
+            var doors = new HashSet<Vector2Int>(layout.doorCells ?? Array.Empty<Vector2Int>());
+            foreach (Vector2Int cell in layout.walkable)
+            {
+                var tileCell = (Vector3Int)cell;
+                int room = Array.FindIndex(layout.rooms, area => area.Contains(cell));
+                if (room < 0)
+                {
+                    int connections = DistrictTerrain.Connections(cell, open.Contains, checkCorners: false);
+                    TileBase corridor = terrain.Corridor(connections, out int clockwiseTurns);
+                    SetOrientedGround(tileCell, corridor, -90 * clockwiseTurns);
+                }
+                else if (doors.Contains(cell))
+                {
+                    RectInt area = layout.rooms[room];
+                    TileBase threshold = room == layout.bossRoom ? oneWayThreshold : terrain.Threshold;
+                    int heading = CorridorIsHorizontal(cell, area, layout.rooms) ? 90 : 0;
+                    if (room == layout.bossRoom && !area.Contains(cell + (heading == 0 ? Vector2Int.up : Vector2Int.left)))
+                        heading += 180;
+                    SetOrientedGround(tileCell, threshold, heading);
+                }
+                else if (ground.GetTile(tileCell) == floorTile || ground.GetTile(tileCell) == district.ground)
+                    ground.SetTile(tileCell, terrain.FloorAt(cell));
+            }
+            foreach (Vector2Int cell in layout.walls)
+            {
+                var tileCell = (Vector3Int)cell;
+                if (obstacles.GetTile(tileCell) == wallTile)
+                    obstacles.SetTile(tileCell, terrain.Wall(DistrictTerrain.Connections(cell, wall.Contains, checkCorners: true)));
+            }
+        }
+
+        private void SetOrientedGround(Vector3Int cell, TileBase tile, int angle)
+        {
+            if (tile == null)
+                return;
+            ground.SetTile(cell, tile);
+            ground.RemoveTileFlags(cell, TileFlags.LockTransform);
+            ground.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0f, 0f, angle)));
         }
 
         private static EnemyKind VisualReference(EnemyKind enemy) => enemy switch
@@ -380,7 +447,7 @@ namespace Dandelion.Expedition
                     continue;
                 if (InRefuge(adjacent))
                     return GameText.Get("map.safeAreaName", "Safe area / Supply station");
-                for (int index = 0; index < RoomCount; index++)
+                for (int index = 0; generatedDoors.Length == 0 && index < RoomCount; index++)
                 {
                     int mask = 1 << index;
                     if ((discovered & mask) == 0 && mask != currentRoom && rooms[index].Contains(adjacent))
@@ -407,20 +474,7 @@ namespace Dandelion.Expedition
         public int SignAt(Vector2Int cell, Vector2Int reader, bool exact)
         {
             if (generatedDoors.Length > 0)
-            {
-                foreach (Vector2Int door in generatedDoors)
-                {
-                    if ((door == cell || !exact) && Dandelion.Prototype.GridGeometry.Distance(reader, door) <= 1 &&
-                        Dandelion.Prototype.GridGeometry.ClearLine(reader, door, Blocks))
-                    {
-                        int mask = DiscoveryMask(door);
-                        for (int index = 0; index < RoomCount; index++)
-                            if (mask == 1 << index)
-                                return index;
-                    }
-                }
                 return -1;
-            }
             Transform signs = transform.Find("Door signs");
             if (signs == null || !signs.gameObject.activeSelf)
                 return -1;
@@ -771,6 +825,15 @@ namespace Dandelion.Expedition
             crate.position = Center(mechanisms.crate);
         }
 
+        internal void PresentSidePress(Sprite sprite)
+        {
+            if (dropPlate == null || sprite == null)
+                return;
+            SpriteRenderer visual = dropPlate.GetComponentInChildren<SpriteRenderer>(true);
+            if (visual != null)
+                visual.sprite = sprite;
+        }
+
         public void RememberSpawnCells()
         {
             crateStart = OptionalCell(crate);
@@ -790,16 +853,24 @@ namespace Dandelion.Expedition
                 ExpeditionEnemyPlacement placement = enemyPlacements[index];
                 Vector2Int position = spawnCells[index];
                 bool enabled = !placement.hardOnly || difficulty == ExpeditionDifficulty.Hard;
+                int health = MaxEnemyHealth(placement.kind);
                 progress.enemies.Add(new EnemyProgress
                 {
                     kind = placement.kind,
                     placement = index,
                     position = position,
                     room = DiscoveryMask(position),
-                    health = enabled ? Health(placement.kind) : 0
+                    health = enabled ? health : 0,
+                    maxHealth = health
                 });
             }
             return progress;
+        }
+
+        private int MaxEnemyHealth(EnemyKind kind)
+        {
+            int configured = generatedTuning != null ? generatedTuning.ForEnemy(kind)?.health ?? 0 : 0;
+            return configured > 0 ? configured : Health(kind);
         }
 
         public static int Health(EnemyKind kind) => kind switch

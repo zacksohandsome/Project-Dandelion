@@ -102,9 +102,9 @@ namespace Dandelion.Tests
 
             ExpeditionState next = Depart(out _);
             Assert.That(next.loadout.pack.Select(stack => stack.kind),
-                Is.EquivalentTo(new[] { CargoKind.RecoveryPotion, CargoKind.CounterfeitRecoveryPotion }));
+                Is.EquivalentTo(new[] { CargoKind.RecoveryPotion, CargoKind.DullingPowder }));
             Assert.That(next.loadout.trapPocket.kind, Is.EqualTo(CargoKind.ClipTrap));
-            Assert.That(next.loadout.supplyPocket.kind, Is.EqualTo(CargoKind.DullingPowder));
+            Assert.That(next.loadout.supplyPocket.kind, Is.EqualTo(CargoKind.CounterfeitRecoveryPotion));
         }
 
         [Test]

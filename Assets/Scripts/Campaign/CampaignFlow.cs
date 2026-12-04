@@ -36,7 +36,7 @@ namespace Dandelion.Campaign
             DistrictDefinition definition = DistrictDefinition.Load(district);
             DistrictFloorLayout[] layout = null;
             if (definition == null && CargoDistricts.IsMainline(district))
-                return $"{CargoDistricts.Name(district)} 的貨區設定不存在。";
+                return GameText.Get("dispatch.missingDistrict", "The district data for {0} is missing.", CargoDistricts.Name(district));
             if (definition != null && !DistrictLayout.TryGenerate(definition, seed, out layout, out string error))
                 return error;
             Dispatch = new DispatchVisit(progress.profileId, Guid.NewGuid().ToString("N"), progress.revision,

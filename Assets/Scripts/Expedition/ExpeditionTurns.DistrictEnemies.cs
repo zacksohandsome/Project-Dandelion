@@ -23,12 +23,16 @@ namespace Dandelion.Expedition
             switch (enemy.kind)
             {
                 case EnemyKind.SortingMainframe:
-                    WarnSpecial(enemy, Conveyor, Current.conveyorReversed ? Vector2Int.right : Vector2Int.left);
+                    Vector2Int[] sortingArea = Conveyor.ToArray();
+                    if (Board.InBossArea(State.player) && !sortingArea.Contains(State.player))
+                        sortingArea = sortingArea.Append(State.player).ToArray();
+                    WarnSpecial(enemy, WithSafeStep(sortingArea), Current.conveyorReversed ? Vector2Int.right : Vector2Int.left);
                     return true;
                 case EnemyKind.FreezerKing:
                     int side = enemy.specialPhase % 2 == 0 ? -1 : 1;
-                    WarnSpecial(enemy, SpecialArea(enemy.position, 3).Where(cell =>
-                        Board.InBossArea(cell) && Math.Sign(cell.x - enemy.position.x) == side), new Vector2Int(side, 0));
+                    Vector2Int[] breathArea = SpecialArea(enemy.position, 3).Where(cell =>
+                        Board.InBossArea(cell) && Math.Sign(cell.x - enemy.position.x) == side).ToArray();
+                    WarnSpecial(enemy, WithSafeStep(breathArea), new Vector2Int(side, 0));
                     return true;
                 case EnemyKind.SecondReturnCabinet:
                     if (enemy.specialReadyTurn > State.turn)
@@ -96,6 +100,34 @@ namespace Dandelion.Expedition
                 motion: ActorMotion.Windup, actorIndex: enemy.placement, direction: direction).warning = enemy.warning.ToArray();
         }
 
+        private IEnumerable<Vector2Int> WithSafeStep(Vector2Int[] area)
+        {
+            if (!area.Contains(State.player))
+                return area;
+            Vector2Int? escape = null;
+            for (int x = -1; x <= 1; x++)
+            {
+                for (int y = -1; y <= 1; y++)
+                {
+                    if (x == 0 && y == 0)
+                        continue;
+                    var direction = new Vector2Int(x, y);
+                    Vector2Int step = State.player + direction;
+                    if (!PlayerCanStep(step) || EnemyAt(step) != null || HasCrate(step))
+                        continue;
+                    Vector2Int landing = step + direction;
+                    if (step != Board.Exit && (State.slideTurns > 0 || !ResistsTerrain && IceAt(step)) &&
+                        GridGeometry.CanStep(step, landing, Board.Blocks) && Board.InBossArea(landing) &&
+                        EnemyAt(landing) == null && !HasCrate(landing))
+                        step = landing;
+                    if (!area.Contains(step))
+                        return area;
+                    escape ??= step;
+                }
+            }
+            return area.Where(cell => cell != (escape ?? State.player));
+        }
+
         private bool ResolveDistrictWarning(EnemyProgress enemy)
         {
             if (enemy.kind is EnemyKind.PalletTug or EnemyKind.GiantShawarma)
@@ -113,10 +145,14 @@ namespace Dandelion.Expedition
                     FinishRepair(enemy);
                     break;
                 case EnemyKind.SortingMainframe:
+                    if (area.Contains(State.player))
+                        HurtPlayer(JournalSubject.Enemy(enemy.kind), FieldBalance.sortingPulseDamage, environment: true);
                     Current.conveyorReversed = !Current.conveyorReversed;
-                    MoveConveyor(area);
+                    MoveConveyor(Conveyor.ToArray());
                     break;
                 case EnemyKind.FreezerKing:
+                    if (area.Contains(State.player))
+                        HurtPlayer(JournalSubject.Enemy(enemy.kind), FieldBalance.freezerBreathDamage, environment: true);
                     Current.frost.RemoveAll(frost => Board.InBossArea(frost.cell));
                     Freeze(area);
                     enemy.specialPhase ^= 1;
@@ -146,7 +182,7 @@ namespace Dandelion.Expedition
         {
             EnemyProgress friend = Current.enemies.Where(enemy => enemy != spider &&
                 (enemy.kind is EnemyKind.PalletTug or EnemyKind.TestRobot or EnemyKind.SortingMainframe) &&
-                enemy.health > 0 && enemy.health < ExpeditionBoard.Health(enemy.kind))
+                enemy.health > 0 && enemy.health < enemy.HealthLimit)
                 .OrderBy(enemy => GridGeometry.Distance(spider.position, enemy.position)).FirstOrDefault();
             if (friend == null)
                 return false;
@@ -172,7 +208,7 @@ namespace Dandelion.Expedition
             EnemyProgress friend = Current.enemies[target];
             if (friend.health <= 0 || !InRepairReach(spider, friend))
                 return;
-            friend.health = Mathf.Min(ExpeditionBoard.Health(friend.kind), friend.health + 3);
+            friend.health = Mathf.Min(friend.HealthLimit, friend.health + 3);
             Emit(RoomCue.Recover, friend.position, GameText.Get("field.repaired", "{0} was repaired.", Name(friend.kind)));
         }
 

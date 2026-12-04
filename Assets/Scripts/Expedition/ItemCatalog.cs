@@ -109,6 +109,10 @@ namespace Dandelion.Expedition
             [Range(0, 100)] public int boostedUncommonChance = 35;
             [Min(0)] public int trainingCost = 8;
             [Min(0)] public int trainingCostPerRank = 4;
+            [Range(3, ExpeditionLoadout.MaximumTrainingRank)] public int attackTrainingCap = 5;
+            [Range(3, ExpeditionLoadout.MaximumTrainingRank)] public int healthTrainingCap = 5;
+            [Min(1)] public int attackTrainingGain = 1;
+            [Min(1)] public int healthTrainingGain = 1;
             [Min(0)] public int packExpansionCost = 3;
             [Min(0)] public int packExpansionCostPerSlot = 1;
             [Min(0)] public int retainedCloth = 3;

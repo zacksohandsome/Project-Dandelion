@@ -33,19 +33,25 @@ MonoBehaviour:
     heavyPressDamage: 3
     heavyPressRange: 3
     dropPlateDamage: 3
+    sidePressOpen: {fileID: -824467362, guid: b3f9e1ccf16d4644eb84aee8085b6ff4, type: 3}
+    sidePressClosed: {fileID: -1941520012, guid: b3f9e1ccf16d4644eb84aee8085b6ff4, type: 3}
+    freezerBreathDamage: 4
+    sortingPulseDamage: 3
     chainIncreasePerLink: 0.25
     chainMultiplierCap: 2
   playerEvasion: 0
   enemies:
   - kind: 0
+    health: 0
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
     resistances: []
-    idleSprite: {fileID: 0}
+    idleSprite: {fileID: 21300000, guid: 78b5f89a9a500164d8fd3f535aebe82b, type: 3}
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 1
+    health: 7
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -54,22 +60,25 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 2
+    health: 0
     defense: 0
     evasion: 40
     behaviorOrder: 000000000100000002000000
     resistances: []
-    idleSprite: {fileID: 0}
+    idleSprite: {fileID: 21300000, guid: 853ae2445a6db5d46a9904a0b2a68e83, type: 3}
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 3
+    health: 0
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
     resistances: []
-    idleSprite: {fileID: 0}
+    idleSprite: {fileID: 21300000, guid: 0c5db8ef87b7ba740a463a4405dcd200, type: 3}
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 4
+    health: 0
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -78,6 +87,7 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 5
+    health: 7
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -86,6 +96,7 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 6
+    health: 15
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -94,6 +105,7 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 7
+    health: 6
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -102,6 +114,7 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 8
+    health: 8
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -110,6 +123,7 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 9
+    health: 16
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -118,6 +132,7 @@ MonoBehaviour:
     warnLeft: {fileID: 21300000, guid: 3eb53904b05fcb04ab09af0c86ebfe8d, type: 3}
     actLeft: {fileID: 21300000, guid: 71132e992bfbff743beb20400209c17d, type: 3}
   - kind: 10
+    health: 6
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -126,6 +141,7 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 11
+    health: 9
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -134,6 +150,7 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 12
+    health: 7
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -142,6 +159,7 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 13
+    health: 17
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000

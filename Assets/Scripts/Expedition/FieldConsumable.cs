@@ -24,5 +24,8 @@ namespace Dandelion.Expedition
 
         public static bool IsAimed(ExpeditionAction action) => action is ExpeditionAction.PlaceTrap or ExpeditionAction.UsePowder ||
             (Cargo(action) is CargoKind kind && ItemCatalog.Current.ThrowRange(kind) > 0);
+
+        public static bool FitsSupplyPocket(CargoKind kind) =>
+            kind is CargoKind.DullingPowder or CargoKind.RecoveryPotion or CargoKind.CounterfeitRecoveryPotion || Action(kind).HasValue;
     }
 }

@@ -82,6 +82,10 @@ namespace Dandelion.Campaign
             BindServiceBar();
             BindWarehouseFilters();
             BindEquippedButtons();
+            if (previousDistrict != null)
+                previousDistrict.onClick.AddListener(() => ChangeDistrict(-1));
+            if (nextDistrict != null)
+                nextDistrict.onClick.AddListener(() => ChangeDistrict(1));
             if (craftResultConfirm != null)
                 craftResultConfirm.onClick.AddListener(CloseCraftResult);
             Reload();
@@ -334,14 +338,10 @@ namespace Dandelion.Campaign
 
         private void RenderDeparture()
         {
-            string requirement = CampaignRules.DistrictRequirement(progress, district);
-            string availability = requirement != null ? GameText.Ui("Locked") + " · " + GameText.Ui(requirement) :
-                GameText.Ui(progress.HasCleared(district) ? "Cleared · available for another dispatch" : "Available");
             ShowDistrictPreview();
-            Show("Dispatcher", $"{CargoDistricts.Name(district)} · {GameText.Ui(difficulty.ToString())}\n\n{availability}",
-                new Command("Switch district", () => { district = CargoDistricts.NextMainline(district); Render(); }),
+            Show("Dispatcher", $"{CargoDistricts.Name(district)} · {GameText.Ui(difficulty.ToString())}\n\n{DistrictIntroduction(district)}",
                 new Command("Switch difficulty", () => { difficulty = (ExpeditionDifficulty)(((int)difficulty + 1) % 3); Render(); }),
-                new Command(GameText.Get("service.startDispatch", "Start dispatch"), Depart, requirement == null),
+                new Command(GameText.Get("service.startDispatch", "Start dispatch"), Depart, CampaignRules.DistrictRequirement(progress, district) == null),
                 Back());
         }
 
@@ -597,12 +597,14 @@ namespace Dandelion.Campaign
             int packCost = CampaignRules.PackCost(progress.packCapacity);
             if (!expansion)
             {
+                int attackCap = CampaignRules.TrainingCap(true);
+                int healthCap = CampaignRules.TrainingCap(false);
                 Show(GameText.Get("service.training", "Ability training"),
-                    GameText.Get("service.trainingStats", "Attack rank {0} · Health rank {1}", progress.attackRank, progress.healthRank),
-                    new Command(progress.attackRank < 3 ? GameText.Get("training.attack", "Train attack · {0} XP", attackCost) : "Attack at cap",
-                        () => Apply(p => CampaignRules.Train(p, true), "Attack increased."), progress.attackRank < 3 && progress.experience >= attackCost),
-                    new Command(progress.healthRank < 3 ? GameText.Get("training.health", "Train health · {0} XP", healthCost) : "Health at cap",
-                        () => Apply(p => CampaignRules.Train(p, false), "Max health increased."), progress.healthRank < 3 && progress.experience >= healthCost),
+                    GameText.Get("training.ranks", "Attack rank {0}/{1} · Health rank {2}/{3}", progress.attackRank, attackCap, progress.healthRank, healthCap),
+                    new Command(progress.attackRank < attackCap ? GameText.Get("training.attack", "Train attack · {0} XP", attackCost) : "Attack at cap",
+                        () => Apply(p => CampaignRules.Train(p, true), "Attack increased."), progress.attackRank < attackCap && progress.experience >= attackCost),
+                    new Command(progress.healthRank < healthCap ? GameText.Get("training.health", "Train health · {0} XP", healthCost) : "Health at cap",
+                        () => Apply(p => CampaignRules.Train(p, false), "Max health increased."), progress.healthRank < healthCap && progress.experience >= healthCost),
                     Back());
                 return;
             }
@@ -715,7 +717,7 @@ namespace Dandelion.Campaign
             };
             ShowItemIcon(ShowsItemList ? null : kind);
             heading.text = GameText.Ui(name);
-            details.resizeTextForBestFit = page is not (Page.Service or Page.Departure);
+            details.resizeTextForBestFit = page != Page.Service;
             details.text = GameText.Ui(summary);
             commands = actions;
             HideDepartureSurfaces();

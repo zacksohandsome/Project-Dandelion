@@ -17,6 +17,7 @@ namespace Dandelion.Campaign
         public static int SupplyPocketCloth => Economy.supplyPocketCloth;
 
         public static int GrowthCost(int rank) => Economy.trainingCost + rank * Economy.trainingCostPerRank;
+        public static int TrainingCap(bool attack) => attack ? Economy.attackTrainingCap : Economy.healthTrainingCap;
         public static int PackCost(int capacity) => Economy.packExpansionCost + (capacity - ExpeditionLoadout.InitialCapacity) * Economy.packExpansionCostPerSlot;
 
         private static (int Common, int Uncommon) CraftOdds(bool extra)
@@ -198,7 +199,7 @@ namespace Dandelion.Campaign
         public static bool Train(CampaignProgress progress, bool attack)
         {
             int rank = attack ? progress.attackRank : progress.healthRank;
-            if (progress.HasDispatch || rank >= 3 || progress.experience < GrowthCost(rank))
+            if (progress.HasDispatch || rank >= TrainingCap(attack) || progress.experience < GrowthCost(rank))
                 return false;
             progress.experience -= GrowthCost(rank);
             if (attack) progress.attackRank++;

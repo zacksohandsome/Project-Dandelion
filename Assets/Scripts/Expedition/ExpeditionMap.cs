@@ -15,6 +15,7 @@ namespace Dandelion.Expedition
         private static readonly Color RefugeColor = new(.19f, .58f, .55f);
         private static readonly Color MarkerColor = new(.98f, .77f, .38f);
         private static readonly Color ExitColor = new(.43f, .84f, .53f);
+        private static readonly Color EvacuationColor = new(.55f, .78f, 1f);
         private static readonly Color EnemyColor = new Color32(255, 115, 121, 255);
         private static readonly Color LootColor = new Color32(124, 219, 255, 255);
         private static readonly Color TrapColor = new Color32(205, 160, 255, 255);
@@ -37,8 +38,12 @@ namespace Dandelion.Expedition
             var map = panel.gameObject.AddComponent<ExpeditionMap>();
             Label(panel, font, GameText.Get("map.floor", "{0}  /  Floor {1}", CargoDistricts.Name(state.district), state.floor + 1), 28,
                 new Vector2(.06f, .81f), new Vector2(.94f, .96f));
-            RectTransform grid = Region("Discovered floor and corridors", panel, new Vector2(.06f, .15f), new Vector2(.67f, .80f));
             BoundsInt bounds = board.GroundBounds;
+            RectTransform mapArea = Region("Map area", panel, new Vector2(.06f, .15f), new Vector2(.67f, .80f));
+            RectTransform grid = Region("Discovered floor and corridors", mapArea, Vector2.zero, Vector2.one);
+            var fit = grid.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectRatio = bounds.size.x / (float)bounds.size.y;
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             Vector2 step = new(1f / bounds.size.x, 1f / bounds.size.y);
             int markedRoom = progress.exitRoomRevealed ? board.DiscoveryMask(board.Exit) : 0;
             for (int y = bounds.yMin; y < bounds.yMax; y++)
@@ -71,15 +76,19 @@ namespace Dandelion.Expedition
                         trap.localRotation = Quaternion.Euler(0f, 0f, 45f);
                         Paint(trap, TrapColor);
                     }
-                    if (board.HeavySwitch == cell || (progress.mechanisms != null &&
-                        (board.CrateSwitch == cell || board.DropPlate == cell)))
+                    if (board.HeavySwitch == cell || (progress.mechanisms != null && board.CrateSwitch == cell))
                         Paint(Region("Mechanism", tile, new Vector2(.14f, .58f), new Vector2(.42f, .86f)), MechanismColor);
+                    if (progress.mechanisms != null && board.DropPlate == cell)
+                    {
+                        Paint(Region("Side press left jaw", tile, new Vector2(.14f, .58f), new Vector2(.23f, .86f)), MechanismColor);
+                        Paint(Region("Side press right jaw", tile, new Vector2(.33f, .58f), new Vector2(.42f, .86f)), MechanismColor);
+                    }
                     if (cell == state.player || cell == board.Exit)
                         Paint(Region(cell == state.player ? "Player" : "Exit", tile, new Vector2(.30f, .30f), new Vector2(.70f, .70f)),
-                            cell == state.player ? MarkerColor : ExitColor);
+                            cell == state.player ? MarkerColor : state.OnFinalFloor ? EvacuationColor : ExitColor);
                 }
             }
-            Label(panel, font, Legend(board, progress), 17, new Vector2(.71f, .14f), new Vector2(.95f, .80f), TextAnchor.UpperLeft);
+            Label(panel, font, Legend(board, progress, state.OnFinalFloor), 17, new Vector2(.71f, .14f), new Vector2(.95f, .80f), TextAnchor.UpperLeft);
             Label(panel, font, GameText.Ui("M / Esc  Close map"), 17, new Vector2(.06f, .04f), new Vector2(.94f, .13f));
             return map;
         }
@@ -102,12 +111,16 @@ namespace Dandelion.Expedition
             Paint(Region("Enemy bottom", tile, new Vector2(.12f, 0f), new Vector2(.88f, .12f)), EnemyColor);
         }
 
-        private static string Legend(ExpeditionBoard board, FloorProgress progress)
+        private static string Legend(ExpeditionBoard board, FloorProgress progress, bool finalFloor)
         {
-            var text = new StringBuilder(GameText.Get("map.legend", "<color=#fac462>■</color> You\n" +
-                "<color=#6ed688>■</color> Lift / exit\n<color=#30948c>■</color> Safe area\n" +
+            string destination = finalFloor ? GameText.Get("map.evacuation", "<color=#8cc7ff>■</color> Evacuation") :
+                GameText.Get("map.lift", "<color=#6ed688>■</color> Freight lift");
+            var text = new StringBuilder(GameText.Get("map.terrainLegend", "<color=#fac462>■</color> You\n" +
+                "{0}\n<color=#30948c>■</color> Safe area\n" +
                 "<color=#ff7379>□</color> Enemy\n<color=#7cdbff>■</color> Ground loot\n" +
-                "<color=#cda0ff>◆</color> Placed trap\n<color=#ffb25c>■</color> Hazard / mechanism\n"));
+                "<color=#cda0ff>◆</color> Placed trap\n<color=#ffb25c>■</color> Hazard / mechanism\n", destination));
+            if (progress.mechanisms != null)
+                text.AppendLine(GameText.Get("map.sidePress", "<color=#ffb25c>Ⅱ</color> Side press"));
             int known = progress.sightedRooms | progress.discoveredRooms;
             if (progress.exitRoomRevealed)
                 text.AppendLine(GameText.Get("map.exitRoomMarked", "Exit room marked"));

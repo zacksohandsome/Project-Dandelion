@@ -3,7 +3,11 @@ using System;
 namespace Dandelion.Expedition
 {
     public enum JournalSubjectKind { None, Text, Enemy, Gear }
-    public enum JournalPhraseKind { None, Attack, EnemyDodged, PlayerDodged, Windup, Charge, Recover, Hit, VouchersTaken, SupplyUsed, HeavyPress }
+    public enum JournalPhraseKind
+    {
+        None, Attack, EnemyDodged, PlayerDodged, Windup, Charge, Recover, Hit, VouchersTaken, SupplyUsed, HeavyPress,
+        HealthRecovered, SupplyHealthRecovered
+    }
 
     [Serializable]
     public struct JournalSubject
@@ -61,6 +65,8 @@ namespace Dandelion.Expedition
             JournalPhraseKind.Hit => GameText.Get("journal.hit", "{0} → {1}", subject.Name, target.Name),
             JournalPhraseKind.VouchersTaken => GameText.Get("journal.vouchersTaken", "Collected {0} supply vouchers.", amount),
             JournalPhraseKind.SupplyUsed => GameText.Get("journal.supplyUsed", "Bought and used a supply pack. Restored up to {0} HP.", amount),
+            JournalPhraseKind.HealthRecovered => GameText.Get("journal.healthRecovered", "Restored {0} HP.", amount),
+            JournalPhraseKind.SupplyHealthRecovered => GameText.Get("journal.supplyHealthRecovered", "Bought first aid and restored {0} HP.", amount),
             JournalPhraseKind.HeavyPress => amount == 0 ? GameText.Get("field.pressEmpty", "Heavy press fired. No enemies in range.") :
                 GameText.Get("field.pressHits", "Heavy press fired. Enemies hit: {0}.", amount),
             _ => GameText.Ui(legacyLabel)

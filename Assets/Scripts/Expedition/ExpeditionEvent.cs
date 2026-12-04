@@ -84,7 +84,9 @@ namespace Dandelion.Expedition
         [NonSerialized] internal bool endsAttack;
 
         public string DisplayLabel => phrase.Present(label);
-        public string Description => item.HasItem ? item.Description : damage > 0
+        public string Description => phrase.kind == JournalPhraseKind.HealthRecovered
+            ? GameText.Get("journal.consumableResult", "{0} · {1}", item.Description, DisplayLabel)
+            : item.HasItem ? item.Description : damage > 0
             ? GameText.Get("field.eventDamage", "{0} −{1} HP · ×{2:0.##}", DisplayLabel, damage, multiplier) : DisplayLabel;
     }
 }

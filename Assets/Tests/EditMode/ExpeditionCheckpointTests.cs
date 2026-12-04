@@ -1,7 +1,11 @@
 using System;
 using System.IO;
+using System.Linq;
 using Dandelion.Expedition;
+using Dandelion.Prototype;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Dandelion.Tests
@@ -142,6 +146,97 @@ namespace Dandelion.Tests
             Assert.That(robot.position, Is.EqualTo(new Vector2Int(4, 4)));
             Assert.That(EnemyFootprint.TryPush(robot, Vector2Int.right, true, _ => false), Is.True);
             Assert.That(robot.position, Is.EqualTo(new Vector2Int(5, 4)));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void GroundPickupPacksAvailableCapacityAndResolvesReplacementInOneSavedTurn(bool replace)
+        {
+            var loadout = new ExpeditionLoadout { supplyPocketUnlocked = true, trapPocketUnlocked = true };
+            CargoKind kind = CargoKind.RecoveryPotion;
+            int limit = ItemCatalog.Current.StackLimit(kind);
+            Assert.That(loadout.AddMaterial(kind, limit - 1), Is.True);
+            for (int i = 0; i < loadout.capacity; i++)
+                loadout.pack.Add(new CargoStack { kind = CargoKind.Parts, quantity = 3 });
+            WithExpedition(loadout, turns =>
+            {
+                var offered = new GroundCargo
+                {
+                    cell = turns.State.player,
+                    stack = new CargoStack { kind = kind, quantity = limit + 2 }
+                };
+                turns.Current.groundCargo.Add(offered);
+                int index = turns.GroundLootAt(turns.State.player).ToList().FindIndex(offer => offer.Kind == ExpeditionInteraction.GroundCargo);
+                bool picked = turns.Act(ExpeditionAction.Interact, interaction: ExpeditionInteraction.GroundCargo,
+                    pickupIndex: index, replacement: replace ? (FieldCargoSlot.Backpack, 0) : null);
+
+                Assert.That(picked, Is.True);
+                Assert.That(turns.State.turn, Is.EqualTo(1));
+                Assert.That(loadout.supplyPocket.quantity, Is.EqualTo(limit));
+                Assert.That(loadout.trapPocket, Is.Null);
+                Assert.That(offered.stack.quantity, Is.EqualTo(replace ? 1 : limit + 1));
+                Assert.That(loadout.pack[0].kind, Is.EqualTo(replace ? kind : CargoKind.Parts));
+                if (replace)
+                {
+                    Assert.That(loadout.pack[0].quantity, Is.EqualTo(limit));
+                    Assert.That(turns.Current.groundCargo.Single(cargo => cargo.stack.kind == CargoKind.Parts).stack.quantity, Is.EqualTo(3));
+                }
+                Assert.That(checkpoint.Save(turns.State), Is.True);
+                Assert.That(checkpoint.Read(out ExpeditionState saved), Is.EqualTo(CheckpointStatus.Ready));
+                Assert.That(turns.TryRestore(saved), Is.True);
+                Assert.That(turns.State.loadout.supplyPocket.quantity, Is.EqualTo(limit));
+                Assert.That(turns.Current.groundCargo.Single(cargo => cargo.stack.kind == kind).stack.quantity,
+                    Is.EqualTo(replace ? 1 : limit + 1));
+            });
+        }
+
+        [Test]
+        public void RecoveryPotionUsesCatalogAmountAndSavesActualHealthChange()
+        {
+            var loadout = new ExpeditionLoadout();
+            Assert.That(loadout.AddMaterial(CargoKind.RecoveryPotion, 1), Is.True);
+            WithExpedition(loadout, turns =>
+            {
+                turns.State.health = turns.State.HealthLimit - 2;
+                Assert.That(ItemCatalog.Current.Effects(CargoKind.RecoveryPotion).Single().amount, Is.EqualTo(5));
+                Assert.That(turns.Act(ExpeditionAction.UseRecoveryPotion), Is.True);
+                Assert.That(turns.State.health, Is.EqualTo(turns.State.HealthLimit));
+                Assert.That(checkpoint.Save(turns.State), Is.True);
+                Assert.That(checkpoint.Read(out ExpeditionState saved), Is.EqualTo(CheckpointStatus.Ready));
+                ExpeditionEvent recovery = saved.recentEvents.Single(entry => entry.phrase.kind == JournalPhraseKind.HealthRecovered);
+                Assert.That(recovery.phrase.amount, Is.EqualTo(2));
+                Assert.That(recovery.Description, Does.Contain("Restored 2 HP"));
+            });
+        }
+
+        private static void WithExpedition(ExpeditionLoadout loadout, Action<ExpeditionTurns> check)
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/ExpeditionTrial.unity");
+            try
+            {
+                ExpeditionController controller = scene.GetRootGameObjects().SelectMany(root =>
+                    root.GetComponentsInChildren<ExpeditionController>(true)).Single();
+                var fields = new SerializedObject(controller);
+                SerializedProperty boardList = fields.FindProperty("boards");
+                var boards = new ExpeditionBoard[boardList.arraySize];
+                for (int i = 0; i < boards.Length; i++)
+                {
+                    boards[i] = (ExpeditionBoard)boardList.GetArrayElementAtIndex(i).objectReferenceValue;
+                    boards[i].RememberSpawnCells();
+                }
+                var turns = new ExpeditionTurns(boards, (AttackPattern)fields.FindProperty("attack").objectReferenceValue, easyRecovery: 3);
+                turns.Start(0, ExpeditionDifficulty.Standard, 1749, "m19-qa", loadout);
+                foreach (EnemyProgress enemy in turns.Current.enemies)
+                {
+                    enemy.health = 0;
+                    enemy.lootTaken = true;
+                }
+                check(turns);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
         }
 
         private static ExpeditionState State(int turn) => new()

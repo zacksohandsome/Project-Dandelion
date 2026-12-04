@@ -13,6 +13,8 @@ namespace Dandelion.Campaign
         [SerializeField] private Image districtMaterialIcon;
         [SerializeField] private Text districtMaterialLabel;
         [SerializeField] private Sprite[] districtArt;
+        [SerializeField] private Button previousDistrict;
+        [SerializeField] private Button nextDistrict;
         private CargoKind? shopSelection;
         private CargoKind? supplyRecipe;
         private int shopQuantity = 1;
@@ -27,11 +29,39 @@ namespace Dandelion.Campaign
                 definition.ground is Tile tile)
                 districtPreview.sprite = tile.sprite;
             districtPreview.enabled = districtPreview.sprite != null;
+            SetDistrictArrow(previousDistrict, -1, "dispatch.previous", "Previous district");
+            SetDistrictArrow(nextDistrict, 1, "dispatch.next", "Next district");
             CargoKind material = CargoDistricts.Specialty(district);
             ItemCatalog.ShowIcon(districtMaterialIcon, ItemCatalog.Current.Icon(material));
             districtMaterialLabel.text = GameText.Get("depot.districtCaption", "{0} · Regional cargo: {1}",
                 CargoDistricts.Name(district), CargoStack.MaterialName(material));
         }
+
+        private void SetDistrictArrow(Button button, int step, string key, string fallback)
+        {
+            if (button == null)
+                return;
+            button.interactable = CargoDistricts.AdjacentMainline(district, step).HasValue;
+            Text label = button.GetComponentInChildren<Text>(true);
+            label.resizeTextForBestFit = true;
+            label.text = GameText.Get(key, fallback);
+        }
+
+        private void ChangeDistrict(int step)
+        {
+            if (page != Page.Departure || CargoDistricts.AdjacentMainline(district, step) is not CargoDistrict target)
+                return;
+            district = target;
+            Render();
+        }
+
+        private static string DistrictIntroduction(CargoDistrict district) => district switch
+        {
+            CargoDistrict.LiveHolding => GameText.Get("dispatch.liveIntroduction", "The four-legged chickens refuse to queue, and the shawarma refuses to stay on the rack. If you see the extra-large one, pretend you've just eaten."),
+            CargoDistrict.Equipment => GameText.Get("dispatch.equipmentIntroduction", "The pallet tugs are still rushing orders, and the repair spiders are still rescuing coworkers. The sorting mainframe thinks reversing the conveyor counts as a repair."),
+            CargoDistrict.ColdChain => GameText.Get("dispatch.coldIntroduction", "The seals refuse to return their life jackets, and the vending machines insist cold jokes belong in cold storage. Stand clear when the Freezer King opens its door. This warehouse has no low setting."),
+            _ => GameText.Get("dispatch.anomalyIntroduction", "If a parcel has already signed your name, check that you're still here. If the returns cabinet returns your return, please don't argue procedure with the cabinet.")
+        };
 
         private void PresentRecipeCards(GearKind kind)
         {
@@ -60,8 +90,8 @@ namespace Dandelion.Campaign
             rect.anchorMax = new Vector2(split ? .56f : 1f, 1f);
             if (page == Page.Departure)
             {
-                rect.anchorMin = new Vector2(.025f, .42f);
-                rect.anchorMax = new Vector2(.41f, .65f);
+                rect.anchorMin = new Vector2(.025f, .34f);
+                rect.anchorMax = new Vector2(.41f, .78f);
                 rect.offsetMin = Vector2.zero;
                 rect.offsetMax = Vector2.zero;
                 return;

@@ -27,7 +27,11 @@ MonoBehaviour:
     boostedCommonChance: 45
     boostedUncommonChance: 35
     trainingCost: 8
-    trainingCostPerRank: 4
+    trainingCostPerRank: 3
+    attackTrainingCap: 5
+    healthTrainingCap: 5
+    attackTrainingGain: 1
+    healthTrainingGain: 1
     packExpansionCost: 3
     packExpansionCostPerSlot: 1
     retainedCloth: 3
@@ -1282,7 +1286,7 @@ MonoBehaviour:
     - trigger: 0
       condition: 0
       effect: 0
-      amount: 3
+      amount: 5
       durationTurns: 1
       status:
         operation: 0
