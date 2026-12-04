@@ -13,6 +13,7 @@ namespace Dandelion.Campaign
         [SerializeField] private ItemListView departureItems;
         [SerializeField] private ItemListView expansionCosts;
         [SerializeField] private Text attackPreview;
+        [SerializeField] private Button warehouseAttackDirection;
         [SerializeField] private AttackPattern unarmedPattern;
         private int previewDirection;
 
@@ -23,36 +24,73 @@ namespace Dandelion.Campaign
         };
         private static readonly string[] DirectionArrows = { "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" };
 
-        private string AttackPreviewText(ExpeditionLoadout loadout)
+        private string AttackPreviewText(Gear weapon, bool warehouse = false)
         {
-            AttackPattern pattern = loadout.ResolveAttackPattern(unarmedPattern);
-            string heading = GameText.Get("depot.attackPreview", "Attack pattern · {0} {1}",
-                loadout.weapon?.ColoredName ?? GameText.Ui("Unarmed"), DirectionArrows[previewDirection]);
+            AttackPattern pattern = weapon == null ? unarmedPattern : ItemCatalog.Current.Pattern(weapon.kind);
             if (pattern == null)
+                pattern = unarmedPattern;
+            Vector2Int direction = PreviewDirections[previewDirection];
+            string heading = warehouse
+                ? GameText.Get("warehouse.rangeHeading", "Attack range {0}", DirectionArrows[previewDirection])
+                : GameText.Get("depot.attackPreview", "Attack pattern · {0} {1}",
+                    weapon?.ColoredName ?? GameText.Ui("Unarmed"), DirectionArrows[previewDirection]);
+            ItemCatalog.GearBalance balance = weapon == null ? null : ItemCatalog.Current.Balance(weapon.kind);
+            bool timed = balance?.timedTrapDamage > 0;
+            if (pattern == null && !timed)
                 return heading;
-            var cells = new HashSet<Vector2Int>(pattern.Offsets(PreviewDirections[previewDirection]));
+            var cells = new HashSet<Vector2Int>(timed
+                ? ExpeditionTurns.TimedTrapCells(weapon.kind, direction, blocks: null) : pattern.Offsets(direction));
+            bool hitsPlayer = timed && cells.Contains(Vector2Int.zero);
             cells.Add(Vector2Int.zero);
             var text = new StringBuilder(heading);
             int minX = cells.Min(cell => cell.x);
             int maxX = cells.Max(cell => cell.x);
             int minY = cells.Min(cell => cell.y);
-            for (int y = cells.Max(cell => cell.y); y >= minY; y--)
+            int maxY = cells.Max(cell => cell.y);
+            for (int y = maxY; y >= minY; y--)
             {
                 text.Append('\n');
                 for (int x = minX; x <= maxX; x++)
                 {
                     var cell = new Vector2Int(x, y);
-                    text.Append(cell == Vector2Int.zero ? "<color=#ffd38a>●</color> " :
+                    text.Append(cell == Vector2Int.zero ? (hitsPlayer ? "<color=#ff9b82>●</color> " : "<color=#ffd38a>●</color> ") :
+                        timed && cell == direction ? "<color=#ffd38a>◆</color> " :
                         cells.Contains(cell) ? "<color=#79eed2>■</color> " : "<color=#65808a>□</color> ");
                 }
             }
+            if (timed)
+                text.Append('\n').Append(GameText.Get("warehouse.timedAttack", "◆ Adjacent tile · {0}-turn delay.",
+                    Mathf.Clamp(balance.timedTrapDelay, 1, 6)));
+            if (hitsPlayer)
+                text.Append('\n').Append(GameText.Get("warehouse.stampHitsOrigin", "● Blast reaches your starting tile."));
             return text.ToString();
+        }
+
+        // 倉庫的選取事件已拿到品項。預覽這把武器，切換朝向不影響目前配裝。
+        private void ShowWarehouseAttack(Gear gear)
+        {
+            if (gear?.Slot != GearSlot.Weapon || attackPreview == null || warehouseAttackDirection == null)
+                return;
+            SetWarehousePackWidth(.727f);
+            attackPreview.text = AttackPreviewText(gear, warehouse: true);
+            attackPreview.gameObject.SetActive(true);
+            warehouseAttackDirection.gameObject.SetActive(true);
+            warehouseAttackDirection.GetComponentInChildren<Text>(true).text =
+                GameText.Get("depot.turnAttack", "Turn attack preview");
+        }
+
+        private void SetWarehousePackWidth(float rightEdge)
+        {
+            if (page != Page.Warehouse || draftPackList == null)
+                return;
+            var rect = (RectTransform)draftPackList.transform;
+            rect.anchorMax = new Vector2(rightEdge, rect.anchorMax.y);
         }
 
         private void RenderAttackPreview()
         {
             Show(GameText.Get("depot.attackOpen", "Attack range preview"),
-                AttackPreviewText(progress.PrepareLoadout()) + "\n\n" +
+                AttackPreviewText(progress.PrepareLoadout().weapon) + "\n\n" +
                     GameText.Get("depot.attackLegend", "● Your position    ■ Tiles hit"),
                 new Command(GameText.Get("depot.turnAttack", "Turn attack preview"),
                     () => { previewDirection = (previewDirection + 1) % PreviewDirections.Length; Render(); }),
@@ -61,11 +99,10 @@ namespace Dandelion.Campaign
 
         private void HideDepartureSurfaces()
         {
-            if (page != Page.Departure)
-            {
-                if (departureItems != null) departureItems.Hide();
-                if (attackPreview != null) attackPreview.gameObject.SetActive(false);
-            }
+            SetWarehousePackWidth(1f);
+            if (page != Page.Departure && departureItems != null) departureItems.Hide();
+            if (attackPreview != null) attackPreview.gameObject.SetActive(false);
+            if (warehouseAttackDirection != null) warehouseAttackDirection.gameObject.SetActive(false);
             if (page is not (Page.Expansion or Page.Pockets) && expansionCosts != null)
                 expansionCosts.Hide();
         }

@@ -12,6 +12,17 @@ namespace Dandelion.Expedition
         [SerializeField] private TileBase[] walls;
         [SerializeField] private TileBase threshold;
 
+        [SerializeField] private TileBase[] continuousFloor;
+        [SerializeField] private TileBase[] edgeWear;
+        [SerializeField] private TileBase warningStripe;
+
+        internal bool HasContinuousFloor => continuousFloor?.Length == 16;
+        internal TileBase WarningStripe => warningStripe;
+        internal TileBase EdgeWear(int mask) => mask > 0 && mask <= edgeWear?.Length ? edgeWear[mask - 1] : null;
+
+        // 四乘四格從整片週期貼圖取樣，讓通道與房間共用同一片地坪。
+        internal TileBase ContinuousFloorAt(Vector2Int cell) => continuousFloor[(cell.y & 3) * 4 + (cell.x & 3)];
+
         private static readonly Vector2Int[] Edges = { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
         public TileBase Threshold => threshold;
 

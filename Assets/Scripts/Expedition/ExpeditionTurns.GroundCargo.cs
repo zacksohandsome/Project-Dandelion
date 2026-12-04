@@ -79,6 +79,21 @@ namespace Dandelion.Expedition
             return hasCargo && PlayerOpportunity(() => DropAvailableCargo(loadout, source, index), true);
         }
 
+        // 背包選擇合法的移入或交換時，使用 PlayerOpportunity 結算一回合。
+        public bool TransferToSupplyPocket(int packIndex)
+        {
+            ExpeditionLoadout loadout = State.loadout;
+            if (State.result != ExpeditionResult.Exploring || loadout == null || loadout.SupplyPocketTransferAmount(packIndex) == 0)
+                return false;
+            return PlayerOpportunity(() =>
+            {
+                if (!loadout.TransferToSupplyPocket(packIndex))
+                    return false;
+                Message = GameText.Get("cargo.supplyMoved", "Supply pocket updated.");
+                return true;
+            }, true);
+        }
+
         private bool DropAvailableCargo(ExpeditionLoadout loadout, FieldCargoSlot source, int index)
         {
             var previouslyEquipped = new HashSet<string>(EquippedGear().Select(item => item.id));

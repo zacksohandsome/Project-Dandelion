@@ -86,6 +86,12 @@ namespace Dandelion.Campaign
                 previousDistrict.onClick.AddListener(() => ChangeDistrict(-1));
             if (nextDistrict != null)
                 nextDistrict.onClick.AddListener(() => ChangeDistrict(1));
+            if (warehouseAttackDirection != null)
+                warehouseAttackDirection.onClick.AddListener(() =>
+                {
+                    previewDirection = (previewDirection + 1) % PreviewDirections.Length;
+                    Render();
+                });
             if (craftResultConfirm != null)
                 craftResultConfirm.onClick.AddListener(CloseCraftResult);
             Reload();
@@ -339,10 +345,12 @@ namespace Dandelion.Campaign
         private void RenderDeparture()
         {
             ShowDistrictPreview();
-            Show("Dispatcher", $"{CargoDistricts.Name(district)} · {GameText.Ui(difficulty.ToString())}\n\n{DistrictIntroduction(district)}",
+            Show("Dispatcher", districtIntroText == null
+                ? $"{CargoDistricts.Name(district)} · {GameText.Ui(difficulty.ToString())}\n\n{DistrictIntroduction(district)}" : "",
                 new Command("Switch difficulty", () => { difficulty = (ExpeditionDifficulty)(((int)difficulty + 1) % 3); Render(); }),
                 new Command(GameText.Get("service.startDispatch", "Start dispatch"), Depart, CampaignRules.DistrictRequirement(progress, district) == null),
                 Back());
+            ShowDistrictIntroduction();
         }
 
         private void Depart()
@@ -409,6 +417,7 @@ namespace Dandelion.Campaign
                     () => Apply(p => CampaignRules.Trade(p, item.id, true), "Parts recovered.", Page.Warehouse)), tradable),
                 new Command("Request basic tool", () => Apply(CampaignRules.IssueBasicTool, "Basic tool issued."),
                     !progress.warehouse.Exists(gear => gear.kind == GearKind.BasicTool)), Back());
+            ShowWarehouseAttack(item);
         }
 
         private void RenderSupplyStorage(CargoKind kind)
@@ -717,12 +726,16 @@ namespace Dandelion.Campaign
             };
             ShowItemIcon(ShowsItemList ? null : kind);
             heading.text = GameText.Ui(name);
-            details.resizeTextForBestFit = page != Page.Service;
+            details.resizeTextForBestFit = page is not (Page.Service or Page.Departure);
             details.text = GameText.Ui(summary);
             commands = actions;
             HideDepartureSurfaces();
             if (districtPreview != null)
                 districtPreview.gameObject.SetActive(page == Page.Departure && progress != null);
+            if (districtNavigation != null)
+                districtNavigation.SetActive(page == Page.Departure && progress != null);
+            if (districtIntroScroll != null)
+                districtIntroScroll.gameObject.SetActive(page == Page.Departure && progress != null);
             previewIndex = -1;
             for (int index = 0; index < buttons.Length; index++)
             {

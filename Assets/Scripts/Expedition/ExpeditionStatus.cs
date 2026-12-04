@@ -45,18 +45,22 @@ namespace Dandelion.Expedition
         public int strength;
         public int remaining;
 
-        public static string NameOf(StatusKind kind) => GameText.Ui(kind switch
+        public static string NameOf(StatusKind kind)
         {
-            StatusKind.Poison => "Poison",
-            StatusKind.Confusion => "Confusion",
-            StatusKind.Paralysis => "Paralysis",
-            StatusKind.AttackUp => "Attack up",
-            StatusKind.AttackDown => "Attack down",
-            StatusKind.EvasionUp => "Evasion up",
-            StatusKind.EvasionDown => "Evasion down",
-            StatusKind.Regeneration => "Regeneration",
-            _ => ""
-        });
+            if (kind == StatusKind.Regeneration)
+                return GameText.Get("status.regenerationName", "Regeneration");
+            return GameText.Ui(kind switch
+            {
+                StatusKind.Poison => "Poison",
+                StatusKind.Confusion => "Confusion",
+                StatusKind.Paralysis => "Paralysis",
+                StatusKind.AttackUp => "Attack up",
+                StatusKind.AttackDown => "Attack down",
+                StatusKind.EvasionUp => "Evasion up",
+                StatusKind.EvasionDown => "Evasion down",
+                _ => kind.ToString()
+            });
+        }
 
         public static bool IsBuff(StatusKind kind) => kind is StatusKind.AttackUp or StatusKind.EvasionUp or StatusKind.Regeneration;
 

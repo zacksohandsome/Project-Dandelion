@@ -26,3 +26,5 @@
 | `Assets/Art/Expedition/SidePress.png` | 正式出勤雙側壓板的待機和合攏狀態 | Codex 內建 OpenAI ImageGen，經 Unity Sprite Editor 切片 | 2026-12-04 以 Milestone 19 概念圖為參考，生成透明背景、正俯視且座標對齊的兩格圖表。橘色夾板沿鋼軌移動，待機青燈，啟動黃燈。 | 同上。雙側壓板沿用 `Assets/Audio/Prototype/Plate.wav` 的離線合成音效。 |
 | `Assets/Art/Expedition/SupplyVoucher.png` | 迷宮補給商店的計價圖示 | Codex 內建 OpenAI ImageGen | 2026-12-04 參考既有補給券匣露出的米色票券，生成透明背景、紅色虛線與深色外框的單張票券。 | 同上。 |
 | `Assets/Art/Expedition/DispatchExpansion/*Terrain.png` 及對應 Tile 資產 | 四區的地板與磨損、通道各接法、與牆外緣對齊的牆片、雙柱門檻 | 既有四區美術，使用 Unity Editor 取樣與組合 | 2026-12-04 沿用各區的地板、牆壁及門檻圖。地板磨損變體沿用主地板的四邊像素。 | 沿用原四區來源的授權。 |
+| `Assets/Art/Expedition/Milestone20/` 的 18 張狀態圖示與 `{RobotControlRelay,PalletDrivePin}.png` | 戰鬥狀態、暫時效果、裝備效果及兩項材料 | Codex 內建 OpenAI ImageGen，經 Pillow 分格、裁切及縮放 | 2026-12-04 依專案效果與材料名稱生成帶透明背景的圖表。每個效果和材料輸出成獨立 Sprite。 | 依帳戶適用的 [OpenAI 服務條款](https://openai.com/policies/terms-of-use/) 或 [商務條款](https://openai.com/policies/business-terms/)。 |
+| `Assets/Art/Expedition/Milestone20/*Ground.png`、`FloorDecals.png` 及對應 Tile 資產 | 四區大面積地坪、牆腳磨損及單向入口地面警示線 | Codex 內建 OpenAI ImageGen，經 Pillow 裁切、取樣及組合，再由 Unity Sprite Editor 切片 | 2026-12-04 生成四區的低對比地坪。四區使用同一套地面警示線，牆腳貼花取樣自地坪紋理。 | 同上。 |

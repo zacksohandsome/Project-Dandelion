@@ -209,6 +209,91 @@ namespace Dandelion.Tests
             });
         }
 
+        [TestCase("empty")]
+        [TestCase("merge")]
+        [TestCase("swap")]
+        [TestCase("blocked")]
+        [TestCase("retained")]
+        public void FieldPocketTransferKeepsItemsAndSavesOnlySuccessfulTurns(string scenario)
+        {
+            CargoKind incoming = CargoKind.RecoveryPotion;
+            CargoKind outgoing = CargoKind.DullingPowder;
+            int incomingLimit = ItemCatalog.Current.StackLimit(incoming);
+            int outgoingLimit = ItemCatalog.Current.StackLimit(outgoing);
+            var loadout = new ExpeditionLoadout { supplyPocketUnlocked = true, retainUnlocked = true };
+            loadout.pack.Add(new CargoStack { kind = incoming, quantity = 2 });
+            if (scenario == "merge")
+                loadout.supplyPocket = new CargoStack { kind = incoming, quantity = incomingLimit - 1 };
+            if (scenario is "swap" or "blocked")
+            {
+                int amount = scenario == "blocked" ? outgoingLimit + 1 : outgoingLimit;
+                loadout.supplyPocket = new CargoStack { kind = outgoing, quantity = amount };
+                while (loadout.pack.Count < loadout.capacity)
+                    loadout.pack.Add(new CargoStack { kind = CargoKind.Parts, quantity = 1 });
+            }
+            if (scenario == "retained")
+                loadout.retained = new CargoStack { kind = CargoKind.Parts, quantity = 1 };
+
+            WithExpedition(loadout, turns =>
+            {
+                bool changed = scenario == "retained"
+                    ? turns.RearrangeGear(3, retain: true)
+                    : turns.TransferToSupplyPocket(0);
+                Assert.That(changed, Is.EqualTo(scenario != "blocked"));
+                Assert.That(turns.State.turn, Is.EqualTo(changed ? 1 : 0));
+                switch (scenario)
+                {
+                    case "empty":
+                        Assert.That(loadout.supplyPocket.quantity, Is.EqualTo(2));
+                        Assert.That(loadout.pack, Is.Empty);
+                        break;
+                    case "merge":
+                        Assert.That(loadout.supplyPocket.quantity, Is.EqualTo(incomingLimit));
+                        Assert.That(loadout.pack.Single().quantity, Is.EqualTo(1));
+                        break;
+                    case "swap":
+                        Assert.That(loadout.supplyPocket.kind, Is.EqualTo(incoming));
+                        Assert.That(loadout.pack[0].kind, Is.EqualTo(outgoing));
+                        Assert.That(loadout.pack[0].quantity, Is.EqualTo(outgoingLimit));
+                        Assert.That(loadout.pack.Count, Is.EqualTo(loadout.capacity));
+                        break;
+                    case "blocked":
+                        Assert.That(loadout.supplyPocket.kind, Is.EqualTo(outgoing));
+                        Assert.That(loadout.supplyPocket.quantity, Is.EqualTo(outgoingLimit + 1));
+                        Assert.That(loadout.pack[0].kind, Is.EqualTo(incoming));
+                        break;
+                    case "retained":
+                        Assert.That(loadout.retained.kind, Is.EqualTo(incoming));
+                        Assert.That(loadout.pack[0].kind, Is.EqualTo(CargoKind.Parts));
+                        break;
+                }
+                if (changed)
+                {
+                    string expected = JsonUtility.ToJson(loadout);
+                    Assert.That(checkpoint.Save(turns.State), Is.True);
+                    Assert.That(checkpoint.Read(out ExpeditionState saved), Is.EqualTo(CheckpointStatus.Ready));
+                    Assert.That(turns.TryRestore(saved), Is.True);
+                    Assert.That(JsonUtility.ToJson(turns.State.loadout), Is.EqualTo(expected));
+                }
+            });
+        }
+
+        [Test]
+        public void EveryCatalogItemHasAnIconReference()
+        {
+            ItemCatalog catalog = ItemCatalog.Current;
+            Sprite[] gear = Enum.GetValues(typeof(GearKind)).Cast<GearKind>().Select(catalog.Icon).ToArray();
+            Sprite[] cargo = Enum.GetValues(typeof(CargoKind)).Cast<CargoKind>().Where(kind => kind != CargoKind.Gear)
+                .Select(catalog.Icon).ToArray();
+            Sprite[] formulas = Enum.GetValues(typeof(ResearchFormula)).Cast<ResearchFormula>().Select(catalog.Icon).ToArray();
+            Assert.That(gear.Length, Is.EqualTo(25));
+            Assert.That(cargo.Length, Is.EqualTo(26));
+            Assert.That(formulas.Length, Is.EqualTo(9));
+            Assert.That(gear.Concat(cargo).Concat(formulas), Is.All.Not.Null);
+            Assert.That(catalog.Icon(CargoKind.RobotControlRelay).name, Is.EqualTo("RobotControlRelay"));
+            Assert.That(catalog.Icon(CargoKind.PalletDrivePin).name, Is.EqualTo("PalletDrivePin"));
+        }
+
         private static void WithExpedition(ExpeditionLoadout loadout, Action<ExpeditionTurns> check)
         {
             var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/ExpeditionTrial.unity");

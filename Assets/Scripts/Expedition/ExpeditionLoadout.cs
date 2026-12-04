@@ -244,6 +244,41 @@ namespace Dandelion.Expedition
             return amount;
         }
 
+        // 先算出可移入的數量，背包按鈕與實際交換使用相同的判斷。
+        internal int SupplyPocketTransferAmount(int packIndex)
+        {
+            if (!supplyPocketUnlocked || packIndex < 0 || packIndex >= pack.Count)
+                return 0;
+            CargoStack stack = pack[packIndex];
+            if (!FieldConsumable.FitsSupplyPocket(stack.kind))
+                return 0;
+            int limit = ItemCatalog.Current.StackLimit(stack.kind);
+            if (supplyPocket == null || supplyPocket.kind == stack.kind)
+                return Mathf.Min(stack.quantity, StackRoom(supplyPocket, stack.kind, limit));
+            // 換出品使用被換入的背包欄位。舊存檔可能帶有超過目前上限的整疊。
+            return stack.quantity <= limit && supplyPocket.quantity <= ItemCatalog.Current.StackLimit(supplyPocket.kind)
+                ? stack.quantity : 0;
+        }
+
+        internal bool TransferToSupplyPocket(int packIndex)
+        {
+            int amount = SupplyPocketTransferAmount(packIndex);
+            if (amount == 0)
+                return false;
+            CargoStack incoming = pack[packIndex];
+            if (supplyPocket != null && supplyPocket.kind != incoming.kind)
+            {
+                pack[packIndex] = supplyPocket;
+                supplyPocket = incoming;
+                return true;
+            }
+            FillStack(ref supplyPocket, incoming.kind, amount, ItemCatalog.Current.StackLimit(incoming.kind));
+            incoming.quantity -= amount;
+            if (incoming.quantity == 0)
+                pack.RemoveAt(packIndex);
+            return true;
+        }
+
         public bool HasMaterial(CargoKind kind) =>
             trapPocket?.kind == kind || supplyPocket?.kind == kind || pack.Exists(item => item.kind == kind);
 

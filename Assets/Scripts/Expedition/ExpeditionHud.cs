@@ -15,14 +15,14 @@ namespace Dandelion.Expedition
         [SerializeField] private Color lowColor = new(1f, .40f, .31f);
         private Image temporaryFill;
 
-        public void Present(ExpeditionState state, bool activeGearEffect, bool potionCleanseReady = false, bool badgeReady = false)
+        public void Present(ExpeditionState state, bool activeGearEffect, bool potionCleanseReady = false, bool badgeReady = false, bool showBadges = false)
         {
             gameObject.SetActive(true);
             PresentHealth(state.health, state.HealthLimit, state.temporaryHealth);
 
-            slide.gameObject.SetActive(state.slideTurns > 0);
+            slide.gameObject.SetActive(!showBadges && state.slideTurns > 0);
             slide.text = "» " + GameText.Get("field.slide", "Slide {0}", state.slideTurns);
-            charm.gameObject.SetActive(activeGearEffect || potionCleanseReady || badgeReady);
+            charm.gameObject.SetActive(!showBadges && (activeGearEffect || potionCleanseReady || badgeReady));
             charm.text = "◆ " + (potionCleanseReady ? GameText.Get("gear.potionReady", "Potion cleanse ready") :
                 badgeReady ? GameText.Get("gear.badgeReady", "Substitute badge ready") :
                 GameText.Get("field.gearEffectActive", "Gear effect active"));

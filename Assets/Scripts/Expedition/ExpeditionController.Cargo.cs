@@ -14,12 +14,14 @@ namespace Dandelion.Expedition
         [SerializeField] private Button cargoPrimary;
         [SerializeField] private Button cargoRetain;
         [SerializeField] private Button cargoDrop;
+        [SerializeField] private Button cargoSupply;
         [SerializeField] private Text cargoPrimaryLabel;
         [SerializeField] private Text cargoRetainLabel;
         [SerializeField] private Text cargoDropLabel;
 
         private readonly List<CargoRow> cargoRows = new();
         private int cargoIndex;
+        private bool selectSupplyAfterTransfer;
         private Vector2 menuSize;
         private Vector2 menuTextAnchor;
         private Vector2 menuTextOffsetMin;
@@ -37,6 +39,8 @@ namespace Dandelion.Expedition
                 cargoPrimary.onClick.AddListener(ApplyCargoSelection);
                 cargoRetain.onClick.AddListener(RetainCargoSelection);
                 cargoDrop.onClick.AddListener(DropCargoSelection);
+                if (cargoSupply != null)
+                    cargoSupply.onClick.AddListener(TransferCargoToSupplyPocket);
                 cargoActions.gameObject.SetActive(false);
             }
         }
@@ -100,6 +104,8 @@ namespace Dandelion.Expedition
                 RetainCargoSelection();
             else if (keyboard.zKey.wasPressedThisFrame)
                 DropCargoSelection();
+            else if (keyboard.xKey.wasPressedThisFrame)
+                TransferCargoToSupplyPocket();
         }
 
         private int NextCargoRow(int from, int step)
@@ -113,7 +119,7 @@ namespace Dandelion.Expedition
 
         private void ApplyCargoSelection()
         {
-            if (!cargoOpen)
+            if (!cargoOpen || !FieldReady)
                 return;
             CargoRow row = cargoRows[cargoIndex];
             if (row.Use is ExpeditionAction use)
@@ -139,18 +145,39 @@ namespace Dandelion.Expedition
 
         private void RetainCargoSelection()
         {
-            if (cargoOpen && turns.State.loadout.retainUnlocked && cargoRows[cargoIndex].ActionIndex >= 0)
+            if (cargoOpen && FieldReady && turns.State.loadout.retainUnlocked && cargoRows[cargoIndex].ActionIndex >= 0)
                 FinishCargoAction(turns.RearrangeGear(cargoRows[cargoIndex].ActionIndex, retain: true));
         }
 
         private void DropCargoSelection()
         {
-            if (cargoOpen && cargoRows[cargoIndex].HasItem)
+            if (cargoOpen && FieldReady && cargoRows[cargoIndex].HasItem)
             {
                 CargoRow row = cargoRows[cargoIndex];
                 int index = row.Source == FieldCargoSlot.Backpack ? row.ActionIndex - 3 : row.ActionIndex;
                 FinishCargoAction(turns.DropCargo(row.Source, index));
             }
+        }
+
+        // 保留背包畫面。若原本那疊全部移入空口袋或合併，完成後選到口袋列。
+        private void TransferCargoToSupplyPocket()
+        {
+            if (!cargoOpen || !FieldReady || SupplyPackIndex(cargoRows[cargoIndex]) is not int index)
+                return;
+            ExpeditionLoadout loadout = turns.State.loadout;
+            int previousCount = loadout.pack.Count;
+            bool changed = turns.TransferToSupplyPocket(index);
+            selectSupplyAfterTransfer = changed && loadout.pack.Count < previousCount;
+            FinishCargoAction(changed);
+        }
+
+        private int? SupplyPackIndex(CargoRow row)
+        {
+            ExpeditionLoadout loadout = turns.State.loadout;
+            int index = row.ActionIndex - 3;
+            return loadout.supplyPocketUnlocked && row.Source == FieldCargoSlot.Backpack && row.HasItem &&
+                index >= 0 && index < loadout.pack.Count && FieldConsumable.FitsSupplyPocket(loadout.pack[index].kind)
+                ? index : null;
         }
 
         private void FinishCargoAction(bool changed)
@@ -160,7 +187,6 @@ namespace Dandelion.Expedition
                 history.text = GameText.Ui("That cargo action is unavailable.");
                 return;
             }
-            CloseCargo();
             SaveTurn();
         }
 
@@ -197,6 +223,9 @@ namespace Dandelion.Expedition
                     -1, FieldCargoSlot.TrialDrink, ExpeditionAction.UseTrial, null, true));
             }
 
+            if (selectSupplyAfterTransfer)
+                cargoIndex = cargoRows.FindIndex(row => row.Source == FieldCargoSlot.SupplyPocket);
+            selectSupplyAfterTransfer = false;
             cargoIndex = Mathf.Clamp(cargoIndex, 0, cargoRows.Count - 1);
             if (cargoRows[cargoIndex].Entry.IsSection)
                 cargoIndex = NextCargoRow(cargoIndex, 1);
@@ -262,6 +291,10 @@ namespace Dandelion.Expedition
             if (cargoActions != null)
                 ShowCargoActions(row, loadout);
             guidance.text = GameText.Ui("W/S or ↑/↓ select  •  Tab close");
+            if (SupplyPackIndex(row) is int packIndex && loadout.SupplyPocketTransferAmount(packIndex) == 0)
+                guidance.text += "\n" + (loadout.supplyPocket?.kind == loadout.pack[packIndex].kind
+                    ? GameText.Get("cargo.supplyFull", "The supply pocket stack is full.")
+                    : GameText.Get("cargo.supplySwapBlocked", "The two stacks cannot fit in the exchanged slots."));
         }
 
         private void ShowCargoActions(CargoRow row, ExpeditionLoadout loadout)
@@ -276,6 +309,16 @@ namespace Dandelion.Expedition
             cargoRetainLabel.text = GameText.Get("cargo.retainButton", "Swap with retained [P]");
             cargoDrop.gameObject.SetActive(row.HasItem);
             cargoDropLabel.text = GameText.Get("cargo.dropButton", "Drop on ground [Z]");
+            if (cargoSupply != null)
+            {
+                int? index = SupplyPackIndex(row);
+                cargoSupply.gameObject.SetActive(index.HasValue);
+                cargoSupply.interactable = index is int packIndex && loadout.SupplyPocketTransferAmount(packIndex) > 0;
+                if (index.HasValue)
+                    LabelButton(cargoSupply, loadout.supplyPocket == null || loadout.supplyPocket.kind == loadout.pack[index.Value].kind
+                        ? GameText.Get("cargo.moveSupply", "Move to supply pocket [X]")
+                        : GameText.Get("cargo.swapSupply", "Swap with supply pocket [X]"));
+            }
         }
 
         private readonly struct CargoRow

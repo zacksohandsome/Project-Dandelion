@@ -363,11 +363,11 @@ namespace Dandelion.Expedition
             ApplyPlayerAction(action, offset);
         }
 
-        private void ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1,
+        private bool ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1,
             (FieldCargoSlot Slot, int Index)? replacement = null)
         {
             if (pendingSave || inMenu || feedbackBoard != null)
-                return;
+                return false;
             ExpeditionBoard previousBoard = turns.Board;
             if (!turns.Act(action, offset, interaction, pickupIndex, replacement))
             {
@@ -376,7 +376,7 @@ namespace Dandelion.Expedition
                     SetHistoryItemIcon(null);
                     history.text = GameText.Ui(turns.Message);
                 }
-                return;
+                return false;
             }
             if (aimed)
             {
@@ -385,6 +385,7 @@ namespace Dandelion.Expedition
                 acquiringDirection = false;
             }
             SaveTurn(previousBoard == turns.Board ? null : previousBoard);
+            return true;
         }
 
         private void SaveTurn(ExpeditionBoard previousBoard = null)
@@ -411,7 +412,28 @@ namespace Dandelion.Expedition
                 StartFeedback(board, events);
                 return;
             }
+            FinishFieldTurn();
+        }
+
+        // 存檔及演出完成才更新清單，避免玩家用上一回合的資料再執行一次操作。
+        private void FinishFieldTurn()
+        {
+            if (cargoOpen && turns.State.result != ExpeditionResult.Exploring)
+                CloseCargo();
+            if (pickupContinuation is { } pickup && (turns.State.result != ExpeditionResult.Exploring ||
+                pickup.Board != turns.Board || pickup.Cell != turns.State.player || !turns.GroundLootAt(pickup.Cell).Any()))
+            {
+                pickupContinuation = null;
+                CloseFieldPanel();
+            }
             Refresh();
+            if (cargoOpen)
+                RenderCargo();
+            if (pickupContinuation is { } nextPickup)
+            {
+                pickupContinuation = null;
+                OpenInteractionList(InteractionChoices(), nextPickup.Selection);
+            }
         }
 
         private void OpenMenu()
@@ -574,7 +596,7 @@ namespace Dandelion.Expedition
             RefreshStatusStrips();
             if (fieldHud != null)
             {
-                fieldHud.Present(state, turns.HasActiveGearEffect, turns.PotionCleanseReady, turns.BadgeReady);
+                fieldHud.Present(state, turns.HasActiveGearEffect, turns.PotionCleanseReady, turns.BadgeReady, playerStatusStrip != null);
                 status.text = GameText.Get("field.location", "{0} · F{1}   •   {2} vouchers   •   Turn {3}",
                     CargoDistricts.Name(state.district), state.floor + 1, state.vouchers, state.turn);
             }

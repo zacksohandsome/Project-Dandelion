@@ -168,10 +168,11 @@ namespace Dandelion.Campaign
                     () => Apply(p => CampaignRules.UnequipStoredGear(p, gear.Slot, true), saved), room);
                 var unequipStock = new Command(GameText.Get("warehouse.unequipStock", "Unequip to warehouse"),
                     () => Apply(p => CampaignRules.UnequipStoredGear(p, gear.Slot, false), saved));
-                if (gear.Slot == GearSlot.Weapon)
+                if (gear.Slot == GearSlot.Weapon && warehouseAttackDirection == null)
                     Show("Warehouse", info, unequipPack, unequipStock, AttackPreviewCommand(), Back());
                 else
                     Show("Warehouse", info, unequipPack, unequipStock, Back());
+                ShowWarehouseAttack(gear);
                 return;
             }
             bool fromPack = entry.Source == InventorySource.Backpack;
@@ -195,6 +196,7 @@ namespace Dandelion.Campaign
             }
             actions.Add(Back());
             Show("Warehouse", info, actions.ToArray());
+            ShowWarehouseAttack(gear);
         }
 
         private void RenderStorageSupply(InventorySelection entry)

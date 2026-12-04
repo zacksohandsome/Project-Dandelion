@@ -80,39 +80,54 @@ namespace Dandelion.Expedition
         private int ConsumeAttackBonus() => Mathf.RoundToInt(GearEffectStrength(GearEffectKind.NextAttack, consume: true));
         internal int DisplayAttack => Mathf.Max(0, State.Attack + Mathf.RoundToInt(GearEffectStrength(GearEffectKind.NextAttack)) + DirectDamageModifier);
 
-        internal void AppendTemporaryStatus(System.Text.StringBuilder text)
+        // 從目前存檔狀態計算可見效果，HUD 與詳情共用相同的期限。
+        internal IEnumerable<StatusPresentation> TemporaryStatuses()
         {
+            if (State.slideTurns > 0)
+                yield return new(StatusIcon.Slide, GameText.Get("status.slideName", "Sliding"),
+                    GameText.Get("status.slideEffect", "Move an extra tile when possible. Each movement consumes one use."),
+                    uses: State.slideTurns, negative: true);
             if (State.temporaryHealth > 0)
-                text.AppendLine(GameText.Get("status.temporaryHealth", "Temporary HP: {0} · {1} turns remaining",
-                    State.temporaryHealth, Mathf.Max(1, State.temporaryHealthUntil - State.turn + 1)));
+                yield return new(StatusIcon.TemporaryHealth, GameText.Get("status.temporaryHealthName", "Temporary HP"),
+                    GameText.Get("status.temporaryHealthEffect", "Absorbs up to {0} damage before normal HP is lost.", State.temporaryHealth),
+                    Mathf.Max(1, State.temporaryHealthUntil - State.turn + 1));
             if (DirectDamageModifier != 0)
-                text.AppendLine(GameText.Get("status.directDamage", "{0:+0;-0} outgoing and incoming direct damage · {1} turns remaining",
-                    DirectDamageModifier, State.directDamageUntil - State.turn + 1));
+                yield return new(DirectDamageModifier > 0 ? StatusIcon.DirectDamageUp : StatusIcon.DirectDamageDown,
+                    DirectDamageModifier > 0 ? GameText.Get("status.damageUpName", "Direct damage up") :
+                        GameText.Get("status.damageDownName", "Direct damage down"),
+                    GameText.Get("status.directDamageEffect", "{0:+0;-0} outgoing and incoming direct damage.", DirectDamageModifier),
+                    State.directDamageUntil - State.turn + 1, negative: DirectDamageModifier < 0);
             if (ResistsTerrain)
-                text.AppendLine(GameText.Get("status.terrainResistance", "Ice and conveyor resistance · {0} turns remaining",
-                    State.terrainResistanceUntil - State.turn + 1));
+                yield return new(StatusIcon.TerrainResistance, GameText.Get("status.resistanceName", "Terrain resistance"),
+                    GameText.Get("status.resistanceEffect", "Ignores ice and conveyor movement."), State.terrainResistanceUntil - State.turn + 1);
             if (EchoActive)
-                text.AppendLine(GameText.Get("status.echo", "Enemy detection · {0} turns remaining", State.echoUntil - State.turn + 1));
-            if (State.gearEffects == null)
-                return;
-            foreach (Gear gear in EquippedGear())
-            {
-                foreach (GearEffect effect in ItemCatalog.Current.Effects(gear.kind))
+                yield return new(StatusIcon.Echo, GameText.Get("status.echoName", "Echo detection"),
+                    GameText.Get("status.echoEffect", "Reveals enemies on this floor."), State.echoUntil - State.turn + 1);
+            if (PotionCleanseReady)
+                yield return new(StatusIcon.PotionCleanse, GameText.Get("gear.potionReady", "Potion cleanse ready"),
+                    GameText.Get("status.cleanseEffect", "A recovery potion removes active debuffs. Restored on the next floor."), uses: 1);
+            if (BadgeReady)
+                yield return new(StatusIcon.BadgeReady, GameText.Get("gear.badgeReady", "Substitute badge ready"),
+                    GameText.Get("status.badgeEffect", "Intercepts lethal damage once and consumes the badge."), uses: 1);
+            foreach (Gear equipped in EquippedGear())
+                foreach (GearEffect effect in ItemCatalog.Current.Effects(equipped.kind))
                 {
-                    if (effect == null || effect.effect == GearEffectKind.Status)
+                    if (effect == null || effect.effect is not (GearEffectKind.NextAttack or GearEffectKind.ChainIncrease))
                         continue;
-                    ActiveGearEffect active = State.gearEffects.Find(entry => entry.gearId == gear.id &&
+                    ActiveGearEffect active = State.gearEffects.Find(entry => entry.gearId == equipped.id &&
                         entry.effectId == effect.id && entry.IsActive(State.turn));
                     if (active == null)
                         continue;
-                    string value = effect.effect == GearEffectKind.NextAttack
-                        ? GameText.Get("status.attackMagnitude", "{0:+0;-0} attack", effect.Strength(gear) * active.stacks)
-                        : GameText.Get("status.chainMagnitude", "{0:+0.##;-0.##} chain multiplier", effect.Strength(gear) * active.stacks);
-                    text.AppendLine(active.expiresAtTurn == 0
-                        ? GameText.Get("status.gearUntilUsed", "{0} · {1} · until used", gear.Name, value)
-                        : GameText.Get("status.detailsLine", "{0} · {1} · {2} turns remaining", gear.Name, value, active.expiresAtTurn - State.turn));
+                    int remaining = active.expiresAtTurn == 0 ? 0 : active.expiresAtTurn - State.turn;
+                    float value = effect.Strength(equipped) * active.stacks;
+                    bool attack = effect.effect == GearEffectKind.NextAttack;
+                    yield return attack
+                        ? new(StatusIcon.NextAttack, GameText.Get("status.nextAttackName", "Next attack bonus"),
+                            GameText.Get("status.nextAttackEffect", "{0:+0;-0} damage on the next strike. Unequipping removes the bonus.", value),
+                            remaining, uses: 1)
+                        : new(StatusIcon.ChainIncrease, GameText.Get("status.chainName", "Chain bonus"),
+                            GameText.Get("status.chainEffect", "{0:+0.##;-0.##} chain multiplier while equipped.", value), remaining);
                 }
-            }
         }
 
         private bool DrinkRecoveryPotion(CargoKind kind)

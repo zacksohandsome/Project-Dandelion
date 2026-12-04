@@ -264,30 +264,39 @@ namespace Dandelion.Expedition
             DistrictTerrain terrain = district.terrain;
             if (terrain == null)
                 return;
-            var open = new HashSet<Vector2Int>(layout.walkable);
             var wall = new HashSet<Vector2Int>(layout.walls);
             var doors = new HashSet<Vector2Int>(layout.doorCells ?? Array.Empty<Vector2Int>());
+            Tilemap decals = terrain.HasContinuousFloor ? CreateFloorDecals() : null;
             foreach (Vector2Int cell in layout.walkable)
             {
                 var tileCell = (Vector3Int)cell;
                 int room = Array.FindIndex(layout.rooms, area => area.Contains(cell));
-                if (room < 0)
+                bool oneWay = room >= 0 && room == layout.bossRoom && doors.Contains(cell);
+                if (terrain.HasContinuousFloor)
                 {
-                    int connections = DistrictTerrain.Connections(cell, open.Contains, checkCorners: false);
-                    TileBase corridor = terrain.Corridor(connections, out int clockwiseTurns);
-                    SetOrientedGround(tileCell, corridor, -90 * clockwiseTurns);
+                    SetTerrainTile(ground, tileCell, terrain.ContinuousFloorAt(cell), Matrix4x4.identity);
+                    if (oneWay)
+                    {
+                        RectInt area = layout.rooms[room];
+                        int heading = CorridorIsHorizontal(cell, area, layout.rooms) ? 90 : 0;
+                        if (!area.Contains(cell + (heading == 0 ? Vector2Int.up : Vector2Int.left)))
+                            heading += 180;
+                        SetTerrainTile(decals, tileCell, terrain.WarningStripe,
+                            Matrix4x4.Rotate(Quaternion.Euler(0, 0, heading)));
+                    }
+                    else
+                    {
+                        int edge = DistrictTerrain.Connections(cell, side => obstacles.HasTile((Vector3Int)side), checkCorners: false);
+                        decals.SetTile(tileCell, terrain.EdgeWear(edge));
+                    }
                 }
-                else if (doors.Contains(cell))
+                else if (oneWay)
                 {
-                    RectInt area = layout.rooms[room];
-                    TileBase threshold = room == layout.bossRoom ? oneWayThreshold : terrain.Threshold;
-                    int heading = CorridorIsHorizontal(cell, area, layout.rooms) ? 90 : 0;
-                    if (room == layout.bossRoom && !area.Contains(cell + (heading == 0 ? Vector2Int.up : Vector2Int.left)))
-                        heading += 180;
-                    SetOrientedGround(tileCell, threshold, heading);
+                    int heading = CorridorIsHorizontal(cell, layout.rooms[room], layout.rooms) ? 90 : 0;
+                    SetTerrainTile(ground, tileCell, oneWayThreshold, Matrix4x4.Rotate(Quaternion.Euler(0, 0, heading)));
                 }
-                else if (ground.GetTile(tileCell) == floorTile || ground.GetTile(tileCell) == district.ground)
-                    ground.SetTile(tileCell, terrain.FloorAt(cell));
+                else if (doors.Contains(cell) || ground.GetTile(tileCell) == floorTile || ground.GetTile(tileCell) == district.ground)
+                    SetTerrainTile(ground, tileCell, terrain.FloorAt(cell), Matrix4x4.identity);
             }
             foreach (Vector2Int cell in layout.walls)
             {
@@ -297,13 +306,26 @@ namespace Dandelion.Expedition
             }
         }
 
-        private void SetOrientedGround(Vector3Int cell, TileBase tile, int angle)
+        // 場景生成貼花與地板分層，保持原本的牆壁、迷霧和警告圖層。
+        private Tilemap CreateFloorDecals()
+        {
+            var layer = new GameObject("Floor wear and entrance paint", typeof(Tilemap), typeof(TilemapRenderer));
+            layer.transform.SetParent(ground.transform.parent, false);
+            layer.transform.localPosition = ground.transform.localPosition;
+            var renderer = layer.GetComponent<TilemapRenderer>();
+            var reference = ground.GetComponent<TilemapRenderer>();
+            renderer.sortingLayerID = reference.sortingLayerID;
+            renderer.sortingOrder = reference.sortingOrder + 1;
+            return layer.GetComponent<Tilemap>();
+        }
+
+        private static void SetTerrainTile(Tilemap layer, Vector3Int cell, TileBase tile, Matrix4x4 orientation)
         {
             if (tile == null)
                 return;
-            ground.SetTile(cell, tile);
-            ground.RemoveTileFlags(cell, TileFlags.LockTransform);
-            ground.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0f, 0f, angle)));
+            layer.SetTile(cell, tile);
+            layer.RemoveTileFlags(cell, TileFlags.LockTransform);
+            layer.SetTransformMatrix(cell, orientation);
         }
 
         private static EnemyKind VisualReference(EnemyKind enemy) => enemy switch

@@ -194,7 +194,12 @@ namespace Dandelion.Expedition
         public IEnumerable<Vector2Int> PendingTrapWarning() => Current.timedTrap is TimedFieldTrap trap
             ? TimedTrapCells(trap.source, trap.cell) : System.Array.Empty<Vector2Int>();
 
-        public IEnumerable<Vector2Int> TimedTrapCells(GearKind gear, Vector2Int center)
+        public IEnumerable<Vector2Int> TimedTrapCells(GearKind gear, Vector2Int center) =>
+            TimedTrapCells(gear, center, BlocksPlayerAttack);
+
+        // 倉庫預覽使用相同的作用格。出勤時傳入阻擋規則，遇牆即截斷該方向。
+        public static IEnumerable<Vector2Int> TimedTrapCells(GearKind gear, Vector2Int center,
+            System.Func<Vector2Int, bool> blocks = null)
         {
             int range = Mathf.Clamp(ItemCatalog.Current.Balance(gear).timedTrapRange, 1, 6);
             yield return center;
@@ -202,7 +207,7 @@ namespace Dandelion.Expedition
                 for (int distance = 1; distance <= range; distance++)
                 {
                     Vector2Int cell = center + direction * distance;
-                    if (BlocksPlayerAttack(cell))
+                    if (blocks?.Invoke(cell) == true)
                         break;
                     yield return cell;
                 }

@@ -31,8 +31,9 @@ namespace Dandelion.Expedition
         private FieldPanel fieldPanel;
         private InteractionChoice[] interactionChoices;
         private int selectedInteraction;
-        private bool pickupListOpen;
+        private bool fieldItemListOpen;
         private InteractionChoice pendingPickup;
+        private (ExpeditionBoard Board, Vector2Int Cell, int Selection)? pickupContinuation;
         private (FieldCargoSlot Slot, int Index, CargoStack Cargo)[] pickupReplacements;
         private int selectedReplacement;
         private Text inspect;
@@ -294,44 +295,51 @@ namespace Dandelion.Expedition
 
         private void OpenInteractions(bool forceChoice)
         {
-            int sign = turns.Board.SignAt(turns.State.player, turns.State.player, true);
-            InteractionChoice[] choices = turns.GroundLootAt(turns.State.player)
-                .Select((pickup, index) => new InteractionChoice(pickup.Kind, pickup.Item, index))
-                .Concat(turns.AvailableInteractions().Where(kind => IsServiceInteraction(kind) || kind == ExpeditionInteraction.HeavyPress)
-                    .Select(kind => new InteractionChoice(kind, default, -1)))
-                .ToArray();
-            if (choices.Length == 0 && sign >= 0)
-            {
-                OpenSign(sign);
-                return;
-            }
-            if (sign >= 0)
-                choices = choices.Append(new InteractionChoice(default, default, -1, sign)).ToArray();
+            mousePath.Clear();
+            InteractionChoice[] choices = InteractionChoices();
             if (choices.Length == 0)
                 return;
-            bool npc = choices.Any(choice => IsServiceInteraction(choice.Kind));
-            if (!forceChoice && !npc && choices.Length == 1)
+            if (choices.Length == 1 && choices[0].SignIndex >= 0)
             {
-                if (choices.Length == 1 && choices[0].PickupIndex >= 0)
+                OpenSign(choices[0].SignIndex);
+                return;
+            }
+            if (!forceChoice && choices.Length == 1 && !IsServiceInteraction(choices[0].Kind))
+            {
+                if (choices[0].PickupIndex >= 0)
                     PickUp(choices[0]);
                 else
                     Perform(ExpeditionAction.Interact);
                 return;
             }
-            OpenFieldPanel(FieldPanel.Interactions);
+            OpenInteractionList(choices, 0);
+            if (choices.Length == 1 && IsServiceInteraction(choices[0].Kind))
+                OfferFieldService();
+        }
+
+        private InteractionChoice[] InteractionChoices()
+        {
+            int sign = turns.Board.SignAt(turns.State.player, turns.State.player, true);
+            IEnumerable<InteractionChoice> choices = turns.GroundLootAt(turns.State.player)
+                .Select((pickup, index) => new InteractionChoice(pickup.Kind, pickup.Item, index))
+                .Concat(turns.AvailableInteractions().Where(kind => IsServiceInteraction(kind) || kind == ExpeditionInteraction.HeavyPress)
+                    .Select(kind => new InteractionChoice(kind, default, -1)));
+            return (sign >= 0 ? choices.Append(new InteractionChoice(default, default, -1, sign)) : choices).ToArray();
+        }
+
+        private void OpenInteractionList(InteractionChoice[] choices, int selection)
+        {
             interactionChoices = choices;
-            selectedInteraction = 0;
-            pickupListOpen = cargoList != null;
-            if (pickupListOpen)
+            selectedInteraction = Mathf.Clamp(selection, 0, choices.Length - 1);
+            OpenFieldPanel(FieldPanel.Interactions);
+            fieldItemListOpen = cargoList != null;
+            if (fieldItemListOpen)
             {
                 ((RectTransform)menu.transform).sizeDelta = expandedCargoSize;
                 menuText.rectTransform.anchorMin = new Vector2(.49f, menuTextAnchor.y);
                 menuText.rectTransform.offsetMin = new Vector2(16f, menuTextOffsetMin.y + 55f);
             }
-            if (choices.Length == 1 && npc)
-                OfferFieldService();
-            else
-                RenderInteractions();
+            RenderInteractions();
         }
 
         private void RenderInteractions()
@@ -342,7 +350,7 @@ namespace Dandelion.Expedition
                 return;
             }
             InteractionChoice selected = interactionChoices[selectedInteraction];
-            if (pickupListOpen)
+            if (fieldItemListOpen)
             {
                 var catalog = ItemCatalog.Current;
                 Sprite fallback = lootBagMarker != null ? lootBagMarker.sprite : null;
@@ -350,6 +358,8 @@ namespace Dandelion.Expedition
                     choice.Item.HasItem ? choice.Item.Icon(catalog) : choice.PickupIndex >= 0 ? fallback : null)).ToArray();
                 cargoList.Show(GameText.Get("field.lootList", "Available here"), rows, selectedInteraction, index =>
                 {
+                    if (!FieldReady)
+                        return;
                     selectedInteraction = index;
                     RenderInteractions();
                 }, false);
@@ -462,10 +472,10 @@ namespace Dandelion.Expedition
                         RenderFieldService();
                     }, false);
                 }
-                menuText.text = trade
-                    ? GameText.Get("supply.itemDetails", "{0}\n\n{1}", turns.SupplyName, turns.SupplyDescription)
-                    : claimBlock ?? GameText.Get("service.fieldSample", "Free sample\n\n{0}\n{1}\n\n“Use it while you’re down here. If you still have it when you leave, we’ll take it back.”", turns.TrialOffer,
-                        ResearchSamples.Description(turns.State.researchFormula));
+                if (trade)
+                    menuText.text = GameText.Get("supply.itemDetails", "{0}\n\n{1}", turns.SupplyName, turns.SupplyDescription);
+                else
+                    RenderTrialOffer(claimBlock);
                 guidance.text = claimBlock == null
                     ? GameText.Get("service.fieldConfirm", "Enter / E confirm  •  Esc back")
                     : GameText.Get("service.fieldBack", "Esc back");
@@ -501,9 +511,26 @@ namespace Dandelion.Expedition
             guidance.text = GameText.Get("service.fieldOpen", "Enter / E open  •  Esc close");
         }
 
+        // 試用品卡沿用背包的品項圖，並把效果與回收規則留在領取按鈕上方。
+        private void RenderTrialOffer(string claimBlock)
+        {
+            ResearchFormula formula = turns.State.researchFormula;
+            ItemCatalog.ShowIcon(cargoIcon, ItemCatalog.Current.Icon(formula));
+            if (cargoIcon != null && cargoIcon.enabled)
+            {
+                Vector2 right = menuTextOffsetMax;
+                right.x -= cargoIcon.rectTransform.rect.width + 18f;
+                menuText.rectTransform.offsetMax = right;
+            }
+            menuText.text = $"<b>{ResearchSamples.Name(formula)}</b>\n\n" +
+                ItemEffectText.Describe(ItemCatalog.Current.Effects(formula)) + "\n" +
+                ResearchSamples.Description(formula) + "\n\n" + ResearchSamples.RecoveryNotice +
+                (claimBlock == null ? "" : $"\n\n{claimBlock}");
+        }
+
         private void BackFieldDialog()
         {
-            if (fieldPanel == FieldPanel.None)
+            if (fieldPanel == FieldPanel.None || pendingSave || feedbackBoard != null)
                 return;
             if (fieldPanel == FieldPanel.PickupReplacement)
             {
@@ -512,6 +539,7 @@ namespace Dandelion.Expedition
             }
             if (fieldServiceDetails)
             {
+                ItemCatalog.ShowIcon(cargoIcon, null);
                 fieldServiceDetails = false;
                 RenderFieldService();
                 return;
@@ -523,7 +551,7 @@ namespace Dandelion.Expedition
                 if (fieldNpc != null)
                     fieldNpc.Hide();
                 menuText.gameObject.SetActive(true);
-                if (pickupListOpen)
+                if (fieldItemListOpen)
                 {
                     menuText.rectTransform.anchorMin = new Vector2(.49f, menuTextAnchor.y);
                     menuText.rectTransform.offsetMin = new Vector2(16f, menuTextOffsetMin.y + 55f);
@@ -637,6 +665,11 @@ namespace Dandelion.Expedition
                 guidance.text = GameText.Get("supply.insufficient", "Not enough supply vouchers.");
                 return;
             }
+            if (choice.PickupIndex >= 0)
+            {
+                PickUp(choice);
+                return;
+            }
             CloseFieldPanel();
             if (choice.SignIndex >= 0)
             {
@@ -652,7 +685,10 @@ namespace Dandelion.Expedition
             var replacements = turns.PickupReplacements(choice.Item).ToArray();
             if (choice.PickupIndex < 0 || replacements.Length == 0)
             {
-                ApplyPlayerAction(ExpeditionAction.Interact, interaction: choice.Kind, pickupIndex: choice.PickupIndex);
+                if (choice.PickupIndex >= 0)
+                    CollectAndContinue(choice);
+                else
+                    ApplyPlayerAction(ExpeditionAction.Interact, interaction: choice.Kind);
                 return;
             }
 
@@ -660,8 +696,8 @@ namespace Dandelion.Expedition
             pickupReplacements = replacements;
             selectedReplacement = 0;
             OpenFieldPanel(FieldPanel.PickupReplacement);
-            pickupListOpen = cargoList != null;
-            if (pickupListOpen)
+            fieldItemListOpen = cargoList != null;
+            if (fieldItemListOpen)
             {
                 ((RectTransform)menu.transform).sizeDelta = expandedCargoSize;
                 menuText.rectTransform.anchorMin = new Vector2(.49f, menuTextAnchor.y);
@@ -681,7 +717,7 @@ namespace Dandelion.Expedition
                     ? GameText.Get("field.replaceSupplyPocket", "Supply pocket · {0}", item.Name) : item.Name;
                 return new ItemListView.Entry(name, $"x{item.amount}", item.Icon(ItemCatalog.Current));
             }).ToArray();
-            if (pickupListOpen)
+            if (fieldItemListOpen)
                 cargoList.Show(title, rows, selectedReplacement, index =>
                 {
                     selectedReplacement = index;
@@ -696,13 +732,26 @@ namespace Dandelion.Expedition
 
         private void FinishPickup(bool replace)
         {
+            if (!FieldReady)
+                return;
             InteractionChoice choice = pendingPickup;
             var target = pickupReplacements[selectedReplacement];
             CloseFieldPanel();
-            Refresh();
             if (replace || turns.PickupRemainder(choice.Item) < choice.Item.amount)
-                ApplyPlayerAction(ExpeditionAction.Interact, interaction: choice.Kind, pickupIndex: choice.PickupIndex,
-                    replacement: replace ? (target.Slot, target.Index) : null);
+            {
+                OpenInteractionList(InteractionChoices(), choice.PickupIndex);
+                CollectAndContinue(choice, replace ? (target.Slot, target.Index) : null);
+            }
+            else
+                OpenInteractionList(InteractionChoices(), choice.PickupIndex);
+        }
+
+        // 一次確認只拾取一疊。演出結束時從原格重新讀取地上物品。
+        private void CollectAndContinue(InteractionChoice choice, (FieldCargoSlot Slot, int Index)? replacement = null)
+        {
+            pickupContinuation = (turns.Board, turns.State.player, choice.PickupIndex);
+            if (!ApplyPlayerAction(ExpeditionAction.Interact, interaction: choice.Kind, pickupIndex: choice.PickupIndex, replacement: replacement))
+                pickupContinuation = null;
         }
 
         private void RefreshSupplyHint()
@@ -740,9 +789,9 @@ namespace Dandelion.Expedition
             }
             if (fieldPanel is FieldPanel.Sign or FieldPanel.EnemyDetails or FieldPanel.PlayerDetails)
                 ((RectTransform)menu.transform).sizeDelta = menuSize;
-            if (pickupListOpen)
+            if (fieldItemListOpen)
             {
-                pickupListOpen = false;
+                fieldItemListOpen = false;
                 cargoList.Hide();
                 ((RectTransform)menu.transform).sizeDelta = menuSize;
                 menuText.rectTransform.anchorMin = menuTextAnchor;
@@ -757,6 +806,7 @@ namespace Dandelion.Expedition
                 fieldServiceDetails = false;
             }
             fieldPanel = FieldPanel.None;
+            ItemCatalog.ShowIcon(cargoIcon, null);
             detailedEnemy = null;
             if (signScroll != null)
                 signScroll.gameObject.SetActive(false);

@@ -1326,7 +1326,7 @@ MonoBehaviour:
         chance: 100
         turns: 1
   - kind: 11
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 7b2c28fba318324479485b8ee52f7349, type: 3}
     stackLimit: 9
     pickupQuantity: 1
     shopPrice: 0
@@ -1344,7 +1344,7 @@ MonoBehaviour:
       materials: []
     effects: []
   - kind: 12
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 691b2331984b3cb4ab9a6b1b6d0fa305, type: 3}
     stackLimit: 9
     pickupQuantity: 1
     shopPrice: 0

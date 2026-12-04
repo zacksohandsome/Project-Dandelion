@@ -15,6 +15,10 @@ namespace Dandelion.Campaign
         [SerializeField] private Sprite[] districtArt;
         [SerializeField] private Button previousDistrict;
         [SerializeField] private Button nextDistrict;
+        [SerializeField] private GameObject districtNavigation;
+        [SerializeField] private Text districtName;
+        [SerializeField] private ScrollRect districtIntroScroll;
+        [SerializeField] private Text districtIntroText;
         private CargoKind? shopSelection;
         private CargoKind? supplyRecipe;
         private int shopQuantity = 1;
@@ -33,8 +37,7 @@ namespace Dandelion.Campaign
             SetDistrictArrow(nextDistrict, 1, "dispatch.next", "Next district");
             CargoKind material = CargoDistricts.Specialty(district);
             ItemCatalog.ShowIcon(districtMaterialIcon, ItemCatalog.Current.Icon(material));
-            districtMaterialLabel.text = GameText.Get("depot.districtCaption", "{0} · Regional cargo: {1}",
-                CargoDistricts.Name(district), CargoStack.MaterialName(material));
+            districtMaterialLabel.text = GameText.Get("dispatch.regionalCargo", "Regional cargo: {0}", CargoStack.MaterialName(material));
         }
 
         private void SetDistrictArrow(Button button, int step, string key, string fallback)
@@ -43,8 +46,19 @@ namespace Dandelion.Campaign
                 return;
             button.interactable = CargoDistricts.AdjacentMainline(district, step).HasValue;
             Text label = button.GetComponentInChildren<Text>(true);
-            label.resizeTextForBestFit = true;
             label.text = GameText.Get(key, fallback);
+        }
+
+        // 切區與換語言只更新內容，正文長度不改變按鈕位置或字級。
+        private void ShowDistrictIntroduction()
+        {
+            if (districtIntroText == null)
+                return;
+            districtName.text = CargoDistricts.Name(district);
+            districtIntroText.text = GameText.Ui(difficulty.ToString()) + "\n\n" + DistrictIntroduction(district);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(districtIntroScroll.content);
+            districtIntroScroll.StopMovement();
+            districtIntroScroll.verticalNormalizedPosition = 1f;
         }
 
         private void ChangeDistrict(int step)

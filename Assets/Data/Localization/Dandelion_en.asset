@@ -3631,6 +3631,126 @@ MonoBehaviour:
     m_Localized: "The district data for {0} is missing."
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906400
+    m_Localized: "The supply pocket stack is full."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906401
+    m_Localized: "The two stacks cannot fit in the exchanged slots."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906402
+    m_Localized: "Move to supply pocket [X]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906403
+    m_Localized: "Swap with supply pocket [X]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906404
+    m_Localized: "Supply pocket updated."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906405
+    m_Localized: "Regional cargo: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906406
+    m_Localized: "\u25c6 Adjacent tile \u00b7 {0}-turn delay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906407
+    m_Localized: "{0} turns remaining"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906408
+    m_Localized: "{0} uses remaining"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906409
+    m_Localized: "Sliding"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906410
+    m_Localized: "Move an extra tile when possible. Each movement consumes one use."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906411
+    m_Localized: "Temporary HP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906412
+    m_Localized: "Absorbs up to {0} damage before normal HP is lost."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906413
+    m_Localized: "Direct damage up"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906414
+    m_Localized: "Direct damage down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906415
+    m_Localized: "{0:+0;-0} outgoing and incoming direct damage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906416
+    m_Localized: "Terrain resistance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906417
+    m_Localized: "Ignores ice and conveyor movement."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906418
+    m_Localized: "Echo detection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906419
+    m_Localized: "Reveals enemies on this floor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906420
+    m_Localized: "A recovery potion removes active debuffs. Restored on the next floor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906421
+    m_Localized: "Intercepts lethal damage once and consumes the badge."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906422
+    m_Localized: "Next attack bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906423
+    m_Localized: "{0:+0;-0} damage on the next strike. Unequipping removes the bonus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906424
+    m_Localized: "Chain bonus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906425
+    m_Localized: "{0:+0.##;-0.##} chain multiplier while equipped."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906426
+    m_Localized: "No active effects"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906427
+    m_Localized: "\u25cf Blast reaches your starting tile."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906428
+    m_Localized: "Attack range {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906429
+    m_Localized: "Regeneration"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

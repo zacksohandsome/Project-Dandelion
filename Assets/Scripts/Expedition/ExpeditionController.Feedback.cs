@@ -127,7 +127,7 @@ namespace Dandelion.Expedition
             bool stoppedRoute = StopMousePathForWarning();
             feedbackPlayback = null;
             feedbackBoard = null;
-            Refresh();
+            FinishFieldTurn();
             if (stoppedRoute)
                 ShowRouteWarning();
         }
@@ -345,6 +345,7 @@ namespace Dandelion.Expedition
 
         private void ClearFeedback()
         {
+            pickupContinuation = null;
             if (feedbackPlayback != null)
                 StopCoroutine(feedbackPlayback);
             if (feedbackBoard != null && tuning != null)

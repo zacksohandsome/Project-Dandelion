@@ -3576,6 +3576,126 @@ MonoBehaviour:
     m_Key: "dispatch.missingDistrict"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906400
+    m_Key: cargo.supplyFull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906401
+    m_Key: cargo.supplySwapBlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906402
+    m_Key: cargo.moveSupply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906403
+    m_Key: cargo.swapSupply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906404
+    m_Key: cargo.supplyMoved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906405
+    m_Key: dispatch.regionalCargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906406
+    m_Key: warehouse.timedAttack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906407
+    m_Key: status.turnsLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906408
+    m_Key: status.usesLeft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906409
+    m_Key: status.slideName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906410
+    m_Key: status.slideEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906411
+    m_Key: status.temporaryHealthName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906412
+    m_Key: status.temporaryHealthEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906413
+    m_Key: status.damageUpName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906414
+    m_Key: status.damageDownName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906415
+    m_Key: status.directDamageEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906416
+    m_Key: status.resistanceName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906417
+    m_Key: status.resistanceEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906418
+    m_Key: status.echoName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906419
+    m_Key: status.echoEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906420
+    m_Key: status.cleanseEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906421
+    m_Key: status.badgeEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906422
+    m_Key: status.nextAttackName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906423
+    m_Key: status.nextAttackEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906424
+    m_Key: status.chainName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906425
+    m_Key: status.chainEffect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906426
+    m_Key: status.noneActive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906427
+    m_Key: warehouse.stampHitsOrigin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906428
+    m_Key: warehouse.rangeHeading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906429
+    m_Key: status.regenerationName
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

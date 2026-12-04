@@ -410,7 +410,7 @@ namespace Dandelion.Expedition
             shortcutEditSlot = 0;
             shortcutEditChoice = quickBindings[0];
             OpenFieldPanel(FieldPanel.Shortcuts);
-            pickupListOpen = true;
+            fieldItemListOpen = true;
             ((RectTransform)menu.transform).sizeDelta = expandedCargoSize;
             menuText.rectTransform.anchorMin = new Vector2(.49f, menuTextAnchor.y);
             RenderShortcutOptions();
