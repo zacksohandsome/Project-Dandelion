@@ -7,7 +7,8 @@ namespace Dandelion.Campaign
     public static class CampaignSupplyStorage
     {
         public static bool IsSupply(CargoKind kind) =>
-            kind is CargoKind.ClipTrap or CargoKind.DullingPowder or CargoKind.RecoveryPotion or CargoKind.CounterfeitRecoveryPotion;
+            kind is CargoKind.ClipTrap or CargoKind.DullingPowder or CargoKind.RecoveryPotion or CargoKind.CounterfeitRecoveryPotion ||
+            FieldConsumable.Action(kind).HasValue;
 
         public static int Count(List<CargoStack> stacks, CargoKind kind)
         {

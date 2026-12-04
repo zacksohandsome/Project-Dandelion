@@ -217,6 +217,250 @@ MonoBehaviour:
       durationTurns: 0
       refreshOnTrigger: 1
       stackCap: 1
+  - kind: 7
+    icon: {fileID: 21300000, guid: 88b01a43cd535f844ab73b29a5557692, type: 3}
+    attackPattern: {fileID: 11400000, guid: be7d198d591759d48901087a505abb3a, type: 2}
+    attackEffect: {fileID: 4089801221049561613, guid: cde496929ff01e646964267562cde3f7, type: 3}
+    balance:
+      attack: 3
+      attackPerRarity: 1
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 8
+    icon: {fileID: 21300000, guid: b8edc6deb7a7e5744981982e6729f680, type: 3}
+    attackPattern: {fileID: 11400000, guid: 4ee267d2639d460eeee45b32f31b77e5, type: 2}
+    attackEffect: {fileID: 3457122505543977293, guid: 7d99904fcb7f8db478e40258ab8405b5, type: 3}
+    balance:
+      attack: 1
+      attackPerRarity: 1
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - id: 143cb2fa487f9b8eab4aa8e27cc1247f
+      trigger: 2
+      condition: 0
+      effect: 2
+      strength: 0
+      rarityIncrease: 0
+      rankIncrease: 0
+      durationTurns: 0
+      refreshOnTrigger: 1
+      stackCap: 1
+      status:
+        operation: 0
+        target: 1
+        kind: 6
+        strength: 30
+        chance: 100
+        turns: 3
+  - kind: 9
+    icon: {fileID: 21300000, guid: 3d79bd0ee0602d049879bfaaec929c8a, type: 3}
+    attackPattern: {fileID: 11400000, guid: 96b950fae92877d41b9cad280490b881, type: 2}
+    attackEffect: {fileID: 5212348841066252515, guid: b21678b7a41d582459a7481b173f94de, type: 3}
+    balance:
+      attack: 1
+      attackPerRarity: 1
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - id: 545572a8ad5f7102cacc41e17bfd61ea
+      trigger: 2
+      condition: 0
+      effect: 2
+      strength: 0
+      rarityIncrease: 0
+      rankIncrease: 0
+      durationTurns: 0
+      refreshOnTrigger: 1
+      stackCap: 1
+      status:
+        operation: 0
+        target: 1
+        kind: 2
+        strength: 100
+        chance: 30
+        turns: 1
+  - kind: 10
+    icon: {fileID: 21300000, guid: 3745f0d8acb67494f9acc5c92337fa2a, type: 3}
+    attackPattern: {fileID: 11400000, guid: 96b950fae92877d41b9cad280490b881, type: 2}
+    attackEffect: {fileID: 8662255713433966639, guid: 90725942b72c27046aa42672a78e349c, type: 3}
+    balance:
+      attack: 2
+      attackPerRarity: 1
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 2
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 11
+    icon: {fileID: 21300000, guid: d0e4f5a7f735a1a46963632aecc8896c, type: 3}
+    attackPattern: {fileID: 11400000, guid: 96b950fae92877d41b9cad280490b881, type: 2}
+    attackEffect: {fileID: 0}
+    balance:
+      attack: 0
+      attackPerRarity: 0
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 4
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
+  - kind: 12
+    icon: {fileID: 21300000, guid: 251ed8d3517574d4da3802ea4e5b69dc, type: 3}
+    attackPattern: {fileID: 11400000, guid: 6c4368d4240a45bc6a6b730d4511dcdb, type: 2}
+    attackEffect: {fileID: 8559499180363307373, guid: 476722e6ca0911a459c418c4767ea44b, type: 3}
+    balance:
+      attack: 3
+      attackPerRarity: 1
+      attackPerRank: 0
+      defense: 0
+      defenseStep: 0
+      health: 0
+      healthPerRarity: 0
+      healthPerRank: 0
+      directProtection: 0
+      hazardProtection: 0
+      creditValue: 24
+      upgradeLimit: 2
+      extraRanksPerRarity: 1
+      pushDistance: 0
+      timedTrapDamage: 0
+      timedTrapRange: 1
+      timedTrapDelay: 1
+      firstHitProtection: 0
+      waitProtection: 0
+      waitDetectionReduction: 0
+      poisonResistance: 0
+      extraVouchers: 0
+      cleanseWithPotion: 0
+      interceptLethalHit: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects: []
   cargo:
   - kind: 1
     icon: {fileID: 21300000, guid: 871c7e09f453601488040c3f99b4a149, type: 3}
@@ -318,6 +562,291 @@ MonoBehaviour:
     pickupQuantity: 1
     exclusiveDrop: 1
     effects: []
+  - kind: 13
+    icon: {fileID: 21300000, guid: be20be805681da1409cc327bc546937e, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 0
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 0
+      amount: 2
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+    - trigger: 0
+      condition: 0
+      effect: 5
+      amount: 1
+      durationTurns: 3
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 14
+    icon: {fileID: 21300000, guid: f3198cefa3e102c4a876f860e199de54, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 0
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 4
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 2
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 15
+    icon: {fileID: 21300000, guid: a6bfc2b2b14d73b4cafbb9e6587fe2d5, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 4
+    impactRadius: 1
+    requiresEmptyTarget: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 4
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 1
+        kind: 1
+        strength: 50
+        chance: 100
+        turns: 2
+  - kind: 16
+    icon: {fileID: 21300000, guid: 8c4758ead2d1b8d4cb3ab4764c7c53bd, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 5
+    impactRadius: 0
+    requiresEmptyTarget: 1
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 7
+      amount: 3
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 17
+    icon: {fileID: 21300000, guid: 98b166f227c4093498d32282941c6c03, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 0
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 8
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 18
+    icon: {fileID: 21300000, guid: 91c0ebbe31fffc44f9cd7a5e404a1862, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 4
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 6
+      amount: 5
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 19
+    icon: {fileID: 21300000, guid: 1ac0758b560b1e545bd673032691f61e, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 4
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 4
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 1
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 3
+    - trigger: 0
+      condition: 0
+      effect: 6
+      amount: 2
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 20
+    icon: {fileID: 21300000, guid: 5f4603d669ed45c4d9a0b964b20dd669, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 4
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 4
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 1
+        kind: 4
+        strength: 2
+        chance: 100
+        turns: 3
+  - kind: 21
+    icon: {fileID: 21300000, guid: 391c36ec1f2746048b6067702fcceed8, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 4
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 4
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 1
+        kind: 2
+        strength: 100
+        chance: 60
+        turns: 2
   formulas:
   - kind: 0
     icon: {fileID: 21300000, guid: 1f115e562f2e61048bf007b22f04df46, type: 3}
