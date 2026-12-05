@@ -254,12 +254,12 @@ namespace Dandelion.Expedition
             int boss = floor.exitInBossRoom ? rooms.Length - 1 : -1;
             for (int index = 1; index < rooms.Length; index++)
                 if (!Connect(floor.rooms, rooms, interior,
-                    floor.rooms[index].connectFrom > 0 ? floor.rooms[index].connectFrom - 1 : index - 1, index, boss, open, doors))
+                    floor.rooms[index].connectFrom > 0 ? floor.rooms[index].connectFrom - 1 : index - 1, index, open, doors))
                     return false;
             int remaining = floor.extraConnections;
             for (int from = 0; from < rooms.Length && remaining > 0; from++)
                 for (int to = from + 2; to < rooms.Length && remaining > 0; to++)
-                    if (to != boss && Connect(floor.rooms, rooms, interior, from, to, boss, open, doors, extra: true))
+                    if (to != boss && Connect(floor.rooms, rooms, interior, from, to, open, doors, extra: true))
                         remaining--;
 
             var occupied = new HashSet<Vector2Int>(enemies.SelectMany(enemy => Footprint(enemy.kind, enemy.cell)));
@@ -401,7 +401,7 @@ namespace Dandelion.Expedition
         }
 
         private static bool Connect(DistrictRoomDefinition[] definitions, RectInt[] rooms, RectInt interior,
-            int from, int to, int boss, HashSet<Vector2Int> open, HashSet<Vector2Int> doors, bool extra = false)
+            int from, int to, HashSet<Vector2Int> open, HashSet<Vector2Int> doors, bool extra = false)
         {
             HashSet<Vector2Int> starts = Entrances(definitions[from], rooms[from], open);
             HashSet<Vector2Int> ends = Entrances(definitions[to], rooms[to], open);
@@ -427,18 +427,39 @@ namespace Dandelion.Expedition
                     }
                     return changed;
                 }
+                bool approach = Cardinal.Any(offset => ends.Contains(cell + offset));
                 foreach (Vector2Int direction in Cardinal)
                 {
                     Vector2Int next = cell + direction;
                     if (!interior.Contains(next) ||
-                        (!ends.Contains(next) && ((extra && open.Contains(next)) || Array.Exists(rooms, room => room.Contains(next)) ||
-                        (boss >= 0 && to != boss && Cardinal.Any(offset => rooms[boss].Contains(next + offset))))) ||
+                        (!ends.Contains(next) && (approach || (extra && open.Contains(next)) ||
+                            !CorridorHasClearance(next, cell, rooms, from, to, starts, ends))) ||
                         !previous.TryAdd(next, cell))
                         continue;
                     queue.Enqueue(next);
                 }
             }
             return false;
+        }
+
+        // 平行走道與房間間保留一格牆。只允許走道在兩個指定接點直接接觸房間。
+        private static bool CorridorHasClearance(Vector2Int next, Vector2Int previous, RectInt[] rooms,
+            int from, int to, HashSet<Vector2Int> starts, HashSet<Vector2Int> ends)
+        {
+            for (int index = 0; index < rooms.Length; index++)
+            {
+                RectInt room = rooms[index];
+                if (room.Contains(next))
+                    return false;
+                foreach (Vector2Int offset in Cardinal)
+                {
+                    Vector2Int neighbor = next + offset;
+                    if (room.Contains(neighbor) && !(index == from && neighbor == previous && starts.Contains(previous)) &&
+                        !(index == to && ends.Contains(neighbor)))
+                        return false;
+                }
+            }
+            return true;
         }
 
         private static HashSet<Vector2Int> Entrances(DistrictRoomDefinition definition, RectInt room, HashSet<Vector2Int> open)

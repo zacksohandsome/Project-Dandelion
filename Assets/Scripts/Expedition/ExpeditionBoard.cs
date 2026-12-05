@@ -65,6 +65,11 @@ namespace Dandelion.Expedition
         private SpriteRenderer[] appearanceRenderers;
         private SpriteRenderer timedTrapMarker;
         private Vector2Int[] generatedDoors = Array.Empty<Vector2Int>();
+        private Vector2Int? gateCell;
+        private Vector2Int gateExteriorDirection;
+        private Tilemap gateLayer;
+        private TileBase openGateTile;
+        private TileBase closedGateTile;
 
         public Vector2Int Entry => Cell(entry);
         public Vector2Int Exit => Cell(exit);
@@ -89,20 +94,46 @@ namespace Dandelion.Expedition
         public bool HasGround(Vector2Int cell) => ground.HasTile((Vector3Int)cell);
         public bool Blocks(Vector2Int cell) => !HasGround(cell) || obstacles.HasTile((Vector3Int)cell);
         public bool InBossArea(Vector2Int cell) => bossArea.Contains(cell);
-        public bool AtOneWayEntrance(Vector2Int cell)
+        public bool HasOneWayGate => gateCell.HasValue;
+        public bool AtOneWayEntrance(Vector2Int cell) => gateCell is Vector2Int entrance &&
+            !InBossArea(cell) && GridGeometry.Distance(cell, entrance) == 1 && GridGeometry.CanStep(cell, entrance, Blocks);
+
+        // 模擬封住候選格，逐一檢查整個首領房邊界，包含共用同一套走格規則的斜角。
+        internal static Vector2Int? FindOneWayGate(RectInt area, IEnumerable<Vector2Int> candidates, Func<Vector2Int, bool> blocks)
         {
-            if (!HasBossArea || InBossArea(cell))
-                return false;
-            for (int x = -1; x <= 1; x++)
+            if (area.width <= 0 || area.height <= 0)
+                return null;
+            Vector2Int? found = null;
+            foreach (Vector2Int candidate in candidates)
             {
-                for (int y = -1; y <= 1; y++)
+                if (!area.Contains(candidate) || blocks(candidate) ||
+                    !Array.Exists(Cardinal, direction => !area.Contains(candidate + direction) && !blocks(candidate + direction)))
+                    continue;
+                bool sealedRoom = true;
+                bool Sealed(Vector2Int cell) => cell == candidate || blocks(cell);
+                foreach (Vector2Int inside in area.allPositionsWithin)
                 {
-                    Vector2Int adjacent = cell + new Vector2Int(x, y);
-                    if (InBossArea(adjacent) && GridGeometry.CanStep(cell, adjacent, Blocks))
-                        return true;
+                    if (Sealed(inside))
+                        continue;
+                    for (int x = -1; x <= 1 && sealedRoom; x++)
+                    {
+                        for (int y = -1; y <= 1 && sealedRoom; y++)
+                        {
+                            Vector2Int outside = inside + new Vector2Int(x, y);
+                            if (!area.Contains(outside) && !Sealed(outside) && GridGeometry.CanStep(outside, inside, Sealed))
+                                sealedRoom = false;
+                        }
+                    }
+                    if (!sealedRoom)
+                        break;
                 }
+                if (!sealedRoom)
+                    continue;
+                if (found.HasValue)
+                    return null;
+                found = candidate;
             }
-            return false;
+            return found;
         }
         public bool InRefuge(Vector2Int cell) => refuge.Contains(cell);
         public Vector2Int Cell(Transform marker) => Cell(marker.position);
@@ -184,7 +215,6 @@ namespace Dandelion.Expedition
             TileBase wallTile = style != null && style.wall != null ? style.wall : district.wall;
             TileBase corridorTile = style != null && style.corridor != null ? style.corridor :
                 district.corridor != null ? district.corridor : floorTile;
-            TileBase doorTile = style != null && style.door != null ? style.door : district.door;
             ground.ClearAllTiles();
             obstacles.ClearAllTiles();
             ground.color = district.groundTint;
@@ -196,8 +226,8 @@ namespace Dandelion.Expedition
                 ground.SetTile((Vector3Int)cell, floorTile);
                 obstacles.SetTile((Vector3Int)cell, wallTile);
             }
-            ApplyRoomTiles(layout, style, floorTile, district, doorTile);
-            ApplyTerrainConnections(layout, district, floorTile, wallTile, doorTile);
+            ApplyRoomTiles(layout, style, floorTile, district);
+            ApplyTerrainConnections(layout, district, floorTile, wallTile);
             ground.CompressBounds();
             obstacles.CompressBounds();
 
@@ -205,6 +235,14 @@ namespace Dandelion.Expedition
             generatedDoors = layout.doorCells ?? Array.Empty<Vector2Int>();
             roomSigns = layout.signs;
             bossArea = layout.bossRoom < 0 ? default : rooms[layout.bossRoom];
+            gateCell = FindOneWayGate(bossArea, generatedDoors, Blocks);
+            if (gateCell is Vector2Int opening && district.terrain != null)
+            {
+                gateExteriorDirection = Array.Find(Cardinal, step => !InBossArea(opening + step) && !Blocks(opening + step));
+                openGateTile = district.terrain.OpenGate;
+                closedGateTile = district.terrain.ClosedGate;
+                gateLayer = CreateFloorDecals("One-way gate");
+            }
             refuge = layout.refuge;
             refugeShieldCell = refuge.min;
             if (refuge.width > 0 && refugeFloor == null)
@@ -259,44 +297,26 @@ namespace Dandelion.Expedition
         }
 
         private void ApplyTerrainConnections(DistrictFloorLayout layout, DistrictDefinition district, TileBase floorTile,
-            TileBase wallTile, TileBase oneWayThreshold)
+            TileBase wallTile)
         {
             DistrictTerrain terrain = district.terrain;
             if (terrain == null)
                 return;
             var wall = new HashSet<Vector2Int>(layout.walls);
             var doors = new HashSet<Vector2Int>(layout.doorCells ?? Array.Empty<Vector2Int>());
-            Tilemap decals = terrain.HasContinuousFloor ? CreateFloorDecals() : null;
+            Tilemap decals = terrain.HasContinuousFloor ? CreateFloorDecals("Floor wear") : null;
             foreach (Vector2Int cell in layout.walkable)
             {
                 var tileCell = (Vector3Int)cell;
-                int room = Array.FindIndex(layout.rooms, area => area.Contains(cell));
-                bool oneWay = room >= 0 && room == layout.bossRoom && doors.Contains(cell);
+                // 出入口直接接續地坪，樓層的單向通行由房間邊界判定。
                 if (terrain.HasContinuousFloor)
                 {
-                    SetTerrainTile(ground, tileCell, terrain.ContinuousFloorAt(cell), Matrix4x4.identity);
-                    if (oneWay)
-                    {
-                        RectInt area = layout.rooms[room];
-                        int heading = CorridorIsHorizontal(cell, area, layout.rooms) ? 90 : 0;
-                        if (!area.Contains(cell + (heading == 0 ? Vector2Int.up : Vector2Int.left)))
-                            heading += 180;
-                        SetTerrainTile(decals, tileCell, terrain.WarningStripe,
-                            Matrix4x4.Rotate(Quaternion.Euler(0, 0, heading)));
-                    }
-                    else
-                    {
-                        int edge = DistrictTerrain.Connections(cell, side => obstacles.HasTile((Vector3Int)side), checkCorners: false);
-                        decals.SetTile(tileCell, terrain.EdgeWear(edge));
-                    }
-                }
-                else if (oneWay)
-                {
-                    int heading = CorridorIsHorizontal(cell, layout.rooms[room], layout.rooms) ? 90 : 0;
-                    SetTerrainTile(ground, tileCell, oneWayThreshold, Matrix4x4.Rotate(Quaternion.Euler(0, 0, heading)));
+                    ground.SetTile(tileCell, terrain.ContinuousFloorAt(cell));
+                    int edge = DistrictTerrain.Connections(cell, side => obstacles.HasTile((Vector3Int)side), checkCorners: false);
+                    decals.SetTile(tileCell, terrain.EdgeWear(edge));
                 }
                 else if (doors.Contains(cell) || ground.GetTile(tileCell) == floorTile || ground.GetTile(tileCell) == district.ground)
-                    SetTerrainTile(ground, tileCell, terrain.FloorAt(cell), Matrix4x4.identity);
+                    ground.SetTile(tileCell, terrain.FloorAt(cell));
             }
             foreach (Vector2Int cell in layout.walls)
             {
@@ -307,9 +327,9 @@ namespace Dandelion.Expedition
         }
 
         // 場景生成貼花與地板分層，保持原本的牆壁、迷霧和警告圖層。
-        private Tilemap CreateFloorDecals()
+        private Tilemap CreateFloorDecals(string layerName)
         {
-            var layer = new GameObject("Floor wear and entrance paint", typeof(Tilemap), typeof(TilemapRenderer));
+            var layer = new GameObject(layerName, typeof(Tilemap), typeof(TilemapRenderer));
             layer.transform.SetParent(ground.transform.parent, false);
             layer.transform.localPosition = ground.transform.localPosition;
             var renderer = layer.GetComponent<TilemapRenderer>();
@@ -317,15 +337,6 @@ namespace Dandelion.Expedition
             renderer.sortingLayerID = reference.sortingLayerID;
             renderer.sortingOrder = reference.sortingOrder + 1;
             return layer.GetComponent<Tilemap>();
-        }
-
-        private static void SetTerrainTile(Tilemap layer, Vector3Int cell, TileBase tile, Matrix4x4 orientation)
-        {
-            if (tile == null)
-                return;
-            layer.SetTile(cell, tile);
-            layer.RemoveTileFlags(cell, TileFlags.LockTransform);
-            layer.SetTransformMatrix(cell, orientation);
         }
 
         private static EnemyKind VisualReference(EnemyKind enemy) => enemy switch
@@ -354,7 +365,7 @@ namespace Dandelion.Expedition
         }
 
         private void ApplyRoomTiles(DistrictFloorLayout layout, DistrictFloorDefinition style, TileBase floorTile,
-            DistrictDefinition district, TileBase doorTile)
+            DistrictDefinition district)
         {
             var doorCells = new HashSet<Vector2Int>(layout.doorCells ?? Array.Empty<Vector2Int>());
             TileBase floorProp = style != null && style.prop != null ? style.prop : district.prop;
@@ -365,7 +376,6 @@ namespace Dandelion.Expedition
                     continue;
                 RectInt area = layout.rooms[index];
                 TileBase roomTile = definition.ground != null ? definition.ground : floorTile;
-                TileBase roomDoor = definition.door != null ? definition.door : doorTile;
                 TileBase roomProp = definition.prop != null ? definition.prop : floorProp;
                 DistrictRoomTemplate template = definition.template;
                 if (template != null && template.ground == null)
@@ -379,17 +389,9 @@ namespace Dandelion.Expedition
                         continue;
                     Vector2Int local = cell - area.min;
                     TileBase oldFloor = template != null ? template.GroundAt(local) : null;
-                    if (oldFloor != null && !(definition.restyleTemplateGround && replaceable.Contains(local)))
+                    if (oldFloor != null && !doorCells.Contains(cell) &&
+                        !(definition.restyleTemplateGround && replaceable.Contains(local)))
                         ground.SetTile(tileCell, oldFloor);
-                    else if (roomDoor != null && doorCells.Contains(cell))
-                    {
-                        ground.SetTile(tileCell, roomDoor);
-                        if (CorridorIsHorizontal(cell, area, layout.rooms))
-                        {
-                            ground.RemoveTileFlags(tileCell, TileFlags.LockTransform);
-                            ground.SetTransformMatrix(tileCell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, 90)));
-                        }
-                    }
                     else
                         ground.SetTile(tileCell, roomTile);
                     if (obstacles.HasTile(tileCell))
@@ -404,17 +406,6 @@ namespace Dandelion.Expedition
                     }
                 }
             }
-        }
-
-        private bool CorridorIsHorizontal(Vector2Int cell, RectInt area, RectInt[] bounds)
-        {
-            foreach (Vector2Int side in new[] { Vector2Int.left, Vector2Int.right })
-            {
-                Vector2Int outside = cell + side;
-                if (!area.Contains(outside) && !Blocks(outside) && !Array.Exists(bounds, room => room.Contains(outside)))
-                    return true;
-            }
-            return false;
         }
 
         private Transform PlaceMarker(Transform current, Vector2Int? cell, IReadOnlyList<ExpeditionBoard> sources,
@@ -599,8 +590,26 @@ namespace Dandelion.Expedition
             }
             DrawOverlays(targets, route, pressArea, inspectionArea);
             UpdateFog(progress);
+            DrawOneWayGate(progress);
             DrawWarnings();
             DrawTimedTrapMarker(progress.timedTrap);
+        }
+
+        private void DrawOneWayGate(FloorProgress progress)
+        {
+            if (gateLayer == null || gateCell is not Vector2Int entrance)
+                return;
+            bool discovered = IsDiscovered(progress, entrance) || IsDiscovered(progress, entrance + gateExteriorDirection);
+            TileBase tile = discovered ? (progress.enteredBossArea ? closedGateTile : openGateTile) : null;
+            Vector3Int cell = (Vector3Int)entrance;
+            if (gateLayer.GetTile(cell) == tile)
+                return;
+            gateLayer.SetTile(cell, tile);
+            if (tile == null)
+                return;
+            gateLayer.RemoveTileFlags(cell, TileFlags.LockTransform);
+            float angle = Vector2.SignedAngle(Vector2.down, gateExteriorDirection);
+            gateLayer.SetTransformMatrix(cell, Matrix4x4.Rotate(Quaternion.Euler(0, 0, angle)));
         }
 
         private void DrawTimedTrapMarker(TimedFieldTrap trap)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 namespace Dandelion.Expedition
@@ -7,6 +6,7 @@ namespace Dandelion.Expedition
     public sealed partial class ExpeditionController
     {
         [SerializeField] private SpriteRenderer lootBagMarker;
+        [SerializeField] private Sprite groundVoucherIcon;
         private readonly List<SpriteRenderer> visibleBags = new();
 
         private void RefreshGroundBags()
@@ -24,12 +24,14 @@ namespace Dandelion.Expedition
                 SpriteRenderer marker = visibleBags[displayed++];
                 marker.transform.SetParent(board.transform, false);
                 marker.transform.position = board.Center(cell);
-                CargoKind? potion = turns.Current.groundCargo?.Find(item => item.cell == cell &&
-                    item.stack?.kind is CargoKind.RecoveryPotion or CargoKind.CounterfeitRecoveryPotion)?.stack.kind;
-                potion ??= turns.GroundLootAt(cell).Where(offer => offer.Item.type == ExpeditionItemType.Material)
-                    .Select(offer => (CargoKind?)offer.Item.itemId)
-                    .FirstOrDefault(kind => kind is CargoKind.RecoveryPotion or CargoKind.CounterfeitRecoveryPotion);
-                Sprite icon = potion.HasValue ? ItemCatalog.Current.Icon(potion.Value) : null;
+                using var offers = turns.GroundLootAt(cell).GetEnumerator();
+                Sprite icon = null;
+                if (offers.MoveNext())
+                {
+                    ExpeditionTurns.FieldPickup single = offers.Current;
+                    if (!offers.MoveNext())
+                        icon = PickupIcon(single.Kind, single.Item);
+                }
                 marker.sprite = icon != null ? icon : lootBagMarker.sprite;
                 marker.transform.localScale = icon != null
                     ? Vector3.one * (.58f / Mathf.Max(icon.bounds.size.x, icon.bounds.size.y))

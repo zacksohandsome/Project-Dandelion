@@ -10,7 +10,7 @@ namespace Dandelion.Campaign
 {
     public sealed partial class CampaignPanel : MonoBehaviour
     {
-        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopRecipe, WorkshopUpgrade, Training, Pockets, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion, WorkshopSupplies }
+        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopRecipe, WorkshopUpgrade, Training, Pockets, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion, WorkshopSupplies, CharacterStatus }
 
         [SerializeField] private bool title;
         [SerializeField] private Text facility;
@@ -82,6 +82,7 @@ namespace Dandelion.Campaign
             BindServiceBar();
             BindWarehouseFilters();
             BindEquippedButtons();
+            BindCharacterStatus();
             if (previousDistrict != null)
                 previousDistrict.onClick.AddListener(() => ChangeDistrict(-1));
             if (nextDistrict != null)
@@ -155,8 +156,10 @@ namespace Dandelion.Campaign
         {
             if (facility != null)
                 facility.text = GameText.Ui("UNDERGROUND RETURNS CENTER");
-            ledger.text = progress == null ? "" : GameText.Get("depot.ledgerSimple",
-                "◈ {0} Zenn     ★ {1} XP", progress.credits, progress.experience);
+            ledger.text = progress == null ? "" : ledgerZenn == null
+                ? GameText.Get("depot.ledgerSimple", "◈ {0} Zenn     ★ {1} XP", progress.credits, progress.experience)
+                : GameText.Get("depot.zennLedger", "{0} Zenn   ·   {1} XP", progress.credits, progress.experience);
+            UpdateCharacterStatusSurfaces();
             if (page != Page.Service && serviceView != null)
                 serviceView.Hide();
             RenderServiceBar();
@@ -181,6 +184,7 @@ namespace Dandelion.Campaign
             }
             switch (page)
             {
+                case Page.CharacterStatus: RenderCharacterStatus(); break;
                 case Page.Service: RenderService(); break;
                 case Page.Expansion: RenderTraining(true); break;
                 case Page.Departure: RenderDeparture(); break;
@@ -550,15 +554,17 @@ namespace Dandelion.Campaign
                 ? GameText.Get("workshop.upgrade", "Upgrade to +{0} / +{1} · {2} parts", item.level + 1, item.UpgradeLimit, parts) +
                   (item.insured ? " · " + GameText.Get("workshop.premium", "{0} Zenn premium top-up", topUp) : "")
                 : GameText.Ui("No upgrade available.");
-            Show("Upgrade equipment", GearDetails(item) + "\n" + upgrade,
+            string description = GearDetails(item) + "\n" + upgrade;
+            Show("Upgrade equipment", description,
                 new Command("Upgrade selected", () => Confirm(upgrade, () => Apply(p => CampaignRules.Upgrade(p, item.id), "Upgrade saved.", Page.WorkshopUpgrade)),
                     canUpgrade && progress.parts >= parts && progress.credits >= topUp),
                 new Command("Craft equipment", () => Navigate(Page.WorkshopBlueprints)), Back());
+            ShowUpgradeDescription(description);
             if (canUpgrade && ordinaryRecipe != null)
             {
-                SetRecipeBounds((RectTransform)ordinaryRecipe.transform, .44f, 1f, 10f, -28f);
+                SetRecipeBounds((RectTransform)ordinaryRecipe.transform, .44f, 1f, 10f, -28f, ExpandedRecipeTop);
                 ordinaryRecipe.gameObject.SetActive(true);
-                ordinaryRecipe.PresentUpgrade(progress, item);
+                ordinaryRecipe.PresentUpgrade(progress, item, ledgerZenn == null ? null : ledgerZenn.sprite);
             }
         }
 

@@ -1232,7 +1232,8 @@ MonoBehaviour:
   - {fileID: 4030310377415517326, guid: 9fff5b06e5ae1b940a033743bdb337bc, type: 2}
   - {fileID: 1612677804690966855, guid: 9fff5b06e5ae1b940a033743bdb337bc, type: 2}
   - {fileID: -1116247886217305909, guid: 9fff5b06e5ae1b940a033743bdb337bc, type: 2}
-  warningStripe: {fileID: -3615455997320784170, guid: 9fff5b06e5ae1b940a033743bdb337bc, type: 2}
+  openGate: {fileID: -3615455997320784170, guid: 9fff5b06e5ae1b940a033743bdb337bc, type: 2}
+  closedGate: {fileID: 11400000, guid: 9e7df2c3b61fc5e48b7b26b0fc068f97, type: 2}
 --- !u!114 &476864776014328734
 MonoBehaviour:
   m_ObjectHideFlags: 0

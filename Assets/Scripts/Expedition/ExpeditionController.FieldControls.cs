@@ -352,10 +352,13 @@ namespace Dandelion.Expedition
             InteractionChoice selected = interactionChoices[selectedInteraction];
             if (fieldItemListOpen)
             {
-                var catalog = ItemCatalog.Current;
                 Sprite fallback = lootBagMarker != null ? lootBagMarker.sprite : null;
-                var rows = interactionChoices.Select(choice => new ItemListView.Entry(InteractionChoiceLabel(choice), "",
-                    choice.Item.HasItem ? choice.Item.Icon(catalog) : choice.PickupIndex >= 0 ? fallback : null)).ToArray();
+                var rows = interactionChoices.Select(choice =>
+                {
+                    Sprite icon = PickupIcon(choice.Kind, choice.Item);
+                    return new ItemListView.Entry(InteractionChoiceLabel(choice), "",
+                        icon == null && choice.PickupIndex >= 0 ? fallback : icon);
+                }).ToArray();
                 cargoList.Show(GameText.Get("field.lootList", "Available here"), rows, selectedInteraction, index =>
                 {
                     if (!FieldReady)
@@ -377,6 +380,9 @@ namespace Dandelion.Expedition
                 LabelButton(dialogButtons[0], InteractionVerb(selected));
 
         }
+
+        private Sprite PickupIcon(ExpeditionInteraction source, ExpeditionItemChange item) =>
+            source == ExpeditionInteraction.Vouchers ? groundVoucherIcon : item.HasItem ? item.Icon(ItemCatalog.Current) : null;
 
         private string InteractionChoiceLabel(InteractionChoice choice) =>
             choice.SignIndex >= 0 ? turns.Board.SignName(choice.SignIndex) :
@@ -410,13 +416,17 @@ namespace Dandelion.Expedition
         private bool fieldServiceActive;
         private bool fieldServiceDetails;
         private int interactionConfirmFrame = -1;
-        private readonly int[] fieldDialogueLines = new int[(int)ServiceRole.NightInspector + 1];
+        private readonly int[] fieldDialogueLines = new int[System.Enum.GetValues(typeof(ServiceRole)).Length];
 
         private ServiceDialogue FindFieldService(ExpeditionInteraction kind)
         {
             ServiceRole role = kind == ExpeditionInteraction.Researcher ? ServiceRole.Research : turns.ShopAttendant;
             return serviceRoster == null ? null : serviceRoster.Find(role);
         }
+
+        private string FieldShopSpeaker(ServiceDialogue dialogue) =>
+            turns.State.district != CargoDistrict.Trial && dialogue != null
+                ? dialogue.Speaker : GameText.Ui(CargoDistricts.Attendant(turns.State.district));
 
         private void OfferFieldService()
         {
@@ -501,8 +511,7 @@ namespace Dandelion.Expedition
             int index = (int)dialogue.role;
             Sprite portrait = turns.State.district == CargoDistrict.Trial && trade && dialogue.fieldPortrait != null
                 ? dialogue.fieldPortrait : dialogue.portrait;
-            string name = turns.State.district == CargoDistrict.Trial && trade
-                ? GameText.Ui(CargoDistricts.Attendant(turns.State.district)) : dialogue.Speaker;
+            string name = trade ? FieldShopSpeaker(dialogue) : dialogue.Speaker;
             fieldNpc.Present(portrait, name, dialogue.Line(fieldDialogueLines[index]), () =>
             {
                 fieldDialogueLines[index] = (fieldDialogueLines[index] + 1) % dialogue.LineCount;

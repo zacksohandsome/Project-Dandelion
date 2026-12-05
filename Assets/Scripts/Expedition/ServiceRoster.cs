@@ -3,7 +3,12 @@ using UnityEngine;
 
 namespace Dandelion.Expedition
 {
-    public enum ServiceRole { Dispatch, Warehouse, Insurance, Workshop, Training, Research, Shop, ReceivingClerk, AnimalHandler, MaintenanceTechnician, NightInspector }
+    public enum ServiceRole
+    {
+        Dispatch, Warehouse, Insurance, Workshop, Training, Research, Shop,
+        ReceivingClerk, AnimalHandler, MaintenanceTechnician, NightInspector,
+        ColdChainShopkeeper, AnomalyArchiveShopkeeper
+    }
 
     [CreateAssetMenu(menuName = "Dandelion/Service Roster")]
     public sealed class ServiceRoster : ScriptableObject

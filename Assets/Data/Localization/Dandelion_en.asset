@@ -3751,6 +3751,90 @@ MonoBehaviour:
     m_Localized: "Regeneration"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906450
+    m_Localized: "Alena \u00b7 Cold-chain supply attendant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906451
+    m_Localized: "Come under the warm lamp. Count your vouchers once your fingers thaw."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906452
+    m_Localized: "The one on the right is Misha. He can queue, but I haven't taught him to pay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906453
+    m_Localized: "I've got your supplies. Pet a penguin first and it'll think you're here to feed it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906454
+    m_Localized: "Ada \u00b7 Archive supply attendant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906455
+    m_Localized: "Welcome. Left hand, fetch that box. Right hand, hold the stamp. Our customer hasn't chosen yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906456
+    m_Localized: "A parcel insisted it was the recipient. I filed a correction. It signed faster than most customers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906457
+    m_Localized: "One moment. This label is two millimeters off. The parcel doesn't mind. I do."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906460
+    m_Localized: "E: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906461
+    m_Localized: "Return route sealed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906462
+    m_Localized: "Character status"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906463
+    m_Localized: "Starting HP {0}/{1}   \u00b7   ATK {2}   \u00b7   DEF {3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906464
+    m_Localized: "{0} Zenn   \u00b7   {1} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906465
+    m_Localized: "{0} Zenn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906466
+    m_Localized: "Required materials"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906467
+    m_Localized: "Craft supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906468
+    m_Localized: "Source: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906469
+    m_Localized: "Craft into warehouse"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906470
+    m_Localized: "No supply recipes available."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906471
+    m_Localized: "Supplies crafted."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906472
+    m_Localized: "+{0} XP"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

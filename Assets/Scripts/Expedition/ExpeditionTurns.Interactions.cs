@@ -25,14 +25,28 @@ namespace Dandelion.Expedition
 
         public RegionalSupply SupplyStock => SupplyAt(ShopSelection);
 
-        public ServiceRole ShopAttendant => ShopSettings?.attendant ?? State.district switch
+        // 舊版出勤會把店員編號存進樓層資料。只解析舊的共用店員編號，保留該趟的商品與價格。
+        public ServiceRole ShopAttendant
         {
-            CargoDistrict.Receiving => ServiceRole.ReceivingClerk,
-            CargoDistrict.LiveHolding => ServiceRole.AnimalHandler,
-            CargoDistrict.Equipment => ServiceRole.MaintenanceTechnician,
-            CargoDistrict.AfterHours => ServiceRole.NightInspector,
-            _ => ServiceRole.Warehouse
-        };
+            get
+            {
+                CargoDistrict district = State.district;
+                ServiceRole regional = district switch
+                {
+                    CargoDistrict.Receiving => ServiceRole.ReceivingClerk,
+                    CargoDistrict.LiveHolding => ServiceRole.AnimalHandler,
+                    CargoDistrict.Equipment => ServiceRole.MaintenanceTechnician,
+                    CargoDistrict.AfterHours => ServiceRole.NightInspector,
+                    CargoDistrict.ColdChain => ServiceRole.ColdChainShopkeeper,
+                    CargoDistrict.AnomalyArchive => ServiceRole.AnomalyArchiveShopkeeper,
+                    _ => ServiceRole.Warehouse
+                };
+                ServiceRole? configured = ShopSettings?.attendant;
+                if (configured == ServiceRole.Shop && district is (CargoDistrict.ColdChain or CargoDistrict.AnomalyArchive))
+                    return regional;
+                return configured ?? regional;
+            }
+        }
 
         public int SupplyVoucherCost => ShopSettings != null || SupplyStock.quantity > 0
             ? SupplyStock.voucherCost : FieldBalance.supplyVoucherCost;

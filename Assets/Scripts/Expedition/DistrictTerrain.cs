@@ -14,10 +14,13 @@ namespace Dandelion.Expedition
 
         [SerializeField] private TileBase[] continuousFloor;
         [SerializeField] private TileBase[] edgeWear;
-        [SerializeField] private TileBase warningStripe;
+        [SerializeField] private TileBase openGate;
+        [SerializeField] private TileBase closedGate;
+
+        internal TileBase OpenGate => openGate;
+        internal TileBase ClosedGate => closedGate;
 
         internal bool HasContinuousFloor => continuousFloor?.Length == 16;
-        internal TileBase WarningStripe => warningStripe;
         internal TileBase EdgeWear(int mask) => mask > 0 && mask <= edgeWear?.Length ? edgeWear[mask - 1] : null;
 
         // 四乘四格從整片週期貼圖取樣，讓通道與房間共用同一片地坪。

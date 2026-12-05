@@ -123,3 +123,19 @@ MonoBehaviour:
     - "Someone is still down here? I have supplies left. Come on over. The dog just wants to sniff you."
     - "The log says it is just me and this one on patrol. If a third voice says hello, we keep walking."
     - "Knock twice on the way out. Then both of us will know you made it out all right."
+  - role: 11
+    speaker: "Alena \u00b7 Cold-chain supply attendant"
+    portrait: {fileID: 21300000, guid: 96db32048c3448f99f1f9f66a8852988, type: 3}
+    personality: "Practical and caring, with dry humor. Knows every penguin by name."
+    lines:
+    - "Come under the warm lamp. Count your vouchers once your fingers thaw."
+    - "The one on the right is Misha. He can queue, but I haven't taught him to pay."
+    - "I've got your supplies. Pet a penguin first and it'll think you're here to feed it."
+  - role: 12
+    speaker: "Ada \u00b7 Archive supply attendant"
+    portrait: {fileID: 21300000, guid: 5dd4c2da2d0a4d19b7c05e852f68cda0, type: 3}
+    personality: "Polite, exacting, and unflappable. Her hovering assistants help manage the archive."
+    lines:
+    - "Welcome. Left hand, fetch that box. Right hand, hold the stamp. Our customer hasn't chosen yet."
+    - "A parcel insisted it was the recipient. I filed a correction. It signed faster than most customers."
+    - "One moment. This label is two millimeters off. The parcel doesn't mind. I do."

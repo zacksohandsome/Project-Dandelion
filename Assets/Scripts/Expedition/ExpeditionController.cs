@@ -631,7 +631,14 @@ namespace Dandelion.Expedition
         {
             string context = GameText.Ui(ContextHint(state));
             string sign = turns.UsesRoomExploration || (turns.UsesSafeAreas && turns.Board.InRefuge(state.player)) ? turns.Board.RoomSign(state.player, turns.Current.discoveredRooms) : null;
-            string pickup = turns.GroundLootAt(state.player).Any() ? GameText.Get("field.groundBagHere", "E: pick up from the bag") : null;
+            var offers = turns.GroundLootAt(state.player).Take(2).ToArray();
+            string pickup = offers.Length switch
+            {
+                1 => GameText.Get("field.singleLootHint", "E: {0}", InteractionChoiceLabel(
+                    new InteractionChoice(offers[0].Kind, offers[0].Item, 0))),
+                2 => GameText.Get("field.groundBagHere", "E: pick up from the bag"),
+                _ => null
+            };
             return sign == null && pickup == null ? context : string.Join("  •  ", new[] { sign, pickup, context }.Where(part => !string.IsNullOrEmpty(part)));
         }
 
@@ -652,7 +659,7 @@ namespace Dandelion.Expedition
             if (turns.BossReward is Vector2Int reward && GridGeometry.Distance(reward, state.player) <= 1)
                 return "The salvage tool is on the boss's last tile. Stand there and press E to recover it.";
             if (turns.Board.Shop == state.player)
-                return GameText.Get("supply.browseHint", "{0}: E to view supplies.", GameText.Ui(CargoDistricts.Attendant(state.district)));
+                return GameText.Get("supply.browseHint", "{0}: E to view supplies.", FieldShopSpeaker(FindFieldService(ExpeditionInteraction.Trade)));
             if (state.hasTrialDrink)
                 return GameText.Get("field.trialReady", "Trial drink ready · {0}.", turns.TrialOffer);
             return !state.OnFinalFloor ? GameText.Get("field.findBagOrLift", "Look for loot bags. The green marker is the lift.") :

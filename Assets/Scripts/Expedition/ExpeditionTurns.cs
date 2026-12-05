@@ -394,8 +394,11 @@ namespace Dandelion.Expedition
             return true;
         }
 
+        // 首領遭遇會獨立啟動，只有地圖上能完整封閉的開口才阻止回程。
+        private bool ReturnRouteSealed => Current.enteredBossArea && Board.HasOneWayGate;
+
         private bool PlayerCanStep(Vector2Int target) => GridGeometry.CanStep(State.player, target, Board.Blocks) &&
-            (!Current.enteredBossArea || Board.InBossArea(target));
+            (!ReturnRouteSealed || Board.InBossArea(target));
 
         private bool CanWalk(Vector2Int direction)
         {
@@ -405,7 +408,7 @@ namespace Dandelion.Expedition
 
         public bool CanRouteStep(Vector2Int from, Vector2Int to, bool allowExposedDestination = false) =>
             (Board.IsDiscovered(Current, to) || (allowExposedDestination && Board.IsExposedBorder(Current, to))) &&
-            GridGeometry.CanStep(from, to, Board.Blocks) && (!Current.enteredBossArea || Board.InBossArea(to)) &&
+            GridGeometry.CanStep(from, to, Board.Blocks) && (!ReturnRouteSealed || Board.InBossArea(to)) &&
             !HasCrate(to) && VisibleEnemyAt(to) == null;
 
         public bool CanClickStep(Vector2Int target) => PlayerCanStep(target) && EnemyAt(target) == null &&
@@ -430,7 +433,8 @@ namespace Dandelion.Expedition
             if (!Current.enteredBossArea && Board.InBossArea(cell))
             {
                 Current.enteredBossArea = true;
-                Emit(RoomCue.Gate, cell, "One-way gate closed");
+                if (Board.HasOneWayGate)
+                    Emit(RoomCue.Gate, cell, GameText.Get("field.gateLocked", "Return route sealed"));
             }
             if (Board.Hazard == cell)
                 HurtPlayer(JournalSubject.Text("Floor hazard"), FieldBalance.floorHazardDamage, true);
@@ -450,7 +454,7 @@ namespace Dandelion.Expedition
         }
 
         private bool BlocksPlayerAttack(Vector2Int cell) =>
-            Board.Blocks(cell) || HasCrate(cell) || (Current.enteredBossArea && !Board.InBossArea(cell));
+            Board.Blocks(cell) || HasCrate(cell) || (ReturnRouteSealed && !Board.InBossArea(cell));
 
         private bool Strike(Vector2Int direction)
         {
@@ -472,7 +476,7 @@ namespace Dandelion.Expedition
             Message = "The strike hits nothing.";
             bool foundTarget = State.loadout?.weapon == null && State.loadout != null &&
                 !Board.Blocks(State.player + direction) && HasCrate(State.player + direction) &&
-                (!Current.enteredBossArea || Board.InBossArea(State.player + direction)) && PushCrate(direction, depth: 1);
+                (!ReturnRouteSealed || Board.InBossArea(State.player + direction)) && PushCrate(direction, depth: 1);
             foreach (EnemyProgress enemy in Current.enemies)
             {
                 if (enemy.health == 0 || !EnemyFootprint.Hit(enemy, targets))

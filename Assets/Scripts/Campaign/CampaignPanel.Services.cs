@@ -42,6 +42,8 @@ namespace Dandelion.Campaign
             if (progress == null)
                 return;
             Page current = page == Page.Confirm ? confirmFrom : page;
+            if (current == Page.CharacterStatus)
+                current = characterStatusFrom;
             current = current switch
             {
                 Page.WorkshopBlueprints or Page.WorkshopRecipe or Page.WorkshopSupplies or Page.WorkshopUpgrade => Page.Workshop,

@@ -89,12 +89,12 @@ namespace Dandelion.Campaign
             boostedRecipe.Present(progress, definition, true);
         }
 
-        private static void SetRecipeBounds(RectTransform card, float left, float right, float paddingLeft, float paddingRight)
+        private static void SetRecipeBounds(RectTransform card, float left, float right, float paddingLeft, float paddingRight, float top = 258f)
         {
             card.anchorMin = new Vector2(left, 0f);
             card.anchorMax = new Vector2(right, 0f);
             card.offsetMin = new Vector2(paddingLeft, 119f);
-            card.offsetMax = new Vector2(paddingRight, 258f);
+            card.offsetMax = new Vector2(paddingRight, top);
         }
 
         private void ApplyPageDetailsLayout()
@@ -102,6 +102,15 @@ namespace Dandelion.Campaign
             var rect = details.rectTransform;
             bool split = page == Page.Departure && districtPreview != null || page is Page.Expansion or Page.Pockets && expansionCosts != null;
             rect.anchorMax = new Vector2(split ? .56f : 1f, 1f);
+            if (page == Page.Shop && shopTotalPrice != null)
+                rect.offsetMin = new Vector2(rect.offsetMin.x, 170f);
+            if (page == Page.WorkshopSupplies)
+            {
+                rect.anchorMin = new Vector2(.44f, 1f);
+                rect.offsetMin = new Vector2(64f, -134f);
+                rect.offsetMax = new Vector2(-28f, -77f);
+                return;
+            }
             if (page == Page.Departure)
             {
                 rect.anchorMin = new Vector2(.025f, .34f);
@@ -152,7 +161,7 @@ namespace Dandelion.Campaign
             long total = (long)price * shopQuantity;
             bool fits = CampaignSupplyStorage.PackRoom(progress, item) >= shopQuantity;
             string summary = CargoStack.MaterialName(item) + "\n\n" + ItemCatalog.Description(item) + "\n\n" +
-                GameText.Get("shop.quantityTotal", "Quantity {0} · Total {1} Zenn", shopQuantity, total);
+                GameText.Get("warehouse.transferQuantity", "Transfer quantity · {0}", shopQuantity);
             if (!fits)
                 summary += "\n" + GameText.Get("shop.redirect", "This order does not fit in the pack. Buy it into the warehouse.");
             Show(GameText.Get("shop.title", "Supply shop"), summary,
@@ -162,6 +171,11 @@ namespace Dandelion.Campaign
                 new Command(GameText.Get("warehouse.more", "+ Quantity"), () => { shopQuantity++; Render(); }, shopQuantity < CargoStack.MaximumStoredQuantity),
                 new Command(GameText.Get("shop.buyBadge", "購買替身名牌"), ConfirmBadgePurchase,
                     progress.credits >= catalog.Balance(GearKind.SubstituteBadge).creditValue), Back());
+            if (shopTotalPrice != null)
+            {
+                shopTotalPrice.text = GameText.Get("shop.zennTotal", "{0} Zenn", total);
+                shopTotalPrice.gameObject.SetActive(true);
+            }
         }
 
         private void ConfirmBadgePurchase()
@@ -175,15 +189,16 @@ namespace Dandelion.Campaign
         {
             ItemCatalog catalog = ItemCatalog.Current;
             CargoKind[] recipes = catalog.CraftableSupplies().ToArray();
+            string title = GameText.Get("workshop.supplyTitle", "Craft supplies");
             if (recipes.Length == 0)
             {
-                Show("製作消耗道具", "目前沒有配方。", Back());
+                Show(title, GameText.Get("workshop.noSupplyRecipes", "No supply recipes available."), Back());
                 return;
             }
             CargoKind selected = supplyRecipe.HasValue && recipes.Contains(supplyRecipe.Value) ? supplyRecipe.Value : recipes[0];
             var entries = recipes.Select(kind => new ItemListView.Entry(CargoStack.MaterialName(kind),
                 $"×{catalog.CraftedQuantity(kind)}", catalog.Icon(kind))).ToArray();
-            itemList.Show("消耗道具配方", entries, Array.IndexOf(recipes, selected), index =>
+            itemList.Show(title, entries, Array.IndexOf(recipes, selected), index =>
             {
                 if (recipes[index] == selected)
                     return;
@@ -191,16 +206,21 @@ namespace Dandelion.Campaign
                 Render();
             }, true);
             ItemCatalog.CraftRecipe recipe = catalog.Recipe(selected);
-            string materials = string.Join("\n", recipe.Requirements(false).Select(requirement =>
-            {
-                string source = catalog.MaterialSource(requirement.kind);
-                return $"{CargoStack.MaterialName(requirement.kind)} {progress.MaterialQuantity(requirement.kind)}/{requirement.quantity}" +
-                    (source.Length > 0 ? $" · {source}" : "");
-            }));
             string product = $"{CargoStack.MaterialName(selected)} ×{catalog.CraftedQuantity(selected)}";
-            Show(product, materials, new Command("製作並存入倉庫",
-                () => Apply(p => CampaignRules.CraftSupply(p, selected), "已製作並存入倉庫。", Page.WorkshopSupplies),
+            Show(title, product, new Command(GameText.Get("workshop.craftSupply", "Craft into warehouse"),
+                () => Apply(p => CampaignRules.CraftSupply(p, selected), GameText.Get("workshop.supplyCrafted", "Supplies crafted."), Page.WorkshopSupplies),
                 CampaignRules.CanCraft(progress, recipe, false)), Back());
+            if (supplyCraftIcon != null)
+            {
+                supplyCraftIcon.gameObject.SetActive(true);
+                ItemCatalog.ShowIcon(supplyCraftIcon, catalog.Icon(selected));
+            }
+            if (ordinaryRecipe != null)
+            {
+                SetRecipeBounds((RectTransform)ordinaryRecipe.transform, .44f, 1f, 10f, -28f, ExpandedRecipeTop);
+                ordinaryRecipe.gameObject.SetActive(true);
+                ordinaryRecipe.PresentSupply(progress, recipe);
+            }
         }
 
         private void ConfirmPurchase(CargoKind item, long total, bool toPack)

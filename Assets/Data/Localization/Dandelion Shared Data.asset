@@ -3696,6 +3696,90 @@ MonoBehaviour:
     m_Key: status.regenerationName
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906450
+    m_Key: "npc.ColdChainShopkeeper.speaker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906451
+    m_Key: "npc.ColdChainShopkeeper.line1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906452
+    m_Key: "npc.ColdChainShopkeeper.line2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906453
+    m_Key: "npc.ColdChainShopkeeper.line3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906454
+    m_Key: "npc.AnomalyArchiveShopkeeper.speaker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906455
+    m_Key: "npc.AnomalyArchiveShopkeeper.line1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906456
+    m_Key: "npc.AnomalyArchiveShopkeeper.line2"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906457
+    m_Key: "npc.AnomalyArchiveShopkeeper.line3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906460
+    m_Key: "field.singleLootHint"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906461
+    m_Key: "field.gateLocked"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906462
+    m_Key: "depot.characterStatus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906463
+    m_Key: "depot.loadoutNumbers"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906464
+    m_Key: "depot.zennLedger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906465
+    m_Key: "shop.zennTotal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906466
+    m_Key: "workshop.supplyMaterials"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906467
+    m_Key: "workshop.supplyTitle"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906468
+    m_Key: "workshop.source"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906469
+    m_Key: "workshop.craftSupply"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906470
+    m_Key: "workshop.noSupplyRecipes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906471
+    m_Key: "workshop.supplyCrafted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906472
+    m_Key: "settlement.xp"
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

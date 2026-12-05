@@ -8,6 +8,7 @@ namespace Dandelion.Expedition
     {
         [SerializeField] private Text heading;
         [SerializeField] private Text totals;
+        [SerializeField] private Text creditsTotal;
         [SerializeField] private ItemListView loot;
         [SerializeField] private Button leave;
         [SerializeField] private Text leaveLabel;
@@ -18,8 +19,12 @@ namespace Dandelion.Expedition
         {
             gameObject.SetActive(true);
             heading.text = GameText.Ui("Successful evacuation");
-            totals.text = GameText.Get("settlement.totals", "+{0} XP   •   +{1} Zenn", settlement?.experience ?? state.experience,
-                settlement?.credits ?? state.vouchers / 2);
+            int experience = settlement?.experience ?? state.experience;
+            int credits = settlement?.credits ?? state.vouchers / 2;
+            totals.text = creditsTotal == null ? GameText.Get("settlement.totals", "+{0} XP   •   +{1} Zenn", experience, credits)
+                : GameText.Get("settlement.xp", "+{0} XP", experience);
+            if (creditsTotal != null)
+                creditsTotal.text = "+" + GameText.Get("shop.zennTotal", "{0} Zenn", credits);
             leaveLabel.text = GameText.Ui(campaign ? "Back to depot" : "Return to trial menu");
 
             var rows = new List<ItemListView.Entry>();

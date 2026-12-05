@@ -156,7 +156,7 @@ MonoBehaviour:
     exitInBossRoom: 0
     shop:
       enabled: 1
-      attendant: 6
+      attendant: 12
       item: 9
       quantity: 1
       voucherPrice: 5
@@ -275,7 +275,7 @@ MonoBehaviour:
     exitInBossRoom: 1
     shop:
       enabled: 1
-      attendant: 6
+      attendant: 12
       item: 9
       quantity: 1
       voucherPrice: 5
