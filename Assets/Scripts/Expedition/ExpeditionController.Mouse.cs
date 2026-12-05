@@ -382,7 +382,7 @@ namespace Dandelion.Expedition
                 case FieldPanel.Sign: CloseFieldPanel(); Refresh(); break;
                 case FieldPanel.Shortcuts:
                     quickBindings[shortcutEditSlot] = shortcutEditChoice;
-                    PlayerPrefs.SetInt(QuickPreference + shortcutEditSlot, shortcutEditChoice);
+                    SaveQuickBinding(shortcutEditSlot);
                     PlayerPrefs.Save();
                     RenderShortcutOptions();
                     break;

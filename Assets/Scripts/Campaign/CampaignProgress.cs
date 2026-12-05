@@ -61,7 +61,7 @@ namespace Dandelion.Campaign
         public int DraftPackUsed => PackedSupplies.Count + PackedGear.Count + (string.IsNullOrEmpty(spareId) ? 0 : 1);
 
         public static bool IsMaterial(CargoKind kind) =>
-            kind != CargoKind.Gear && Enum.IsDefined(typeof(CargoKind), kind) && !CampaignSupplyStorage.IsSupply(kind);
+            kind != CargoKind.Gear && ItemCatalog.IsCargo(kind) && !CampaignSupplyStorage.IsSupply(kind);
 
         private static bool IsAdditionalMaterial(CargoKind kind) => IsMaterial(kind) &&
             kind is not (CargoKind.Cloth or CargoKind.Parts or CargoKind.Specimen or CargoKind.Strap or CargoKind.HeatCloth or CargoKind.Spring);

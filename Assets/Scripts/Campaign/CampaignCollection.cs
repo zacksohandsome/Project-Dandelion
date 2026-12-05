@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Dandelion.Expedition;
 
 namespace Dandelion.Campaign
@@ -10,25 +11,27 @@ namespace Dandelion.Campaign
         public ulong cargo;
         public ulong formulas;
         public ulong enemies;
+        public List<int> gearIds = new();
+        public List<int> cargoIds = new();
+        public List<int> enemyIds = new();
 
-        public bool Has(ExpeditionItemChange item) => ((item.type switch
+        public bool Has(ExpeditionItemChange item) => item.type switch
         {
-            ExpeditionItemType.Gear => gear,
-            ExpeditionItemType.Material => cargo,
-            ExpeditionItemType.Formula => formulas,
-            _ => 0UL
-        }) & (1UL << item.itemId)) != 0;
+            ExpeditionItemType.Gear => CatalogDiscovery.Contains(item.itemId, gear, gearIds),
+            ExpeditionItemType.Material => CatalogDiscovery.Contains(item.itemId, cargo, cargoIds),
+            ExpeditionItemType.Formula => CatalogDiscovery.Contains(item.itemId, formulas, null),
+            _ => false
+        };
 
-        public bool Has(EnemyKind kind) => (enemies & (1UL << (int)kind)) != 0;
+        public bool Has(EnemyKind kind) => CatalogDiscovery.Contains((int)kind, enemies, enemyIds);
 
         private void Register(ExpeditionItemChange item)
         {
-            ulong bit = 1UL << item.itemId;
             switch (item.type)
             {
-                case ExpeditionItemType.Gear: gear |= bit; break;
-                case ExpeditionItemType.Material: cargo |= bit; break;
-                case ExpeditionItemType.Formula: formulas |= bit; break;
+                case ExpeditionItemType.Gear: CatalogDiscovery.Add(item.itemId, ref gear, ref gearIds); break;
+                case ExpeditionItemType.Material: CatalogDiscovery.Add(item.itemId, ref cargo, ref cargoIds); break;
+                case ExpeditionItemType.Formula: formulas |= 1UL << item.itemId; break;
             }
         }
 
@@ -36,7 +39,7 @@ namespace Dandelion.Campaign
         {
             foreach (Gear item in progress.warehouse)
                 Register(new ExpeditionItemChange(item.kind));
-            foreach (CargoKind kind in ItemKinds)
+            foreach (CargoKind kind in ItemCatalog.Current.CargoKinds)
                 if (CampaignProgress.IsMaterial(kind) && progress.MaterialQuantity(kind) > 0)
                     Register(new ExpeditionItemChange(kind, 1));
             foreach (CargoStack stack in progress.StoredSupplies)
@@ -48,7 +51,13 @@ namespace Dandelion.Campaign
             RegisterStack(progress.nextSupplyPocket);
         }
 
-        private static readonly CargoKind[] ItemKinds = (CargoKind[])Enum.GetValues(typeof(CargoKind));
+        private void RegisterDefeats(ExpeditionState state)
+        {
+            enemies |= state.defeatedKinds;
+            if (state.defeatedEnemyIds != null)
+                foreach (int id in state.defeatedEnemyIds)
+                    CatalogDiscovery.Add(id, ref enemies, ref enemyIds);
+        }
 
         private void RegisterStack(CargoStack stack)
         {
@@ -59,7 +68,7 @@ namespace Dandelion.Campaign
         // 出勤寫檔成功時，收藏與回合進度一併寫入。裝備或試用品之後消耗、丟棄或回收都不移除收藏。
         internal void RegisterTurn(ExpeditionState state)
         {
-            enemies |= state.defeatedKinds;
+            RegisterDefeats(state);
             if (state.recentEvents == null)
                 return;
             for (int index = state.recentEvents.Count - 1; index >= 0; index--)
@@ -84,12 +93,12 @@ namespace Dandelion.Campaign
             if (active == null)
                 return collection;
 
-            collection.enemies |= active.defeatedKinds;
+            collection.RegisterDefeats(active);
             foreach (FloorProgress floor in active.floors)
                 foreach (EnemyProgress enemy in floor.enemies)
                     if (enemy.health == 0 && enemy.lootTaken)
-                        collection.enemies |= 1UL << (int)enemy.kind;
-            foreach (ExpeditionEvent entry in active.recentEvents ?? new System.Collections.Generic.List<ExpeditionEvent>())
+                        CatalogDiscovery.Add((int)enemy.kind, ref collection.enemies, ref collection.enemyIds);
+            foreach (ExpeditionEvent entry in active.recentEvents ?? new List<ExpeditionEvent>())
             {
                 if (entry.item.amount > 0)
                     collection.Register(entry.item);
@@ -100,7 +109,7 @@ namespace Dandelion.Campaign
                 EnemyProgress defeated = active.floors[entry.floor].enemies.Find(enemy =>
                     enemy.placement == entry.actorIndex && (int)enemy.kind == entry.phrase.target.id && enemy.health == 0);
                 if (defeated != null)
-                    collection.enemies |= 1UL << (int)defeated.kind;
+                    CatalogDiscovery.Add((int)defeated.kind, ref collection.enemies, ref collection.enemyIds);
             }
             foreach (Gear item in active.loadout.AllGear())
                 collection.Register(new ExpeditionItemChange(item.kind));

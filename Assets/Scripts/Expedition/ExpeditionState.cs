@@ -8,9 +8,9 @@ namespace Dandelion.Expedition
     public enum ExpeditionResult { Exploring, Evacuated, Defeated }
     public enum EnemyKind
     {
-        Chicken, PalletTug, Shawarma, GiantShawarma, TestRobot,
-        RepairSpider, SortingMainframe, FittingSeal, JokeVendor, FreezerKing,
-        ReverseExitLight, UncountedMannequin, UnclaimedParcel, SecondReturnCabinet
+        Chicken = 0, PalletTug = 1, Shawarma = 2, GiantShawarma = 3, TestRobot = 4,
+        RepairSpider = 5, SortingMainframe = 6, FittingSeal = 7, JokeVendor = 8, FreezerKing = 9,
+        ReverseExitLight = 10, UncountedMannequin = 11, UnclaimedParcel = 12, SecondReturnCabinet = 13
     }
 
     [Serializable]
@@ -54,6 +54,7 @@ namespace Dandelion.Expedition
         public List<ExpeditionStatus> statuses = new();
         public bool bossDefeated;
         public ulong defeatedKinds;
+        public List<int> defeatedEnemyIds = new();
         public bool bossToolTaken;
         public string destroyedBadgeId;
         public string dispatchId;
@@ -68,6 +69,8 @@ namespace Dandelion.Expedition
         public bool OnFinalFloor => floor == floors.Count - 1;
 
         public int Roll(int exclusiveMaximum) => DeterministicRoll.Next(ref randomState, exclusiveMaximum);
+
+        internal void RegisterDefeat(EnemyKind kind) => CatalogDiscovery.Add((int)kind, ref defeatedKinds, ref defeatedEnemyIds);
 
         public bool IsValid(bool allowRebalancedHealth = false)
         {
@@ -121,7 +124,7 @@ namespace Dandelion.Expedition
                     return false;
                 foreach (EnemyProgress enemy in progress.enemies)
                 {
-                    if (enemy == null || !Enum.IsDefined(typeof(EnemyKind), enemy.kind) || enemy.health < 0 || enemy.maxHealth < 0 ||
+                    if (enemy == null || !ItemCatalog.IsEnemy(enemy.kind) || enemy.health < 0 || enemy.maxHealth < 0 ||
                         (enemy.maxHealth > 0 && enemy.health > enemy.maxHealth) || enemy.warning == null ||
                         enemy.evasionPenalty is < 0 or > 50 || enemy.investigateUntil < 0 || !ExpeditionStatus.IsValidList(enemy.statuses))
                         return false;

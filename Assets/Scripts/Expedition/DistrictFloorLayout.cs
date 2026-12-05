@@ -77,7 +77,7 @@ namespace Dandelion.Expedition
                 return false;
             foreach (DistrictEnemySpawn enemy in enemies)
             {
-                if (enemy == null || !Enum.IsDefined(typeof(EnemyKind), enemy.kind))
+                if (enemy == null || !ItemCatalog.IsEnemy(enemy.kind))
                     return false;
                 int extent = enemy.kind == EnemyKind.TestRobot ? 2 : 1;
                 RectInt room = Array.Find(rooms, candidate => candidate.Contains(enemy.cell));

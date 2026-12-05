@@ -347,7 +347,7 @@ namespace Dandelion.Expedition
             EnemyKind.FreezerKing or EnemyKind.SecondReturnCabinet => EnemyKind.GiantShawarma,
             EnemyKind.ReverseExitLight => EnemyKind.PalletTug,
             EnemyKind.UncountedMannequin or EnemyKind.UnclaimedParcel => EnemyKind.Shawarma,
-            _ => enemy
+            _ => ItemCatalog.IsAuthored((int)enemy) ? EnemyKind.Chicken : enemy
         };
 
         private static Vector2Int[] GeneratedPatrol(DistrictFloorLayout layout, DistrictEnemySpawn enemy)

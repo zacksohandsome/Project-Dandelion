@@ -33,7 +33,7 @@ namespace Dandelion.Expedition
             enemy.lootTaken = true;
             foreach (ItemCatalog.EnemyDrop drop in drops)
             {
-                if (drop.kind == CargoKind.Gear || !System.Enum.IsDefined(typeof(CargoKind), drop.kind) || drop.quantity <= 0 ||
+                if (drop.kind == CargoKind.Gear || !ItemCatalog.IsCargo(drop.kind) || drop.quantity <= 0 ||
                     !Chance(drop.chance))
                     continue;
                 GroundItems.Add(new GroundCargo

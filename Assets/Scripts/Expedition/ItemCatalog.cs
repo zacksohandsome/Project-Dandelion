@@ -61,7 +61,7 @@ namespace Dandelion.Expedition
 
                 void Add(CargoKind kind, int quantity)
                 {
-                    if (quantity <= 0 || kind == CargoKind.Gear || !Enum.IsDefined(typeof(CargoKind), kind))
+                    if (quantity <= 0 || kind == CargoKind.Gear || !IsCargo(kind))
                         return;
                     quantities.TryGetValue(kind, out int existing);
                     quantities[kind] = (int)Math.Min(int.MaxValue, (long)existing + quantity);
@@ -130,6 +130,7 @@ namespace Dandelion.Expedition
         private sealed class GearEntry
         {
             public GearKind kind;
+            [HideInInspector] public GearSlot slot;
             public Sprite icon;
             public AttackPattern attackPattern;
             [Tooltip("Optional attack presentation prefab. Uses the expedition controller's default effect when unset.")]
@@ -143,6 +144,7 @@ namespace Dandelion.Expedition
         private sealed class CargoEntry
         {
             public CargoKind kind;
+            [HideInInspector] public bool consumable;
             public Sprite icon;
             [Range(1, CargoStack.MaximumStoredQuantity)] public int stackLimit = 9;
             [Range(1, CargoStack.MaximumStoredQuantity)] public int pickupQuantity = 1;
@@ -168,6 +170,8 @@ namespace Dandelion.Expedition
         }
 
         [SerializeField] private EconomyBalance economy = new();
+        [SerializeField] private ExpeditionTuning enemyCatalog;
+        [SerializeField, HideInInspector] private int nextContentId = FirstAuthoredId;
         [SerializeField] private GearEntry[] gear = Array.Empty<GearEntry>();
         [SerializeField] private CargoEntry[] cargo = Array.Empty<CargoEntry>();
         [SerializeField] private FormulaEntry[] formulas = Array.Empty<FormulaEntry>();
@@ -187,12 +191,55 @@ namespace Dandelion.Expedition
 
         private GearEntry FindGear(GearKind kind) => Array.Find(gear, entry => entry != null && entry.kind == kind);
 
+        public const int FirstAuthoredId = 1000;
+        public const int LastAuthoredId = 999999;
+        public static bool IsAuthored(int id) => id is >= FirstAuthoredId and <= LastAuthoredId;
+        public static bool IsGear(GearKind kind) => Enum.IsDefined(typeof(GearKind), kind) ||
+            IsAuthored((int)kind) && Current != null && Current.FindGear(kind) != null;
+        public static bool IsCargo(CargoKind kind) => Enum.IsDefined(typeof(CargoKind), kind) ||
+            IsAuthored((int)kind) && Current != null && Current.FindCargo(kind) != null;
+        public static bool IsEnemy(EnemyKind kind) => Enum.IsDefined(typeof(EnemyKind), kind) ||
+            IsAuthored((int)kind) && Current != null && Current.Enemies != null && Current.Enemies.ForEnemy(kind) != null;
+
+        public IEnumerable<GearKind> GearKinds => gear.Where(entry => entry != null).Select(entry => entry.kind).Distinct();
+        public IEnumerable<CargoKind> CargoKinds => cargo.Where(entry => entry != null).Select(entry => entry.kind).Distinct();
+        public ExpeditionTuning Enemies => enemyCatalog;
+        public GearSlot AuthoredSlot(GearKind kind) => FindGear(kind)?.slot ?? GearSlot.Weapon;
+
+#if UNITY_EDITOR
+        // 編輯器共用一個遞增編號。改名、調序或調數值時不重新分配。
+        public int ReserveContentId()
+        {
+            int greatest = GearKinds.Select(kind => (int)kind).Concat(CargoKinds.Select(kind => (int)kind))
+                .Concat(enemyCatalog.Kinds.Select(kind => (int)kind)).Max();
+            int id = Mathf.Max(FirstAuthoredId, nextContentId, greatest + 1);
+            if (id > LastAuthoredId)
+                throw new InvalidOperationException("The item catalog has no remaining content IDs.");
+            nextContentId = id + 1;
+            return id;
+        }
+
+        public void AddGearDefinition(int id, GearSlot slot) => gear = gear.Append(new GearEntry
+        {
+            kind = (GearKind)id,
+            slot = slot
+        }).ToArray();
+
+        public void AddCargoDefinition(int id, bool consumable) => cargo = cargo.Append(new CargoEntry
+        {
+            kind = (CargoKind)id,
+            consumable = consumable
+        }).ToArray();
+
+        public void AddEnemyDropTable(EnemyKind kind) => enemyDrops = enemyDrops.Append(new DropTable { enemy = kind }).ToArray();
+#endif
+
         public Sprite Icon(GearKind kind) => FindGear(kind)?.icon;
         public GearBalance Balance(GearKind kind) => FindGear(kind)?.balance ??
             throw new InvalidOperationException($"Expedition Item Catalog is missing balance data for {kind}.");
         public CraftRecipe Recipe(GearKind kind) => kind != GearKind.BasicTool && FindGear(kind)?.recipe is { available: true } recipe ? recipe : null;
         public IEnumerable<GearKind> CraftableGear() => gear.Where(entry => entry != null).Select(entry => entry.kind)
-            .Distinct().Where(kind => Enum.IsDefined(typeof(GearKind), kind) && Recipe(kind) != null);
+            .Distinct().Where(kind => IsGear(kind) && Recipe(kind) != null);
         public AttackPattern Pattern(GearKind kind) => FindGear(kind)?.attackPattern;
         public GameObject AttackEffect(GearKind kind) => FindGear(kind)?.attackEffect;
         public GearEffect[] Effects(GearKind kind) => FindGear(kind)?.effects ?? Array.Empty<GearEffect>();
@@ -207,6 +254,7 @@ namespace Dandelion.Expedition
         public int StackLimit(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.stackLimit ?? 9, 1, CargoStack.MaximumStoredQuantity);
         public int PickupQuantity(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.pickupQuantity ?? 1, 1, CargoStack.MaximumStoredQuantity);
         public ItemEffect[] Effects(CargoKind kind) => FindCargo(kind)?.effects ?? Array.Empty<ItemEffect>();
+        public bool IsAuthoredConsumable(CargoKind kind) => IsAuthored((int)kind) && FindCargo(kind)?.consumable == true;
         public int ThrowRange(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.throwRange ?? 0, 0, 12);
         public int ImpactRadius(CargoKind kind) => Mathf.Clamp(FindCargo(kind)?.impactRadius ?? 0, 0, 6);
         public bool RequiresEmptyTarget(CargoKind kind) => FindCargo(kind)?.requiresEmptyTarget == true;

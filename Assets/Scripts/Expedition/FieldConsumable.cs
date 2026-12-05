@@ -10,14 +10,23 @@ namespace Dandelion.Expedition
             CargoKind.ExitLamp, CargoKind.OversizeWeight, CargoKind.BloatedHerring, CargoKind.SofteningPowder, CargoKind.StaticFoamBall
         };
 
+        private const int AuthoredActionBase = 1000000;
+
         public static CargoKind? Cargo(ExpeditionAction action)
         {
+            if ((int)action >= AuthoredActionBase)
+            {
+                var kind = (CargoKind)((int)action - AuthoredActionBase);
+                return ItemCatalog.Current.IsAuthoredConsumable(kind) ? kind : null;
+            }
             int index = (int)action - (int)ExpeditionAction.UseLifelineTea;
             return index >= 0 && index < Kinds.Length ? Kinds[index] : null;
         }
 
         public static ExpeditionAction? Action(CargoKind kind)
         {
+            if (ItemCatalog.IsAuthored((int)kind))
+                return ItemCatalog.Current.IsAuthoredConsumable(kind) ? (ExpeditionAction)(AuthoredActionBase + (int)kind) : null;
             int index = Array.IndexOf(Kinds, kind);
             return index < 0 ? null : ExpeditionAction.UseLifelineTea + index;
         }

@@ -8,18 +8,18 @@ namespace Dandelion.Expedition
     public enum GearSlot { Weapon, Armor, Charm }
     public enum GearKind
     {
-        BasicTool, ServiceTool, SalvageTool, WorkVest, CrewBadge, HeatApron, LinkCharm,
-        SnowLeopardClaw, JellyFoamNozzle, LiveRecoveryNet, ScrapBat, OverdueStamp, DualExtendingPole,
-        BubbleSuit, StocktakeStatue, OriginalBoxSuit, ClearanceVest, SidestepKneepads, KimchiSuit, OversizePlushSuit,
-        LittleJoy, VoucherCase, PunchCard, HereCompass, SubstituteBadge
+        BasicTool = 0, ServiceTool = 1, SalvageTool = 2, WorkVest = 3, CrewBadge = 4, HeatApron = 5, LinkCharm = 6,
+        SnowLeopardClaw = 7, JellyFoamNozzle = 8, LiveRecoveryNet = 9, ScrapBat = 10, OverdueStamp = 11, DualExtendingPole = 12,
+        BubbleSuit = 13, StocktakeStatue = 14, OriginalBoxSuit = 15, ClearanceVest = 16, SidestepKneepads = 17, KimchiSuit = 18, OversizePlushSuit = 19,
+        LittleJoy = 20, VoucherCase = 21, PunchCard = 22, HereCompass = 23, SubstituteBadge = 24
     }
     public enum GearRarity { Common, Uncommon, Rare }
     public enum CargoKind
     {
-        Gear, Cloth, Parts, Specimen, Strap, HeatCloth, Spring, ClipTrap, DullingPowder, RecoveryPotion,
-        CounterfeitRecoveryPotion, PalletDrivePin, RobotControlRelay,
-        LifelineTea, LikeNewSpray, ScreamingRabbitHerb, ComplaintTape, ExitLamp, OversizeWeight, BloatedHerring,
-        SofteningPowder, StaticFoamBall, ChickenDown, GreaseproofFilm, InsulatingFilling, AnomalySeal, MisprintedReceipt
+        Gear = 0, Cloth = 1, Parts = 2, Specimen = 3, Strap = 4, HeatCloth = 5, Spring = 6, ClipTrap = 7, DullingPowder = 8, RecoveryPotion = 9,
+        CounterfeitRecoveryPotion = 10, PalletDrivePin = 11, RobotControlRelay = 12,
+        LifelineTea = 13, LikeNewSpray = 14, ScreamingRabbitHerb = 15, ComplaintTape = 16, ExitLamp = 17, OversizeWeight = 18, BloatedHerring = 19,
+        SofteningPowder = 20, StaticFoamBall = 21, ChickenDown = 22, GreaseproofFilm = 23, InsulatingFilling = 24, AnomalySeal = 25, MisprintedReceipt = 26
     }
 
     [Serializable]
@@ -40,7 +40,7 @@ namespace Dandelion.Expedition
                 GearKind.OversizePlushSuit => GearSlot.Armor,
             GearKind.CrewBadge or GearKind.LinkCharm or GearKind.LittleJoy or GearKind.VoucherCase or
                 GearKind.PunchCard or GearKind.HereCompass or GearKind.SubstituteBadge => GearSlot.Charm,
-            _ => GearSlot.Weapon
+            _ => ItemCatalog.IsAuthored((int)kind) ? ItemCatalog.Current.AuthoredSlot(kind) : GearSlot.Weapon
         };
 
         public string Name => GameText.Get($"gear.{kind}.name", kind switch
@@ -102,7 +102,7 @@ namespace Dandelion.Expedition
 
         public int PremiumAt(int rank) => kind == GearKind.BasicTool ? 0 : (ValueAt(rank) * Economy.insurancePercent + 99) / 100;
 
-        public bool IsValid() => !string.IsNullOrEmpty(id) && Enum.IsDefined(typeof(GearKind), kind) &&
+        public bool IsValid() => !string.IsNullOrEmpty(id) && ItemCatalog.IsGear(kind) &&
             Enum.IsDefined(typeof(GearRarity), rarity) && level is >= 0 and <= MaximumStoredRank &&
             (kind != GearKind.BasicTool || (level == 0 && !insured && rarity == GearRarity.Common));
     }
@@ -143,7 +143,7 @@ namespace Dandelion.Expedition
             _ => material.ToString()
         });
         public bool IsValid() => kind == CargoKind.Gear ? quantity == 1 && gear != null && gear.IsValid() :
-            Enum.IsDefined(typeof(CargoKind), kind) && gear == null && quantity is > 0 and <= MaximumStoredQuantity;
+            ItemCatalog.IsCargo(kind) && gear == null && quantity is > 0 and <= MaximumStoredQuantity;
 
         public static CargoStack ForGear(Gear item) => new() { kind = CargoKind.Gear, gear = item, quantity = 1 };
     }
@@ -195,7 +195,7 @@ namespace Dandelion.Expedition
         }
 
         private static bool ValidMaterialQuantity(CargoKind kind, int count) =>
-            kind != CargoKind.Gear && Enum.IsDefined(typeof(CargoKind), kind) && count is > 0 and <= CargoStack.MaximumStoredQuantity;
+            kind != CargoKind.Gear && ItemCatalog.IsCargo(kind) && count is > 0 and <= CargoStack.MaximumStoredQuantity;
 
         internal int MaterialRoom(CargoKind kind)
         {

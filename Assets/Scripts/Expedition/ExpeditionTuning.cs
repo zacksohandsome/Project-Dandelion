@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Dandelion.Expedition
@@ -19,6 +21,21 @@ namespace Dandelion.Expedition
             new() { kind = EnemyKind.TestRobot }
         };
         public EnemyTuning ForEnemy(EnemyKind kind) => Array.Find(enemies, entry => entry != null && entry.kind == kind);
+
+        public IEnumerable<EnemyKind> Kinds => ((EnemyKind[])Enum.GetValues(typeof(EnemyKind)))
+            .Concat(enemies.Where(entry => entry != null).Select(entry => entry.kind)).Distinct();
+
+#if UNITY_EDITOR
+        public void AddEnemyDefinition(int id) => enemies = enemies.Append(new EnemyTuning
+        {
+            kind = (EnemyKind)id,
+            health = 6,
+            strikeDamage = 1
+        }).ToArray();
+#endif
+
+        public int StrikeDamage(EnemyKind kind) => ForEnemy(kind)?.strikeDamage is int damage && damage > 0
+            ? damage : kind == EnemyKind.TestRobot ? 3 : 1;
 
         public int BaseEnemyHealth(EnemyKind kind) => ForEnemy(kind)?.health is int health && health > 0
             ? health : ExpeditionBoard.Health(kind);
@@ -65,6 +82,8 @@ namespace Dandelion.Expedition
         [Tooltip("Zero uses the original enemy health. This value applies to newly generated floors.")]
         [Min(0)] public int health;
         [Min(0)] public int defense;
+        [Tooltip("Strike damage. Zero keeps the original attack damage for built-in enemies.")]
+        [Min(0)] public int strikeDamage;
         [Range(0, 50)] public int evasion;
         public EnemyBehavior[] behaviorOrder = { EnemyBehavior.Strike, EnemyBehavior.Pursue, EnemyBehavior.Patrol };
         public StatusResistance[] resistances = Array.Empty<StatusResistance>();

@@ -50,8 +50,8 @@ namespace Dandelion.Expedition
         public bool IsValid() => type switch
         {
             ExpeditionItemType.None => amount == 0,
-            ExpeditionItemType.Material => amount != 0 && itemId != (int)CargoKind.Gear && Enum.IsDefined(typeof(CargoKind), itemId),
-            ExpeditionItemType.Gear => amount == 1 && Enum.IsDefined(typeof(GearKind), itemId),
+            ExpeditionItemType.Material => amount != 0 && itemId != (int)CargoKind.Gear && ItemCatalog.IsCargo((CargoKind)itemId),
+            ExpeditionItemType.Gear => amount == 1 && ItemCatalog.IsGear((GearKind)itemId),
             ExpeditionItemType.Formula => (amount is 1 or -1) && Enum.IsDefined(typeof(ResearchFormula), itemId),
             _ => false
         };

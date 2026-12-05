@@ -42,6 +42,7 @@ MonoBehaviour:
     trapPocketParts: 2
     supplyPocketCloth: 3
     voucherExchangePercent: 50
+  enemyCatalog: {fileID: 11400000, guid: 497d1e5d8bc0c1a45a66e70db3c352fb, type: 2}
   gear:
   - kind: 0
     icon: {fileID: 21300000, guid: 84ea3ed5f1a47c641849324cfe291650, type: 3}

@@ -160,7 +160,7 @@ namespace Dandelion.Campaign
         private void RenderShop()
         {
             ItemCatalog catalog = ItemCatalog.Current;
-            CargoKind[] stock = ((CargoKind[])Enum.GetValues(typeof(CargoKind)))
+            CargoKind[] stock = ItemCatalog.Current.CargoKinds
                 .Where(kind => CampaignSupplyStorage.IsSupply(kind) && catalog.ShopPrice(kind) > 0).ToArray();
             if (!shopSelection.HasValue || !stock.Contains(shopSelection.Value))
                 shopSelection = stock.Length == 0 ? null : stock[0];

@@ -125,12 +125,12 @@ namespace Dandelion.Expedition
             if (floor.shop is { enabled: true } && !floor.shop.IsValid())
                 return "Invalid supply counter attendant, product, quantity or price.";
             if (floor.enemyTotals != null && (Array.Exists(floor.enemyTotals, total => total == null ||
-                total.count is < 0 or > 256 || !Enum.IsDefined(typeof(EnemyKind), total.kind)) ||
+                total.count is < 0 or > 256 || !ItemCatalog.IsEnemy(total.kind)) ||
                 floor.enemyTotals.Select(total => (total.kind, total.hardOnly)).Distinct().Count() != floor.enemyTotals.Length))
                 return "Enemy totals must be valid, unique per kind and difficulty, and at most 256.";
             if (floor.lootTotals != null && (Array.Exists(floor.lootTotals, total => total == null ||
                 total.stacks is < 0 or > 256 || total.quantityPerStack is < 1 or > CargoStack.MaximumStoredQuantity ||
-                total.kind == CargoKind.Gear || !Enum.IsDefined(typeof(CargoKind), total.kind)) ||
+                total.kind == CargoKind.Gear || !ItemCatalog.IsCargo(total.kind)) ||
                 floor.lootTotals.Select(total => total.kind).Distinct().Count() != floor.lootTotals.Length))
                 return "Cargo totals must use unique cargo kinds, valid quantities and at most 256 stacks per kind.";
 
@@ -194,7 +194,7 @@ namespace Dandelion.Expedition
                     return "Interaction markers must use distinct open cells, with the shop in the safe area.";
             foreach (DistrictEnemySpawn enemy in room.enemies ?? Array.Empty<DistrictEnemySpawn>())
             {
-                if (enemy == null || !Enum.IsDefined(typeof(EnemyKind), enemy.kind))
+                if (enemy == null || !ItemCatalog.IsEnemy(enemy.kind))
                     return "Invalid enemy placement.";
                 if (enemy.kind == EnemyKind.TestRobot && (room.size.x < 4 || room.size.y < 4))
                     return "A two-by-two enemy requires a room at least 4 × 4.";

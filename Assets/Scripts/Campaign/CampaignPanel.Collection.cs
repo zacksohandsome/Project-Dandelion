@@ -18,13 +18,13 @@ namespace Dandelion.Campaign
         [SerializeField] private ScrollRect collectionScroll;
         [SerializeField] private Text collectionText;
 
-        private static readonly ExpeditionItemChange[] CollectionItems =
-            ((GearKind[])Enum.GetValues(typeof(GearKind))).Select(kind => new ExpeditionItemChange(kind))
-            .Concat(((CargoKind[])Enum.GetValues(typeof(CargoKind))).Where(kind => kind != CargoKind.Gear)
+        private static ExpeditionItemChange[] CollectionItems =>
+            ItemCatalog.Current.GearKinds.Select(kind => new ExpeditionItemChange(kind))
+            .Concat(ItemCatalog.Current.CargoKinds.Where(kind => kind != CargoKind.Gear)
                 .Select(kind => new ExpeditionItemChange(kind, 1)))
             .Concat(((ResearchFormula[])Enum.GetValues(typeof(ResearchFormula))).Select(kind => new ExpeditionItemChange(kind, 1)))
             .ToArray();
-        private static readonly EnemyKind[] CollectionEnemies = (EnemyKind[])Enum.GetValues(typeof(EnemyKind));
+        private static EnemyKind[] CollectionEnemies => ItemCatalog.Current.Enemies.Kinds.ToArray();
         private static readonly CargoDistrict[] CollectionDistricts = ((CargoDistrict[])Enum.GetValues(typeof(CargoDistrict)))
             .Where(district => district != CargoDistrict.Trial).ToArray();
 
@@ -92,14 +92,15 @@ namespace Dandelion.Campaign
         private void RenderItemCollection(CampaignCollection collection)
         {
             ItemCatalog catalog = ItemCatalog.Current;
-            ItemListView.Entry[] entries = CollectionItems.Select(item => collection.Has(item)
+            ExpeditionItemChange[] items = CollectionItems;
+            ItemListView.Entry[] entries = items.Select(item => collection.Has(item)
                 ? new ItemListView.Entry(CollectionItemName(item), CollectionItemCategory(item), item.Icon(catalog))
                 : LockedCollectionRow()).ToArray();
             string headingText = GameText.Get("collection.progress", "{0} · {1}/{2}",
-                GameText.Get("collection.items", "Items"), CollectionItems.Count(collection.Has), entries.Length);
+                GameText.Get("collection.items", "Items"), items.Count(collection.Has), entries.Length);
             itemList.Show(headingText, entries, selectedCollectionItem, index =>
             {
-                ExpeditionItemChange item = CollectionItems[index];
+                ExpeditionItemChange item = items[index];
                 if (!collection.Has(item))
                     return;
                 selectedCollectionItem = index;
@@ -109,7 +110,7 @@ namespace Dandelion.Campaign
             if (selectedCollectionItem < 0)
                 ShowCollectionDetails(null, GameText.Get("collection.chooseItem", "Select a discovered item to read its entry."));
             else
-                ShowCollectionItem(CollectionItems[selectedCollectionItem], catalog);
+                ShowCollectionItem(items[selectedCollectionItem], catalog);
         }
 
         private void ShowCollectionItem(ExpeditionItemChange item, ItemCatalog catalog)
@@ -147,8 +148,9 @@ namespace Dandelion.Campaign
         {
             collectionDistrictEnemies ??= CollectionDistricts.ToDictionary(district => district, DistrictEnemies);
             CargoDistrict? district = collectionDistrict < 0 ? null : CollectionDistricts[collectionDistrict];
+            EnemyKind[] kinds = CollectionEnemies;
             EnemyKind[] enemies = district.HasValue
-                ? CollectionEnemies.Where(collectionDistrictEnemies[district.Value].Contains).ToArray() : CollectionEnemies;
+                ? kinds.Where(collectionDistrictEnemies[district.Value].Contains).ToArray() : kinds;
             ItemListView.Entry[] rows = enemies.Select(kind => collection.Has(kind)
                 ? new ItemListView.Entry(ExpeditionTurns.Name(kind), "", CollectionEnemyIcon(kind)) : LockedCollectionRow()).ToArray();
             int index = selectedCollectionEnemy.HasValue ? Array.IndexOf(enemies, selectedCollectionEnemy.Value) : -1;

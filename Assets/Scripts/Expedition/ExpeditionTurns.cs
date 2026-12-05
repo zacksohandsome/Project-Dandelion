@@ -764,7 +764,7 @@ namespace Dandelion.Expedition
             Message = GameText.Get("field.enemyHurt", "{0} loses {1} HP.", Name(enemy.kind), damage);
             if (enemy.health > 0)
                 return;
-            State.defeatedKinds |= 1UL << (int)enemy.kind;
+            State.RegisterDefeat(enemy.kind);
             enemy.warning.Clear();
             DropEnemyMaterials(enemy);
             int experience = IsBoss(enemy.kind) ? 3 : 1;
@@ -795,7 +795,10 @@ namespace Dandelion.Expedition
             Message = GameText.Get("field.playerHurt", "{0} hits you for {1} HP.", source.Name, damage);
         }
 
-        public static string Name(EnemyKind kind) => GameText.Ui(kind switch
+        public static string Name(EnemyKind kind) => GameText.Get(EnemyNameKey(kind),
+            ItemCatalog.IsAuthored((int)kind) ? $"Enemy {kind}" : EnemyNameKey(kind));
+
+        public static string EnemyNameKey(EnemyKind kind) => kind switch
         {
             EnemyKind.Chicken => "Four-legged chicken",
             EnemyKind.PalletTug => "Pallet tug",
@@ -810,7 +813,7 @@ namespace Dandelion.Expedition
             EnemyKind.UncountedMannequin => "未盤點展示偶",
             EnemyKind.UnclaimedParcel => "無人簽收件",
             EnemyKind.SecondReturnCabinet => "二次退貨櫃",
-            _ => "Freight robot"
-        });
+            _ => ItemCatalog.IsAuthored((int)kind) ? $"enemy.{kind}.name" : "Freight robot"
+        };
     }
 }

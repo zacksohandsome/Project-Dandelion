@@ -17,7 +17,7 @@ namespace Dandelion.Expedition
         [SerializeField] private Text fieldHeader;
         [SerializeField] private ServiceRoster serviceRoster;
         private const string QuickPreference = "Dandelion.Expedition.QuickSlot.";
-        private static readonly ExpeditionAction[] QuickActions =
+        private static readonly ExpeditionAction[] LegacyQuickActions =
         {
             ExpeditionAction.UseTrial, ExpeditionAction.PlaceTrap, ExpeditionAction.UsePowder, ExpeditionAction.UseRecoveryPotion,
             ExpeditionAction.UseCounterfeitPotion, ExpeditionAction.UseLifelineTea, ExpeditionAction.UseLikeNewSpray,
@@ -26,6 +26,7 @@ namespace Dandelion.Expedition
             ExpeditionAction.UseStaticFoamBall
         };
 
+        private ExpeditionAction[] QuickActions = LegacyQuickActions;
         private readonly int[] quickBindings = { 0, 1, 2 };
         private int aimSlot = -1;
         private FieldPanel fieldPanel;
@@ -52,9 +53,17 @@ namespace Dandelion.Expedition
 
         private void InitialiseFieldControls()
         {
+            QuickActions = LegacyQuickActions.Concat(ItemCatalog.Current.CargoKinds
+                .Where(ItemCatalog.Current.IsAuthoredConsumable).OrderBy(kind => (int)kind)
+                .Select(kind => FieldConsumable.Action(kind).Value)).ToArray();
             BindMouseControls();
             for (int slot = 0; slot < quickBindings.Length; slot++)
-                quickBindings[slot] = Mathf.Clamp(PlayerPrefs.GetInt(QuickPreference + slot, slot), 0, QuickActions.Length - 1);
+            {
+                int previous = Mathf.Clamp(PlayerPrefs.GetInt(QuickPreference + slot, slot), 0, LegacyQuickActions.Length - 1);
+                var action = (ExpeditionAction)PlayerPrefs.GetInt(QuickPreference + "Action." + slot, (int)LegacyQuickActions[previous]);
+                int index = Array.IndexOf(QuickActions, action);
+                quickBindings[slot] = index >= 0 ? index : previous;
+            }
             fastFeedback = PlayerPrefs.GetInt(FeedbackPreference, 0) != 0;
 
             Canvas canvas = history.GetComponentInParent<Canvas>();
@@ -856,7 +865,7 @@ namespace Dandelion.Expedition
         private void RebindSlot(int slot)
         {
             quickBindings[slot] = (quickBindings[slot] + 1) % QuickActions.Length;
-            PlayerPrefs.SetInt(QuickPreference + slot, quickBindings[slot]);
+            SaveQuickBinding(slot);
             PlayerPrefs.Save();
             RenderControls();
         }
@@ -908,6 +917,9 @@ namespace Dandelion.Expedition
 
         private static int PressedSlot(Keyboard keyboard) => keyboard.digit1Key.wasPressedThisFrame ? 0 :
             keyboard.digit2Key.wasPressedThisFrame ? 1 : keyboard.digit3Key.wasPressedThisFrame ? 2 : -1;
+
+        private void SaveQuickBinding(int slot) =>
+            PlayerPrefs.SetInt(QuickPreference + "Action." + slot, (int)QuickActions[quickBindings[slot]]);
 
         private string ShortcutLine() => $"1 {ActionLabel(QuickActions[quickBindings[0]])}  ·  " +
             $"2 {ActionLabel(QuickActions[quickBindings[1]])}  ·  3 {ActionLabel(QuickActions[quickBindings[2]])}";

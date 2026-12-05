@@ -13,6 +13,78 @@ namespace Dandelion.Tests
         private CampaignStore store;
         private string profileId;
 
+        [Test]
+        public void CatalogIdsKeepLegacyCollectionsAndAllowNewDefinitionsWithoutEnumMembers()
+        {
+            ItemCatalog original = ItemCatalog.Current;
+            var catalog = UnityEngine.Object.Instantiate(original);
+            var enemies = UnityEngine.Object.Instantiate(original.Enemies);
+            var district = UnityEngine.Object.Instantiate(DistrictDefinition.Load(CargoDistrict.LiveHolding));
+            const System.Reflection.BindingFlags privateStatic = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+            var current = typeof(ItemCatalog).GetField("catalog", privateStatic);
+            var reference = new UnityEditor.SerializedObject(catalog);
+            reference.FindProperty("enemyCatalog").objectReferenceValue = enemies;
+            reference.ApplyModifiedPropertiesWithoutUndo();
+            try
+            {
+                current.SetValue(null, catalog);
+                int gearId = catalog.ReserveContentId();
+                catalog.AddGearDefinition(gearId, GearSlot.Armor);
+                int cargoId = catalog.ReserveContentId();
+                catalog.AddCargoDefinition(cargoId, true);
+                int enemyId = catalog.ReserveContentId();
+                enemies.AddEnemyDefinition(enemyId);
+
+                var gear = new Gear { id = "fixture-armor", kind = (GearKind)gearId };
+                var stock = new CargoStack { kind = (CargoKind)cargoId, quantity = 1 };
+                Assert.That(gear.IsValid(), Is.True);
+                Assert.That(gear.Slot, Is.EqualTo(GearSlot.Armor));
+                Assert.That(stock.IsValid(), Is.True);
+                Assert.That(FieldConsumable.Cargo(FieldConsumable.Action(stock.kind).Value), Is.EqualTo(stock.kind));
+                Assert.That(ItemCatalog.IsEnemy((EnemyKind)enemyId), Is.True);
+
+                var districtData = new UnityEditor.SerializedObject(district);
+                var floor = districtData.FindProperty("floors").GetArrayElementAtIndex(0);
+                int roomIndex = Array.FindIndex(district.floors[0].rooms, room => room.enemies.Length > 0);
+                var room = floor.FindPropertyRelative("rooms").GetArrayElementAtIndex(roomIndex);
+                var enemy = room.FindPropertyRelative("enemies").GetArrayElementAtIndex(0);
+                enemy.FindPropertyRelative("kind").intValue = enemyId;
+                districtData.ApplyModifiedPropertiesWithoutUndo();
+                Assert.That(DistrictLayout.TryGenerate(district, 31, out DistrictFloorLayout[] floors, out string error), Is.True, error);
+                var generated = UnityEngine.JsonUtility.FromJson<DistrictFloorLayout>(UnityEngine.JsonUtility.ToJson(floors[0]));
+                Assert.That(generated.IsValid(), Is.True);
+                Assert.That(generated.enemies.Any(entry => (int)entry.kind == enemyId), Is.True);
+
+                Change(progress =>
+                {
+                    progress.warehouse.Add(gear);
+                    progress.StoredSupplies.Add(stock);
+                    return true;
+                });
+                CampaignProgress roundTrip = Read();
+                Assert.That(roundTrip.FindGear(gear.id).kind, Is.EqualTo(gear.kind));
+                Assert.That(roundTrip.StoredSupplies.Exists(entry => entry.kind == stock.kind), Is.True);
+                var collection = UnityEngine.JsonUtility.FromJson<CampaignCollection>("{\"gear\":1,\"enemies\":1}");
+                collection.RegisterInventory(roundTrip);
+                CatalogDiscovery.Add(enemyId, ref collection.enemies, ref collection.enemyIds);
+                var read = UnityEngine.JsonUtility.FromJson<CampaignCollection>(UnityEngine.JsonUtility.ToJson(collection));
+                Assert.That(read.Has(new ExpeditionItemChange(GearKind.BasicTool)), Is.True);
+                Assert.That(read.Has(EnemyKind.Chicken), Is.True);
+                Assert.That(read.Has(new ExpeditionItemChange(gear.kind)), Is.True);
+                Assert.That(read.Has(new ExpeditionItemChange(stock.kind, 1)), Is.True);
+                Assert.That(read.Has((EnemyKind)enemyId), Is.True);
+                Assert.That(read.Has((EnemyKind)(enemyId % 64)), Is.False);
+                Assert.That(UnityEngine.JsonUtility.FromJson<Gear>(UnityEngine.JsonUtility.ToJson(gear)).kind, Is.EqualTo(gear.kind));
+            }
+            finally
+            {
+                current.SetValue(null, original);
+                UnityEngine.Object.DestroyImmediate(catalog);
+                UnityEngine.Object.DestroyImmediate(enemies);
+                UnityEngine.Object.DestroyImmediate(district);
+            }
+        }
+
         [SetUp]
         public void NewCampaign()
         {

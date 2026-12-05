@@ -125,10 +125,10 @@ namespace Dandelion.Expedition
         public RegionalSupply[] additionalStock = Array.Empty<RegionalSupply>();
 
         public bool IsValid() => Enum.IsDefined(typeof(ServiceRole), attendant) &&
-            (quantity == 0 || (Enum.IsDefined(typeof(CargoKind), item) && item != CargoKind.Gear)) &&
+            (quantity == 0 || (ItemCatalog.IsCargo(item) && item != CargoKind.Gear)) &&
             quantity is >= 0 and <= CargoStack.MaximumStoredQuantity && voucherPrice >= 0 && recovery > 0 &&
             (additionalStock == null || Array.TrueForAll(additionalStock, stock => stock.item != CargoKind.Gear &&
-                Enum.IsDefined(typeof(CargoKind), stock.item) && stock.quantity is > 0 and <= CargoStack.MaximumStoredQuantity &&
+                ItemCatalog.IsCargo(stock.item) && stock.quantity is > 0 and <= CargoStack.MaximumStoredQuantity &&
                 stock.voucherCost >= 0));
     }
 
@@ -157,7 +157,7 @@ namespace Dandelion.Expedition
         public Vector2Int cell;
         [Min(1)] public int quantity = 1;
 
-        public bool IsValid() => kind != CargoKind.Gear && Enum.IsDefined(typeof(CargoKind), kind) &&
+        public bool IsValid() => kind != CargoKind.Gear && ItemCatalog.IsCargo(kind) &&
             quantity is > 0 and <= CargoStack.MaximumStoredQuantity;
     }
 

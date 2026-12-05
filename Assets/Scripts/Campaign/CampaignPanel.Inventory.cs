@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dandelion.Expedition;
@@ -36,7 +35,7 @@ namespace Dandelion.Campaign
             GameText.Get(progress.GearPacked(gear.id) ? "warehouse.packed" : "warehouse.inStorage",
                 progress.GearPacked(gear.id) ? "In the expedition pack" : "In the warehouse");
 
-        private IEnumerable<(CargoKind Kind, int Quantity)> StoredMaterials() => ((CargoKind[])Enum.GetValues(typeof(CargoKind)))
+        private IEnumerable<(CargoKind Kind, int Quantity)> StoredMaterials() => ItemCatalog.Current.CargoKinds
             .Where(CampaignProgress.IsMaterial).Select(kind => (kind, progress.MaterialQuantity(kind)));
 
         private int StoredQuantity(CargoKind kind) => progress.MaterialQuantity(kind);
@@ -103,7 +102,7 @@ namespace Dandelion.Campaign
             }
             if (includeMaterials && Show(StockFilter.Supplies))
             {
-                foreach (CargoKind kind in System.Enum.GetValues(typeof(CargoKind)))
+                foreach (CargoKind kind in ItemCatalog.Current.CargoKinds)
                 {
                     if (!CampaignSupplyStorage.IsSupply(kind))
                         continue;

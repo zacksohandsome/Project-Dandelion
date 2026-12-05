@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dandelion.Expedition;
@@ -103,7 +102,7 @@ namespace Dandelion.Campaign
                 else if (stockFilter is StockFilter.All or StockFilter.Gear)
                     stock.Add(new InventorySelection(InventorySource.Warehouse, gear.id, null, false));
             }
-            foreach (CargoKind kind in Enum.GetValues(typeof(CargoKind)))
+            foreach (CargoKind kind in ItemCatalog.Current.CargoKinds)
             {
                 if (!CampaignSupplyStorage.IsSupply(kind))
                     continue;

@@ -40,7 +40,7 @@ namespace Dandelion.Expedition
                 return Warn(enemy);
             if (range != 1)
                 return false;
-            HurtPlayerDirect(enemy, enemy.kind == EnemyKind.TestRobot ? 3 : 1);
+            HurtPlayerDirect(enemy, tuning != null ? tuning.StrikeDamage(enemy.kind) : enemy.kind == EnemyKind.TestRobot ? 3 : 1);
             return true;
         }
 

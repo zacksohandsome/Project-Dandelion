@@ -32,8 +32,8 @@ namespace Dandelion.Expedition
         {
             JournalSubjectKind.None => true,
             JournalSubjectKind.Text => !string.IsNullOrEmpty(key),
-            JournalSubjectKind.Enemy => Enum.IsDefined(typeof(EnemyKind), id),
-            JournalSubjectKind.Gear => Enum.IsDefined(typeof(GearKind), id),
+            JournalSubjectKind.Enemy => ItemCatalog.IsEnemy((EnemyKind)id),
+            JournalSubjectKind.Gear => ItemCatalog.IsGear((GearKind)id),
             _ => false
         };
     }
