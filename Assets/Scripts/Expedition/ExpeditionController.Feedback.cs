@@ -33,6 +33,9 @@ namespace Dandelion.Expedition
         [SerializeField] private AttackFeedback shoveFeedback = new();
         [SerializeField] private AttackFeedback impactFeedback = new();
         private Coroutine feedbackPlayback;
+        private ExpeditionEvent[] turnFeedback;
+        private int nextFeedback;
+        private float attackEnds;
         private ExpeditionBoard feedbackBoard;
         private GameObject feedbackPulse;
         private bool fastFeedback;
@@ -57,10 +60,20 @@ namespace Dandelion.Expedition
         {
             var motions = new List<(Transform Actor, Vector3 Origin, Vector3 Destination)>();
             var stepAreas = new List<RectInt>();
-            float attackEnds = 0f;
-            for (int index = 0; index < events.Length; index++)
+            for (int index = nextFeedback; index < events.Length; index++)
             {
                 ExpeditionEvent entry = events[index];
+                if (pendingSave && !CanPlayBeforeSave(entry))
+                {
+                    yield return WaitForTurnSave();
+                    if (pendingSave)
+                    {
+                        PauseFeedbackForRetry();
+                        yield break;
+                    }
+                }
+
+                nextFeedback = index + 1;
                 if (chainMultiplier != null && entry.multiplier > 1f)
                 {
                     chainMultiplier.text = $"×{entry.multiplier:0.##}";
@@ -84,9 +97,10 @@ namespace Dandelion.Expedition
                 }
                 if (entry.travel != ExpeditionTravel.None)
                 {
-                    int last = LastTravelEvent(board, events, index, stepAreas);
+                    int last = pendingSave ? index : LastTravelEvent(board, events, index, stepAreas);
                     yield return PresentTravel(board, events, index, last, motions);
                     index = last;
+                    nextFeedback = index + 1;
                     if (entry.travel == ExpeditionTravel.Contact)
                     {
                         float resultDelay = PlayAttackEffect(board, entry, impactFeedback);
@@ -115,6 +129,18 @@ namespace Dandelion.Expedition
                     yield return new WaitForSecondsRealtime(attackEnds - Time.unscaledTime);
             }
 
+            if (Time.unscaledTime < attackEnds)
+                yield return new WaitForSecondsRealtime(attackEnds - Time.unscaledTime);
+            if (pendingSave)
+            {
+                yield return WaitForTurnSave();
+                if (pendingSave)
+                {
+                    PauseFeedbackForRetry();
+                    yield break;
+                }
+            }
+
             if (board != turns.Board && floorArrivalPause > 0f)
                 yield return new WaitForSecondsRealtime(floorArrivalPause);
             if (chainMultiplier != null && chainMultiplier.gameObject.activeSelf)
@@ -124,12 +150,29 @@ namespace Dandelion.Expedition
                 yield return new WaitForSecondsRealtime(fade);
                 chainMultiplier.gameObject.SetActive(false);
             }
-            bool stoppedRoute = StopMousePathForWarning();
+            bool stoppedRoute = events.Length > 0 && StopMousePathForWarning();
             feedbackPlayback = null;
             feedbackBoard = null;
+            turnFeedback = null;
+            nextFeedback = 0;
+            attackEnds = 0f;
+            pendingPreviousBoard = null;
             FinishFieldTurn();
             if (stoppedRoute)
                 ShowRouteWarning();
+        }
+
+        private static bool CanPlayBeforeSave(ExpeditionEvent entry) =>
+            !entry.item.HasItem && !entry.defeated && entry.damage == 0 && !entry.playerHealth.HasValue &&
+            (entry.attackVisual != ExpeditionAttackVisual.None || entry.returnStampCue ||
+                (entry.actorIndex < 0 && entry.travel == ExpeditionTravel.Step && entry.arrival == null));
+
+        // 保留未播放的事件，重試成功後從存檔確認前的停留點接續。
+        private void PauseFeedbackForRetry()
+        {
+            feedbackPlayback = null;
+            feedbackBoard = null;
+            ShowTurnSaveFailure();
         }
 
         private AttackFeedback PlayerAttackFeedback(ExpeditionAttackVisual visual) => visual switch
@@ -269,12 +312,12 @@ namespace Dandelion.Expedition
         {
             int index = (int)entry.cue;
             if (!entry.silent && roomAudio != null && index < roomClips.Length && roomClips[index] != null)
-                roomAudio.PlayOneShot(roomClips[index]);
+                roomAudio.PlayOneShot(roomClips[index], GamePreferences.EffectsVolume);
         }
 
         private IEnumerator PresentCue(ExpeditionBoard board, ExpeditionEvent entry)
         {
-            if (entry.cue == RoomCue.Trap)
+            if (entry.cue == RoomCue.Trap && !entry.returnStampCue)
                 board.PresentTrap(entry.cell, entry.item.HasItem);
             if (entry.actorIndex >= 0 && entry.motion is ActorMotion.Windup or ActorMotion.Recover)
                 board.PresentEnemyAppearance(entry.actorIndex, entry.motion, entry.direction);
@@ -324,7 +367,7 @@ namespace Dandelion.Expedition
             rect.sizeDelta = new Vector2(220f, 30f);
             Text text = feedbackPulse.GetComponent<Text>();
             text.font = guidance.font;
-            text.fontSize = 20;
+            text.fontSize = entry.damage > 0 ? 20 : 18;
             text.fontStyle = FontStyle.Bold;
             text.color = entry.damage > 0 ? new Color(1f, .60f, .40f) : new Color(.74f, .94f, .93f);
             text.alignment = TextAnchor.MiddleCenter;
@@ -348,6 +391,10 @@ namespace Dandelion.Expedition
             pickupContinuation = null;
             if (feedbackPlayback != null)
                 StopCoroutine(feedbackPlayback);
+            turnFeedback = null;
+            pendingPreviousBoard = null;
+            nextFeedback = 0;
+            attackEnds = 0f;
             if (feedbackBoard != null && tuning != null)
                 feedbackBoard.PresentSidePress(tuning.field.sidePressOpen);
             feedbackPlayback = null;

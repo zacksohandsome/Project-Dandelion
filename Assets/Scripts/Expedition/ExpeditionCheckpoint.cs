@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Dandelion.Expedition
@@ -11,6 +12,7 @@ namespace Dandelion.Expedition
         CheckpointStatus Read(out ExpeditionState state);
         CheckpointStatus ReadPrevious(out ExpeditionState state);
         bool Save(ExpeditionState state);
+        Task<bool> SaveAsync(ExpeditionState state);
         bool RestorePrevious(out ExpeditionState state);
     }
 
@@ -40,6 +42,14 @@ namespace Dandelion.Expedition
         public CheckpointStatus ReadPrevious(out ExpeditionState state) => ReadFile(previous, out state);
 
         public bool Save(ExpeditionState state) => Write(state, false);
+
+        public Task<bool> SaveAsync(ExpeditionState state)
+        {
+            if (state == null || !state.IsValid())
+                return Task.FromResult(false);
+            string snapshot = JsonUtility.ToJson(state);
+            return Task.Run(() => AtomicSaveFile.TryWrite(current, previous, lease, snapshot));
+        }
 
         public bool RestorePrevious(out ExpeditionState state)
         {

@@ -29,16 +29,20 @@ namespace Dandelion.Expedition
 
             var rows = new List<ItemListView.Entry>();
             ItemCatalog catalog = ItemCatalog.Current;
-            if (settlement != null)
-                foreach (CargoStack stack in settlement.deposited)
+            AddCargoRows(settlement?.equipped, GameText.Ui("Equipped"));
+            AddCargoRows(settlement?.deposited, GameText.Get("settlement.toWarehouse", "Warehouse"));
+            AddCargoRows(settlement?.carried, GameText.Get("settlement.toNextPack", "Next expedition"));
+
+            void AddCargoRows(List<CargoStack> stacks, string destination)
+            {
+                if (stacks == null)
+                    return;
+                foreach (CargoStack stack in stacks)
                 {
                     Sprite icon = catalog == null ? null : stack.gear != null ? catalog.Icon(stack.gear.kind) : catalog.Icon(stack.kind);
-                    rows.Add(new ItemListView.Entry(stack.Label, GameText.Get("settlement.toWarehouse", "Warehouse"), icon));
+                    rows.Add(new ItemListView.Entry(stack.Label, destination, icon));
                 }
-            string carried = GameText.Get("settlement.toNextPack", "Next expedition");
-            if (settlement?.carried != null)
-                foreach (CargoStack item in settlement.carried)
-                    rows.Add(new ItemListView.Entry(item.Label, carried, catalog == null ? null : catalog.Icon(item.kind)));
+            }
             if (settlement?.hasRecoveredSample ?? state.hasTrialDrink)
             {
                 ResearchFormula sample = settlement?.recoveredSample ?? state.researchFormula;

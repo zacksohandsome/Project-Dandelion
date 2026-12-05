@@ -3829,6 +3829,74 @@ MonoBehaviour:
     m_Localized: "+{0} \u7d93\u9a57"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906473
+    m_Localized: "{0} 會回到保留格。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906474
+    m_Localized: "製作裝備"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906475
+    m_Localized: "切換一般配方"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906476
+    m_Localized: "切換強化配方"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906477
+    m_Localized: "確定用「{1}」製作 {0}？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906478
+    m_Localized: "設定"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906479
+    m_Localized: "顯示模式"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906480
+    m_Localized: "解析度"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906481
+    m_Localized: "主音量"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906482
+    m_Localized: "音樂"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906483
+    m_Localized: "音效"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906484
+    m_Localized: "靜音"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906485
+    m_Localized: "語言"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906486
+    m_Localized: "無邊框全螢幕"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906487
+    m_Localized: "視窗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906488
+    m_Localized: "套用顯示設定"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906489
+    m_Localized: "保留這組顯示設定？{0} 秒後恢復。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -10,7 +10,7 @@ namespace Dandelion.Campaign
 {
     public sealed partial class CampaignPanel : MonoBehaviour
     {
-        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopRecipe, WorkshopUpgrade, Training, Pockets, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion, WorkshopSupplies, CharacterStatus }
+        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopUpgrade, Training, Pockets, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion, WorkshopSupplies, CharacterStatus }
 
         [SerializeField] private bool title;
         [SerializeField] private Text facility;
@@ -22,7 +22,8 @@ namespace Dandelion.Campaign
         [SerializeField] private Button[] buttons;
         [SerializeField] private Text[] labels;
         [SerializeField] private WorkshopRecipeCard ordinaryRecipe;
-        [SerializeField] private WorkshopRecipeCard boostedRecipe;
+        [SerializeField] private RectTransform primaryActions;
+        [SerializeField] private RectTransform secondaryActions;
         [SerializeField] private GameObject craftResult;
         [SerializeField] private Text craftResultTitle;
         [SerializeField] private Text craftResultName;
@@ -43,6 +44,11 @@ namespace Dandelion.Campaign
         private GearKind? recipe;
         private float blueprintScroll = 1f;
         private bool restoreBlueprintScroll;
+        private bool boostedCraft;
+        private float contentBottom;
+        private Vector2 primaryActionHome;
+        private Vector2 listBaseBottom;
+        private Vector2 packBaseBottom;
         private float detailsRightEdge;
         private float detailsTopEdge;
         private float detailsBottomAnchor;
@@ -55,6 +61,8 @@ namespace Dandelion.Campaign
 
         private void Awake()
         {
+            ConfigureServiceLayout();
+            BindSettings();
             detailsRightEdge = details.rectTransform.offsetMax.x;
             detailsTopEdge = details.rectTransform.offsetMax.y;
             detailsBottomAnchor = details.rectTransform.anchorMin.y;
@@ -63,7 +71,7 @@ namespace Dandelion.Campaign
             detailsLeftEdge = details.rectTransform.offsetMin.x;
             details.resizeTextForBestFit = true;
             details.resizeTextMinSize = 12;
-            details.resizeTextMaxSize = details.fontSize;
+            details.resizeTextMaxSize = Mathf.Min(18, details.fontSize);
             for (int index = 0; index < buttons.Length; index++)
             {
                 int command = index;
@@ -142,7 +150,7 @@ namespace Dandelion.Campaign
 
         private void Invoke(int index)
         {
-            if (craftedGear == null && index < commands.Length && commands[index].Available)
+            if (!SettingsOpen && craftedGear == null && index < commands.Length && commands[index].Available)
                 commands[index].Execute();
         }
 
@@ -160,6 +168,7 @@ namespace Dandelion.Campaign
                 ? GameText.Get("depot.ledgerSimple", "◈ {0} Zenn     ★ {1} XP", progress.credits, progress.experience)
                 : GameText.Get("depot.zennLedger", "{0} Zenn   ·   {1} XP", progress.credits, progress.experience);
             UpdateCharacterStatusSurfaces();
+            RefreshSettingsEntry();
             if (page != Page.Service && serviceView != null)
                 serviceView.Hide();
             RenderServiceBar();
@@ -193,7 +202,6 @@ namespace Dandelion.Campaign
                 case Page.Insurance: RenderInsurance(); break;
                 case Page.WorkshopBlueprints: RenderBlueprints(); break;
                 case Page.WorkshopSupplies: RenderSupplyBlueprints(); break;
-                case Page.WorkshopRecipe: RenderWorkshopRecipe(); break;
                 case Page.WorkshopUpgrade: RenderWorkshopUpgrade(); break;
                 case Page.Training: RenderTraining(); break;
                 case Page.Pockets: RenderPockets(); break;
@@ -220,15 +228,13 @@ namespace Dandelion.Campaign
                 string recovery = active == null ? "Recover the previous depot profile?" :
                     GameText.Get("title.recover", "Recover floor {0}, turn {1}?", active.floor + 1, active.turn);
                 Show("PROJECT DANDELION", summary, new Command("Recover previous save", () => Confirm(recovery, Recover)),
-                    new Command("New game", NewGame), Language());
+                    new Command("New game", NewGame));
                 return;
             }
             Show("PROJECT DANDELION", summary,
                 new Command("Continue", Continue, status == CheckpointStatus.Ready),
-                new Command("New game", NewGame), Language());
+                new Command("New game", NewGame));
         }
-
-        private static Command Language() => new("繁體中文 / English", GameText.ToggleLanguage, GameText.Ready);
 
         private void Recover()
         {
@@ -469,7 +475,8 @@ namespace Dandelion.Campaign
             ItemListView.Entry[] rows = recipes.Select(kind =>
             {
                 ItemCatalog catalog = ItemCatalog.Current;
-                bool available = CampaignRules.CanCraft(progress, catalog.Recipe(kind), false);
+                ItemCatalog.CraftRecipe candidate = catalog.Recipe(kind);
+                bool available = CampaignRules.CanCraft(progress, candidate, boostedCraft && candidate.SupportsBoosted);
                 return new ItemListView.Entry(new Gear { kind = kind }.Name,
                     GameText.Get(available ? "workshop.canCraft" : "workshop.needMaterials",
                         available ? "Ready to craft" : "Materials needed"), catalog.Icon(kind));
@@ -493,42 +500,22 @@ namespace Dandelion.Campaign
 
         private void ShowBlueprintSelection()
         {
-            Show(GameText.Get("workshop.chooseGear", "Choose equipment"), recipe.HasValue ? GearBlueprintDetails(recipe.Value) :
-                GameText.Get("workshop.noBlueprints", "No blueprints are available."),
-                new Command(GameText.Get("workshop.reviewRecipe", "Review crafting"), () => Navigate(Page.WorkshopRecipe), recipe.HasValue),
-                Back());
-            if (recipe.HasValue)
-                PresentRecipeCards(recipe.Value);
-        }
-
-        private void RenderWorkshopRecipe()
-        {
-            if (!recipe.HasValue || ItemCatalog.Current.Recipe(recipe.Value) == null)
+            string title = GameText.Get("workshop.chooseGear", "Choose equipment");
+            if (recipe is not GearKind kind)
             {
-                page = Page.WorkshopBlueprints;
-                RenderBlueprints();
+                Show(title, GameText.Get("workshop.noBlueprints", "No blueprints are available."), Back());
                 return;
             }
-            GearKind kind = recipe.Value;
-            string name = new Gear { kind = kind }.Name;
-            Show(GameText.Get("workshop.confirmTitle", "Confirm crafting · {0}", name), GearBlueprintDetails(kind) + IngredientSources(kind),
-                CraftCommand(kind, false), CraftCommand(kind, true),
-                new Command("Back to blueprints", () => Navigate(Page.WorkshopBlueprints)));
-            PresentRecipeCards(kind);
-        }
 
-        private static string IngredientSources(GearKind kind)
-        {
             ItemCatalog catalog = ItemCatalog.Current;
-            ItemCatalog.CraftRecipe recipe = catalog.Recipe(kind);
-            if (recipe == null)
-                return "";
-            return string.Concat(recipe.Requirements(true).Select(requirement =>
-            {
-                string source = catalog.MaterialSource(requirement.kind);
-                return string.IsNullOrEmpty(source) ? "" :
-                    "\n" + GameText.Get("workshop.ingredientSource", "{0} · {1}", CargoStack.MaterialName(requirement.kind), source);
-            }));
+            ItemCatalog.CraftRecipe definition = catalog.Recipe(kind);
+            bool boosted = boostedCraft && definition.SupportsBoosted;
+            string product = $"{new Gear { kind = kind }.Name} ×1";
+            Show(title, product + "\n" + GearBlueprintDetails(kind),
+                new Command(GameText.Get("workshop.craftNow", "Craft equipment"),
+                    () => Confirm(ConfirmRecipeText(product, definition, boosted, includeOdds: true), () => CraftGear(kind, boosted)),
+                    CampaignRules.CanCraft(progress, definition, boosted)), Back());
+            PresentCraftCard(catalog.Icon(kind), definition, boosted, gear: true);
         }
 
         private static string GearBlueprintDetails(GearKind kind)
@@ -568,20 +555,11 @@ namespace Dandelion.Campaign
             }
         }
 
-        private Command CraftCommand(GearKind kind, bool extra)
-        {
-            ItemCatalog.CraftRecipe definition = ItemCatalog.Current.Recipe(kind);
-            return new Command(GameText.Get(extra ? "workshop.confirmBoosted" : "workshop.confirmOrdinary",
-                    extra ? "Confirm boosted craft" : "Confirm ordinary craft"),
-                () => CraftGear(kind, extra),
-                CampaignRules.CanCraft(progress, definition, extra));
-        }
-
         private void CraftGear(GearKind kind, bool extra)
         {
             Gear result = null;
             CampaignChange change = Apply(p => CampaignRules.Craft(p, kind, extra, out result),
-                "Crafted gear added to the warehouse.", Page.WorkshopRecipe, true);
+                "Crafted gear added to the warehouse.", Page.WorkshopBlueprints, true);
             if (change != CampaignChange.Applied || craftResult == null)
                 return;
             craftedGear = result;
@@ -688,6 +666,8 @@ namespace Dandelion.Campaign
                 blueprintScroll = itemList.ScrollPosition;
                 restoreBlueprintScroll = true;
             }
+            if (destination == Page.WorkshopBlueprints && page is not (Page.Confirm or Page.WorkshopBlueprints))
+                boostedCraft = false;
             page = destination;
             notice.text = "";
             Render();
@@ -717,17 +697,14 @@ namespace Dandelion.Campaign
 
         private void Show(string name, string summary, params Command[] actions)
         {
-            bool showingRecipe = page == Page.WorkshopRecipe || (page == Page.WorkshopBlueprints && recipe.HasValue);
+            ArrangeServiceActions(actions.Length);
             if (ordinaryRecipe != null)
-                ordinaryRecipe.gameObject.SetActive(showingRecipe);
-            if (boostedRecipe != null)
-                boostedRecipe.gameObject.SetActive(showingRecipe);
+                ordinaryRecipe.gameObject.SetActive(false);
             if (!ShowsItemList && itemList != null)
                 itemList.Hide();
             GearKind? kind = progress == null ? null : page switch
             {
                 Page.Warehouse or Page.Insurance or Page.WorkshopUpgrade => Selected?.kind,
-                Page.WorkshopRecipe => recipe,
                 _ => null
             };
             ShowItemIcon(ShowsItemList ? null : kind);
@@ -771,10 +748,7 @@ namespace Dandelion.Campaign
             rect.anchorMin = anchor;
             Vector2 min = rect.offsetMin;
             min.x = ShowsItemList ? 10f : detailsLeftEdge;
-            min.y = detailsBottomEdge;
-            if (((page is Page.WorkshopRecipe or Page.WorkshopBlueprints && recipe.HasValue) ||
-                (page == Page.WorkshopUpgrade && Selected != null && Selected.level < Selected.UpgradeLimit)) && ordinaryRecipe != null)
-                min.y = ((RectTransform)ordinaryRecipe.transform).offsetMax.y + 12f;
+            min.y = primaryActions == null ? detailsBottomEdge : contentBottom;
             rect.offsetMin = min;
             Vector2 max = rect.offsetMax;
             max.x = detailsRightEdge - iconPadding;

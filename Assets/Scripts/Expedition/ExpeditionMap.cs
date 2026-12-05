@@ -44,50 +44,43 @@ namespace Dandelion.Expedition
             var fit = grid.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectRatio = bounds.size.x / (float)bounds.size.y;
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            Vector2 step = new(1f / bounds.size.x, 1f / bounds.size.y);
+            ExpeditionMapGrid surface = grid.gameObject.AddComponent<ExpeditionMapGrid>();
+            surface.SetGridSize(new Vector2Int(bounds.size.x, bounds.size.y));
             int markedRoom = progress.exitRoomRevealed ? board.DiscoveryMask(board.Exit) : 0;
             for (int y = bounds.yMin; y < bounds.yMax; y++)
             {
                 for (int x = bounds.xMin; x < bounds.xMax; x++)
                 {
-                    float left = (x - bounds.xMin) / (float)bounds.size.x;
-                    float bottom = (y - bounds.yMin) / (float)bounds.size.y;
-                    Vector2 start = new(left, bottom);
-                    Vector2Int cell = new(x, y);
-                    RectTransform tile = Region($"Cell {x},{y}", grid, start, start + step);
-                    tile.offsetMin = Vector2.one;
-                    tile.offsetMax = -Vector2.one;
+                    var cell = new Vector2Int(x, y);
+                    var index = new Vector2Int(x - bounds.xMin, y - bounds.yMin);
                     bool known = board.HasGround(cell) && board.IsDiscovered(progress, cell);
-                    Paint(tile, CellColor(board, cell, known));
-                    if (!known && markedRoom != 0 && board.DiscoveryMask(cell) == markedRoom)
-                        Paint(tile, Color.Lerp(UnknownColor, ExitColor, .22f));
+                    bool marked = !known && markedRoom != 0 && board.DiscoveryMask(cell) == markedRoom;
+                    Color baseColor = marked ? Color.Lerp(UnknownColor, ExitColor, .22f) : CellColor(board, cell, known);
+                    surface.Add(index, Vector2.zero, Vector2.one, baseColor);
                     if (!known && echoed.Contains(cell))
-                        PaintEnemyOutline(tile);
+                        PaintEnemyOutline(surface, index);
                     if (!known || board.Blocks(cell))
                         continue;
 
                     if (turns.VisibleEnemyAt(cell) != null)
-                        PaintEnemyOutline(tile);
+                        PaintEnemyOutline(surface, index);
                     if (loot.Contains(cell))
-                        Paint(Region("Loot", tile, new Vector2(.58f, .58f), new Vector2(.86f, .86f)), LootColor);
+                        surface.Add(index, new Vector2(.58f, .58f), new Vector2(.86f, .86f), LootColor);
                     if (traps.Contains(cell))
-                    {
-                        RectTransform trap = Region("Trap", tile, new Vector2(.60f, .16f), new Vector2(.83f, .39f));
-                        trap.localRotation = Quaternion.Euler(0f, 0f, 45f);
-                        Paint(trap, TrapColor);
-                    }
+                        surface.Add(index, new Vector2(.55f, .11f), new Vector2(.88f, .44f), TrapColor, diamond: true);
                     if (board.HeavySwitch == cell || (progress.mechanisms != null && board.CrateSwitch == cell))
-                        Paint(Region("Mechanism", tile, new Vector2(.14f, .58f), new Vector2(.42f, .86f)), MechanismColor);
+                        surface.Add(index, new Vector2(.14f, .58f), new Vector2(.42f, .86f), MechanismColor);
                     if (progress.mechanisms != null && board.DropPlate == cell)
                     {
-                        Paint(Region("Side press left jaw", tile, new Vector2(.14f, .58f), new Vector2(.23f, .86f)), MechanismColor);
-                        Paint(Region("Side press right jaw", tile, new Vector2(.33f, .58f), new Vector2(.42f, .86f)), MechanismColor);
+                        surface.Add(index, new Vector2(.14f, .58f), new Vector2(.23f, .86f), MechanismColor);
+                        surface.Add(index, new Vector2(.33f, .58f), new Vector2(.42f, .86f), MechanismColor);
                     }
                     if (cell == state.player || cell == board.Exit)
-                        Paint(Region(cell == state.player ? "Player" : "Exit", tile, new Vector2(.30f, .30f), new Vector2(.70f, .70f)),
+                        surface.Add(index, new Vector2(.30f, .30f), new Vector2(.70f, .70f),
                             cell == state.player ? MarkerColor : state.OnFinalFloor ? EvacuationColor : ExitColor);
                 }
             }
+            surface.SetVerticesDirty();
             Label(panel, font, Legend(board, progress, state.OnFinalFloor), 17, new Vector2(.71f, .14f), new Vector2(.95f, .80f), TextAnchor.UpperLeft);
             Label(panel, font, GameText.Ui("M / Esc  Close map"), 17, new Vector2(.06f, .04f), new Vector2(.94f, .13f));
             return map;
@@ -103,12 +96,12 @@ namespace Dandelion.Expedition
             return board.Hazard == cell ? Color.Lerp(ground, MechanismColor, .62f) : ground;
         }
 
-        private static void PaintEnemyOutline(RectTransform tile)
+        private static void PaintEnemyOutline(ExpeditionMapGrid surface, Vector2Int cell)
         {
-            Paint(Region("Enemy left", tile, new Vector2(0f, 0f), new Vector2(.12f, 1f)), EnemyColor);
-            Paint(Region("Enemy right", tile, new Vector2(.88f, 0f), new Vector2(1f, 1f)), EnemyColor);
-            Paint(Region("Enemy top", tile, new Vector2(.12f, .88f), new Vector2(.88f, 1f)), EnemyColor);
-            Paint(Region("Enemy bottom", tile, new Vector2(.12f, 0f), new Vector2(.88f, .12f)), EnemyColor);
+            surface.Add(cell, Vector2.zero, new Vector2(.12f, 1f), EnemyColor);
+            surface.Add(cell, new Vector2(.88f, 0f), Vector2.one, EnemyColor);
+            surface.Add(cell, new Vector2(.12f, .88f), new Vector2(.88f, 1f), EnemyColor);
+            surface.Add(cell, new Vector2(.12f, 0f), new Vector2(.88f, .12f), EnemyColor);
         }
 
         private static string Legend(ExpeditionBoard board, FloorProgress progress, bool finalFloor)

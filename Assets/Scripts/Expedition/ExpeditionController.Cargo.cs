@@ -62,7 +62,7 @@ namespace Dandelion.Expedition
             menuText.rectTransform.offsetMin = new Vector2(16f, cargoActions != null ? cargoActions.offsetMax.y + 12f : menuTextOffsetMin.y);
             menuText.resizeTextForBestFit = true;
             menuText.resizeTextMinSize = 14;
-            menuText.resizeTextMaxSize = 22;
+            menuText.resizeTextMaxSize = 18;
             menu.SetActive(true);
             if (cargoActions != null)
                 cargoActions.gameObject.SetActive(true);

@@ -107,8 +107,9 @@ namespace Dandelion.Expedition
             SetFieldButton(4, ready || map != null, map == null ? "mouse.map" : "mouse.close", map == null ? "Map [M]" : "Close");
             SetFieldButton(5, playing || returnToDepot != null || (!inMenu && turns?.State != null), "mouse.leave", "Leave [Q]");
             SetFieldButton(6, ready && loaded, "mouse.shortcuts", "Shortcuts");
-            SetFieldButton(7, pendingSave || (inMenu && returnToDepot == null), pendingSave ? "mouse.retry" : "mouse.start",
-                pendingSave ? "Retry save" : "Start / continue");
+            bool canRetry = pendingSave && savingTurn == null;
+            SetFieldButton(7, canRetry || (inMenu && returnToDepot == null), canRetry ? "mouse.retry" : "mouse.start",
+                canRetry ? "Retry save" : "Start / continue");
             if (playerDetailsButton != null)
             {
                 playerDetailsButton.gameObject.SetActive(ready);

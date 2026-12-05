@@ -14,6 +14,7 @@ namespace Dandelion
 
         public static event Action Changed;
         public static bool Ready => Application.isPlaying && current != null;
+        public static string LanguageCode => Ready ? current.LocaleIdentifier.Code : null;
         public static string Ui(string english) => Get(english, english);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

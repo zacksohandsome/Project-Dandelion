@@ -3835,6 +3835,74 @@ MonoBehaviour:
     m_Localized: "+{0} XP"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906473
+    m_Localized: "{0} goes to the retained slot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906474
+    m_Localized: "Craft equipment"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906475
+    m_Localized: "Show ordinary"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906476
+    m_Localized: "Show boosted"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906477
+    m_Localized: "Craft {0} using {1}?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906478
+    m_Localized: "Settings"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906479
+    m_Localized: "Display mode"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906480
+    m_Localized: "Resolution"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906481
+    m_Localized: "Master volume"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906482
+    m_Localized: "Music"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906483
+    m_Localized: "Sound effects"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906484
+    m_Localized: "Mute"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906485
+    m_Localized: "Language"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906486
+    m_Localized: "Borderless fullscreen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906487
+    m_Localized: "Windowed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906488
+    m_Localized: "Apply display"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906489
+    m_Localized: "Keep these display settings? Restoring in {0}s."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

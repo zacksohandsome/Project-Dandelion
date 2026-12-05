@@ -3780,6 +3780,74 @@ MonoBehaviour:
     m_Key: "settlement.xp"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906473
+    m_Key: warehouse.swapRetained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906474
+    m_Key: workshop.craftNow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906475
+    m_Key: workshop.switchOrdinary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906476
+    m_Key: workshop.switchBoosted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906477
+    m_Key: workshop.confirmCurrentRecipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906478
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906479
+    m_Key: settings.mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906480
+    m_Key: settings.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906481
+    m_Key: settings.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906482
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906483
+    m_Key: settings.effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906484
+    m_Key: settings.mute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906485
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906486
+    m_Key: settings.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906487
+    m_Key: settings.windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906488
+    m_Key: settings.apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906489
+    m_Key: settings.countdown
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

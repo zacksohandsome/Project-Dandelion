@@ -44,7 +44,8 @@ namespace Dandelion.Expedition
         {
             public bool available;
             [Min(0)] public int parts = 2;
-            [Min(1)] public int boostSpecimens = 1;
+            [Min(0)] public int boostSpecimens = 1;
+            public bool SupportsBoosted => boostSpecimens > 0;
             public MaterialAmount[] materials = Array.Empty<MaterialAmount>();
 
             public IEnumerable<MaterialAmount> Requirements(bool boosted)

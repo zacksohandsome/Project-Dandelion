@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dandelion.Expedition;
@@ -10,22 +11,34 @@ namespace Dandelion.Campaign
     {
         [SerializeField] private Text heading;
         [SerializeField] private Text odds;
+        [SerializeField] private Text materialSource;
+        [SerializeField] private Button modeButton;
+        [SerializeField] private Text modeButtonLabel;
+        private Action switchMode;
+
+        private void Awake()
+        {
+            if (modeButton != null)
+                modeButton.onClick.AddListener(() => switchMode?.Invoke());
+        }
         [SerializeField] private ItemListView materials;
         [SerializeField] private Color sufficientColor = new(.88f, .94f, .94f);
         [SerializeField] private Color shortageColor = new(1f, .58f, .47f);
 
-        public void Present(CampaignProgress progress, ItemCatalog.CraftRecipe recipe, bool boosted)
+        public void Present(CampaignProgress progress, ItemCatalog.CraftRecipe recipe, bool boosted, Action changeMode)
         {
             heading.text = GameText.Get(boosted ? "workshop.boostedRecipe" : "workshop.ordinaryRecipe",
                 boosted ? "Boosted recipe" : "Ordinary recipe");
             odds.text = CampaignRules.Odds(boosted);
-            ShowMaterials(progress, recipe.Requirements(boosted));
+            ConfigureMode(recipe.SupportsBoosted ? changeMode : null, boosted);
+            ShowMaterials(progress, recipe.Requirements(boosted), showSource: true);
         }
 
         public void PresentSupply(CampaignProgress progress, ItemCatalog.CraftRecipe recipe)
         {
             heading.text = GameText.Get("workshop.supplyMaterials", "Required materials");
             odds.text = "";
+            ConfigureMode(null);
             ShowMaterials(progress, recipe.Requirements(false), showSource: true);
         }
 
@@ -33,6 +46,7 @@ namespace Dandelion.Campaign
         {
             heading.text = GameText.Get("workshop.upgradeMaterials", "Upgrade materials");
             odds.text = "";
+            ConfigureMode(null);
             var parts = new ItemCatalog.MaterialAmount { kind = CargoKind.Parts, quantity = item.UpgradeParts };
             var rows = new List<ItemListView.Entry>
             {
@@ -43,6 +57,20 @@ namespace Dandelion.Campaign
                 rows.Add(RequirementRow(GameText.Get("workshop.premium", "{0} Zenn premium top-up", item.UpgradePremium),
                     zenn, progress.credits, item.UpgradePremium));
             ShowRows(rows);
+        }
+
+        private void ConfigureMode(Action changeMode, bool boosted = false)
+        {
+            switchMode = changeMode;
+            if (modeButton != null)
+            {
+                modeButton.gameObject.SetActive(changeMode != null);
+                modeButtonLabel.text = boosted
+                    ? GameText.Get("workshop.switchOrdinary", "Show ordinary")
+                    : GameText.Get("workshop.switchBoosted", "Show boosted");
+            }
+            if (materialSource != null)
+                materialSource.text = "";
         }
 
         private void ShowMaterials(CampaignProgress progress, IEnumerable<ItemCatalog.MaterialAmount> requirements, bool showSource = false)
@@ -65,7 +93,10 @@ namespace Dandelion.Campaign
                 if (sources == null || index >= sources.Length)
                     return;
                 string source = ItemCatalog.Current.MaterialSource(sources[index].kind);
-                odds.text = string.IsNullOrEmpty(source) ? "" : GameText.Get("workshop.source", "Source: {0}", source);
+                if (materialSource != null)
+                    materialSource.text = string.IsNullOrEmpty(source) ? "" : GameText.Get("workshop.source", "Source: {0}", source);
+                else
+                    odds.text = string.IsNullOrEmpty(source) ? "" : GameText.Get("workshop.source", "Source: {0}", source);
             }, true);
             materials.ScrollPosition = 1f;
         }

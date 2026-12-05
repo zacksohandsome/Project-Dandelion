@@ -107,6 +107,41 @@ namespace Dandelion.Tests
             Assert.That(next.loadout.supplyPocket.kind, Is.EqualTo(CargoKind.CounterfeitRecoveryPotion));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EvacuationRebuildsCarriedGearLocationsFromTheLastTurn(bool discardedOriginal)
+        {
+            Change(progress => { progress.retainUnlocked = true; return true; });
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            Gear original = run.loadout.weapon;
+            var recovered = new Gear { id = "new-equipped", kind = GearKind.ServiceTool };
+            var retained = new Gear { id = "new-retained", kind = GearKind.WorkVest };
+            run.loadout.weapon = recovered;
+            run.loadout.retained = CargoStack.ForGear(retained);
+            if (discardedOriginal)
+                run.floors[run.floor].groundCargo.Add(new GroundCargo { cell = run.player, stack = CargoStack.ForGear(original) });
+            else
+                Assert.That(run.loadout.AddGear(original), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.Cloth, 1), Is.True);
+            Assert.That(run.loadout.AddMaterial(CargoKind.RecoveryPotion, 1), Is.True);
+            run.turn++;
+            run.result = ExpeditionResult.Evacuated;
+
+            Assert.That(adapter.Save(run), Is.True);
+            CampaignProgress saved = Read();
+            Assert.That(saved.weaponId, Is.EqualTo(recovered.id));
+            Assert.That(saved.GearPacked(original.id), Is.EqualTo(!discardedOriginal));
+            Assert.That(saved.FindGear(original.id) == null, Is.EqualTo(discardedOriginal));
+            Assert.That(saved.GearRetained(retained.id), Is.True);
+            Assert.That(saved.settlement.equipped.Single().gear.id, Is.EqualTo(recovered.id));
+            Assert.That(saved.settlement.deposited.Single().kind, Is.EqualTo(CargoKind.Cloth));
+            Assert.That(saved.StoredSupplies, Is.Empty);
+            ExpeditionLoadout next = Depart(out _).loadout;
+            Assert.That(next.weapon.id, Is.EqualTo(recovered.id));
+            Assert.That(next.retained.gear.id, Is.EqualTo(retained.id));
+            Assert.That(next.HasMaterial(CargoKind.RecoveryPotion), Is.True);
+        }
+
         [Test]
         public void SuppliesCanBeSoldOrDismantledFromTheSelectedStorage()
         {

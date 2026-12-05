@@ -82,6 +82,7 @@ namespace Dandelion.Expedition
         [NonSerialized] internal ExpeditionAttackVisual attackVisual;
         [NonSerialized] internal GearKind? attackGear;
         [NonSerialized] internal bool endsAttack;
+        [NonSerialized] internal bool returnStampCue;
 
         public string DisplayLabel => phrase.Present(label);
         public string Description => phrase.kind == JournalPhraseKind.HealthRecovered

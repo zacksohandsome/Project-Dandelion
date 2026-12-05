@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using Dandelion.Expedition;
 using UnityEngine;
 
@@ -55,16 +56,63 @@ namespace Dandelion.Campaign
             return Write(progress, original) ? CampaignChange.Applied : CampaignChange.SaveFailed;
         }
 
+        // 反序列化和驗證留在 Unity 執行緒，只在背景工作讀寫實體檔案。
+        internal async Task<(CheckpointStatus Status, CampaignProgress Progress)> ReadAsync()
+        {
+            var (status, original) = await Task.Run(() => ReadContent(current));
+            CampaignProgress progress = null;
+            if (status == CheckpointStatus.Ready)
+                status = Parse(original, out progress);
+            return (status, progress);
+        }
+
+        internal async Task<CampaignChange> UpdateAsync(string profileId, Func<CampaignProgress, bool> change)
+        {
+            var (status, original) = await Task.Run(() => ReadContent(current));
+            if (status != CheckpointStatus.Ready || Parse(original, out CampaignProgress progress) != CheckpointStatus.Ready)
+                return CampaignChange.SaveFailed;
+            if (progress.profileId != profileId || !change(progress))
+                return CampaignChange.Unavailable;
+            progress.revision++;
+            if (!progress.IsValid())
+                return CampaignChange.SaveFailed;
+            string snapshot = JsonUtility.ToJson(progress);
+            bool written = await Task.Run(() => AtomicSaveFile.TryWrite(current, previous, lease, snapshot, true, original));
+            return written ? CampaignChange.Applied : CampaignChange.SaveFailed;
+        }
+
         private bool Write(CampaignProgress progress, string original) => progress.IsValid() &&
             AtomicSaveFile.TryWrite(current, previous, lease, JsonUtility.ToJson(progress), true, original);
 
         private static CheckpointStatus ReadFile(string path, out CampaignProgress progress, out string original)
         {
             progress = null;
-            original = null;
+            var read = ReadContent(path);
+            original = read.Content;
+            return read.Status == CheckpointStatus.Ready ? Parse(original, out progress) : read.Status;
+        }
+
+        private static (CheckpointStatus Status, string Content) ReadContent(string path)
+        {
             try
             {
-                original = File.ReadAllText(path);
+                return (CheckpointStatus.Ready, File.ReadAllText(path));
+            }
+            catch (Exception failure) when (failure is FileNotFoundException or DirectoryNotFoundException)
+            {
+                return (CheckpointStatus.Missing, null);
+            }
+            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                return (CheckpointStatus.Unreadable, null);
+            }
+        }
+
+        private static CheckpointStatus Parse(string original, out CampaignProgress progress)
+        {
+            progress = null;
+            try
+            {
                 var candidate = JsonUtility.FromJson<CampaignProgress>(original);
                 if (candidate == null)
                     return CheckpointStatus.Unreadable;
@@ -75,11 +123,7 @@ namespace Dandelion.Campaign
                 progress = candidate;
                 return CheckpointStatus.Ready;
             }
-            catch (Exception failure) when (failure is FileNotFoundException or DirectoryNotFoundException)
-            {
-                return CheckpointStatus.Missing;
-            }
-            catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or ArgumentException)
+            catch (ArgumentException)
             {
                 return CheckpointStatus.Unreadable;
             }

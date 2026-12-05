@@ -23,6 +23,28 @@ namespace Dandelion.Campaign
 
         private bool HasServiceBar => serviceBar != null;
 
+        private void ConfigureServiceLayout()
+        {
+            if (primaryActions == null || secondaryActions == null)
+                return;
+            primaryActionHome = primaryActions.anchoredPosition;
+            listBaseBottom = ((RectTransform)itemList.transform).offsetMin;
+            packBaseBottom = ((RectTransform)draftPackList.transform).offsetMin;
+        }
+
+        // 單排按鈕與底端對齊，把空出的第二排高度還給正文。
+        private void ArrangeServiceActions(int actionCount)
+        {
+            if (primaryActions == null || secondaryActions == null)
+                return;
+            bool twoRows = actionCount > 4;
+            primaryActions.anchoredPosition = new Vector2(primaryActionHome.x,
+                twoRows ? primaryActionHome.y : secondaryActions.anchoredPosition.y);
+            contentBottom = ((RectTransform)primaryActions.parent).offsetMin.y + primaryActions.offsetMax.y + 12f;
+            ((RectTransform)itemList.transform).offsetMin = new Vector2(listBaseBottom.x, contentBottom);
+            ((RectTransform)draftPackList.transform).offsetMin = new Vector2(packBaseBottom.x, contentBottom);
+        }
+
         private void BindServiceBar()
         {
             if (!HasServiceBar)
@@ -46,7 +68,7 @@ namespace Dandelion.Campaign
                 current = characterStatusFrom;
             current = current switch
             {
-                Page.WorkshopBlueprints or Page.WorkshopRecipe or Page.WorkshopSupplies or Page.WorkshopUpgrade => Page.Workshop,
+                Page.WorkshopBlueprints or Page.WorkshopSupplies or Page.WorkshopUpgrade => Page.Workshop,
                 Page.Pockets or Page.Expansion => Page.Training,
                 Page.Service => servicePage,
                 Page.Warehouse when servicePage == Page.Departure => Page.Departure,

@@ -222,7 +222,7 @@ namespace Dandelion.Expedition
             int delay = Mathf.Clamp(ItemCatalog.Current.Balance(gear.kind).timedTrapDelay, 1, 6);
             Current.timedTrap = new TimedFieldTrap { source = gear.kind, cell = target, triggerTurn = State.turn + delay + 1 };
             Message = GameText.Get("field.stampPlaced", "Return stamp armed.");
-            Emit(RoomCue.Trap, target, Message);
+            Emit(RoomCue.Trap, target, Message).returnStampCue = true;
             return true;
         }
 
@@ -233,7 +233,7 @@ namespace Dandelion.Expedition
                 return;
             Current.timedTrap = null;
             string label = GameText.Get("field.stampTriggered", "Return stamp triggered.");
-            Emit(RoomCue.Trap, trap.cell, label);
+            Emit(RoomCue.Trap, trap.cell, label).returnStampCue = true;
             int damage = ItemCatalog.Current.Balance(trap.source).timedTrapDamage;
             var hit = new HashSet<EnemyProgress>();
             foreach (Vector2Int cell in TimedTrapCells(trap.source, trap.cell))

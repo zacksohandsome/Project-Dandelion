@@ -64,7 +64,7 @@ namespace Dandelion.Campaign
                  (string.IsNullOrEmpty(progress.spareId) && !progress.GearPacked(id) && progress.DraftPackUsed >= progress.packCapacity))))
                 return false;
             if (!string.IsNullOrEmpty(id))
-                progress.PackedGear.Remove(id);
+                progress.UnpackGear(id);
             progress.spareId = id;
             return true;
         }
@@ -75,12 +75,12 @@ namespace Dandelion.Campaign
                 return false;
             if (!pack)
             {
-                if (!progress.GearPacked(id))
+                if (!progress.GearPacked(id) && !progress.GearRetained(id))
                     return false;
                 progress.UnpackGear(id);
                 return true;
             }
-            if (progress.GearPacked(id) || progress.DraftPackUsed >= progress.packCapacity ||
+            if (progress.GearPacked(id) || progress.GearRetained(id) || progress.DraftPackUsed >= progress.packCapacity ||
                 id == progress.weaponId || id == progress.armorId || id == progress.charmId)
                 return false;
             progress.PackedGear.Add(id);
@@ -90,11 +90,17 @@ namespace Dandelion.Campaign
         public static bool EquipStoredGear(CampaignProgress progress, string id, bool fromPack)
         {
             Gear item = progress.FindGear(id);
-            if (item == null || progress.HasDispatch || progress.GearPacked(id) != fromPack)
+            bool retained = progress.GearRetained(id);
+            if (item == null || progress.HasDispatch || (progress.GearPacked(id) || retained) != fromPack)
                 return false;
             string old = EquippedId(progress, item.Slot);
             if (old == id || !SelectGear(progress, id, item.Slot))
                 return false;
+            if (retained)
+            {
+                progress.nextRetainedGearId = old;
+                return true;
+            }
             return !fromPack || string.IsNullOrEmpty(old) || PackGear(progress, old, true);
         }
 
@@ -152,7 +158,7 @@ namespace Dandelion.Campaign
         }
 
         public static bool CanCraft(CampaignProgress progress, ItemCatalog.CraftRecipe recipe, bool extra) =>
-            !progress.HasDispatch && recipe != null &&
+            !progress.HasDispatch && recipe != null && (!extra || recipe.SupportsBoosted) &&
             recipe.Requirements(extra).All(requirement => progress.MaterialQuantity(requirement.kind) >= requirement.quantity);
 
         public static bool Craft(CampaignProgress progress, GearKind kind, bool extra) => Craft(progress, kind, extra, out _);
@@ -308,14 +314,7 @@ namespace Dandelion.Campaign
             var receipt = new ExpeditionSettlement { result = state.result, experience = state.experience, retained = retained };
             if (evacuated)
             {
-                progress.ClearCarriedSupplies();
-                foreach (Gear gear in state.loadout.AllGear())
-                    ReturnGear(progress, gear, returned, receipt);
-                foreach (CargoStack stack in state.loadout.pack)
-                    if (CampaignSupplyStorage.IsSupply(stack.kind))
-                        progress.PackedSupplies.Add(CarrySupply(stack, receipt));
-                    else
-                        DepositMaterial(progress, stack, receipt);
+                RestoreEvacuatedLoadout(progress, state.loadout, returned, receipt);
                 progress.nextTrapPocket = CarrySupply(state.loadout.trapPocket, receipt);
                 progress.nextSupplyPocket = CarrySupply(state.loadout.supplyPocket, receipt);
                 receipt.hasRecoveredSample = state.hasTrialDrink;
@@ -328,14 +327,6 @@ namespace Dandelion.Campaign
                 progress.evacuatedWithBossTool |= state.district == CargoDistrict.LiveHolding && state.bossToolTaken &&
                     returned.Contains(state.dispatchId + "-salvage");
             }
-            if (retained != null)
-            {
-                if (retained.gear != null) ReturnGear(progress, retained.gear, returned, receipt);
-                else if (evacuated && CampaignSupplyStorage.IsSupply(retained.kind))
-                    progress.nextRetainedSupply = CarrySupply(retained, receipt);
-                else DepositMaterial(progress, retained, receipt);
-            }
-
             if (evacuated)
             {
                 foreach (string id in progress.dispatchedGear)
@@ -348,6 +339,14 @@ namespace Dandelion.Campaign
             }
             else
             {
+                progress.nextRetainedGearId = null;
+                if (retained?.gear is Gear gearInRetained)
+                {
+                    if (RegisterReturnedGear(progress, gearInRetained, returned))
+                        receipt.deposited.Add(retained);
+                }
+                else if (retained != null)
+                    DepositMaterial(progress, retained, receipt);
                 foreach (var loss in DispatchLosses(progress, state))
                 {
                     if (loss.Outcome == DispatchLossOutcome.Retained)
@@ -383,6 +382,49 @@ namespace Dandelion.Campaign
             progress.settlementSummary = null;
         }
 
+        // 倉庫清冊保存裝備實體，配裝和攜帶欄位依撤離當下的位置重建。
+        private static void RestoreEvacuatedLoadout(CampaignProgress progress, ExpeditionLoadout loadout,
+            HashSet<string> returned, ExpeditionSettlement receipt)
+        {
+            progress.ClearCarriedSupplies();
+            progress.PackedGear.Clear();
+            progress.spareId = null;
+            progress.weaponId = loadout.weapon?.id;
+            progress.armorId = loadout.armor?.id;
+            progress.charmId = loadout.charm?.id;
+            progress.nextRetainedGearId = loadout.retained?.gear?.id;
+
+            foreach (Gear gear in loadout.EquippedGear())
+            {
+                RegisterReturnedGear(progress, gear, returned);
+                receipt.equipped.Add(CargoStack.ForGear(gear));
+            }
+            foreach (CargoStack stack in loadout.pack)
+            {
+                if (stack.gear is Gear gear)
+                {
+                    RegisterReturnedGear(progress, gear, returned);
+                    progress.PackedGear.Add(gear.id);
+                    receipt.carried.Add(stack);
+                }
+                else if (CampaignSupplyStorage.IsSupply(stack.kind))
+                    progress.PackedSupplies.Add(CarrySupply(stack, receipt));
+                else
+                    DepositMaterial(progress, stack, receipt);
+            }
+
+            CargoStack retained = loadout.retained;
+            if (retained?.gear is Gear retainedGear)
+            {
+                RegisterReturnedGear(progress, retainedGear, returned);
+                receipt.carried.Add(retained);
+            }
+            else if (retained != null && CampaignSupplyStorage.IsSupply(retained.kind))
+                progress.nextRetainedSupply = CarrySupply(retained, receipt);
+            else if (retained != null)
+                DepositMaterial(progress, retained, receipt);
+        }
+
         private static CargoStack CarrySupply(CargoStack stack, ExpeditionSettlement receipt)
         {
             if (stack == null)
@@ -392,13 +434,12 @@ namespace Dandelion.Campaign
             return copy;
         }
 
-        private static void ReturnGear(CampaignProgress progress, Gear gear, HashSet<string> handled, ExpeditionSettlement receipt)
+        private static bool RegisterReturnedGear(CampaignProgress progress, Gear gear, HashSet<string> handled)
         {
-            if (handled.Add(gear.id) && progress.FindGear(gear.id) == null)
-            {
-                progress.warehouse.Add(gear);
-                receipt.deposited.Add(CargoStack.ForGear(gear));
-            }
+            if (!handled.Add(gear.id) || progress.FindGear(gear.id) != null)
+                return false;
+            progress.warehouse.Add(gear);
+            return true;
         }
 
         private static void DepositMaterial(CampaignProgress progress, CargoStack stack, ExpeditionSettlement receipt)

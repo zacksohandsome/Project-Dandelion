@@ -12,7 +12,14 @@ namespace Dandelion.Campaign
         [SerializeField] private ItemListView draftPackList;
         [SerializeField] private Button[] equippedButtons;
         [SerializeField] private Image[] equippedIcons;
-        private enum InventorySource { Warehouse, Backpack, Equipped }
+        private enum InventorySource { Warehouse, Backpack, Equipped, TrapPocket, SupplyPocket, Retained }
+
+        private static readonly (InventorySource Source, FieldCargoSlot Slot, string Label)[] PocketRows =
+        {
+            (InventorySource.TrapPocket, FieldCargoSlot.TrapPocket, "Trap pocket"),
+            (InventorySource.SupplyPocket, FieldCargoSlot.SupplyPocket, "Supply pocket"),
+            (InventorySource.Retained, FieldCargoSlot.Retained, "Retained")
+        };
         private readonly struct InventorySelection
         {
             public readonly InventorySource Source;
@@ -73,7 +80,9 @@ namespace Dandelion.Campaign
             {
                 if (IsEquipped(gear))
                     continue;
-                if (progress.GearPacked(gear.id))
+                if (progress.GearRetained(gear.id))
+                    pack.Add(new InventorySelection(InventorySource.Retained, gear.id, null, false));
+                else if (progress.GearPacked(gear.id))
                     pack.Add(new InventorySelection(InventorySource.Backpack, gear.id, null, false));
                 else if (stockFilter is StockFilter.All or StockFilter.Gear)
                     stock.Add(new InventorySelection(InventorySource.Warehouse, gear.id, null, false));
@@ -87,6 +96,9 @@ namespace Dandelion.Campaign
                 if ((stockFilter is StockFilter.All or StockFilter.Supplies) && CampaignSupplyStorage.Count(progress.StoredSupplies, kind) > 0)
                     stock.Add(new InventorySelection(InventorySource.Warehouse, null, kind, false));
             }
+            foreach (var pocket in PocketRows)
+                if (CampaignSupplyStorage.Pocket(progress, pocket.Slot) is CargoStack supply)
+                    pack.Add(new InventorySelection(pocket.Source, null, supply.kind, false));
             if (stockFilter is StockFilter.All or StockFilter.Materials)
                 foreach (var entry in StoredMaterials())
                     if (entry.Quantity > 0)
@@ -135,15 +147,36 @@ namespace Dandelion.Campaign
                 if (entry.GearId != null)
                 {
                     Gear gear = progress.FindGear(entry.GearId);
-                    return new ItemListView.Entry(gear.Label, GameText.Ui(gear.Slot.ToString()), catalog.Icon(gear.kind));
+                    string gearNote = GameText.Ui(entry.Source == InventorySource.Retained ? "Retained" : gear.Slot.ToString());
+                    return new ItemListView.Entry(gear.Label, gearNote, catalog.Icon(gear.kind));
                 }
                 CargoKind kind = entry.Cargo.Value;
+                if (TryGetPocket(entry.Source, out FieldCargoSlot slot, out string pocketLabel))
+                {
+                    CargoStack stack = CampaignSupplyStorage.Pocket(progress, slot);
+                    return new ItemListView.Entry(stack.Label, pocketLabel, catalog.Icon(kind));
+                }
                 int amount = entry.IsMaterial ? StoredQuantity(kind) : CampaignSupplyStorage.Count(
                     entry.Source == InventorySource.Backpack ? progress.PackedSupplies : progress.StoredSupplies, kind);
                 return new ItemListView.Entry(CargoStack.MaterialName(kind) + $" ×{amount}", "", catalog.Icon(kind));
             }).ToArray();
             int index = inventorySelection.HasValue ? items.IndexOf(inventorySelection.Value) : -1;
             view.Show(header, rows, index, selectedIndex => ChooseInventory(items[selectedIndex]), true);
+        }
+
+        private static bool TryGetPocket(InventorySource source, out FieldCargoSlot slot, out string label)
+        {
+            foreach (var pocket in PocketRows)
+            {
+                if (pocket.Source != source)
+                    continue;
+                slot = pocket.Slot;
+                label = GameText.Ui(pocket.Label);
+                return true;
+            }
+            slot = default;
+            label = null;
+            return false;
         }
 
         private void ChooseInventory(InventorySelection item)
@@ -175,11 +208,14 @@ namespace Dandelion.Campaign
                 ShowWarehouseAttack(gear);
                 return;
             }
-            bool fromPack = entry.Source == InventorySource.Backpack;
+            bool fromRetained = entry.Source == InventorySource.Retained;
+            bool fromPack = entry.Source == InventorySource.Backpack || fromRetained;
             Gear prior = progress.FindGear(CampaignRules.EquippedId(progress, gear.Slot));
             if (prior != null)
-                info += "\n" + GameText.Get(fromPack ? "warehouse.swapPack" : "warehouse.swapStock",
-                    fromPack ? "{0} goes to the backpack." : "{0} goes to the warehouse.", prior.Name);
+                info += "\n" + (fromRetained
+                    ? GameText.Get("warehouse.swapRetained", "{0} goes to the retained slot.", prior.Name)
+                    : GameText.Get(fromPack ? "warehouse.swapPack" : "warehouse.swapStock",
+                        fromPack ? "{0} goes to the backpack." : "{0} goes to the warehouse.", prior.Name));
             var actions = new List<Command>
             {
                 new(GameText.Get(fromPack ? "warehouse.unpackGear" : "warehouse.packGear",
@@ -202,6 +238,14 @@ namespace Dandelion.Campaign
         private void RenderStorageSupply(InventorySelection entry)
         {
             CargoKind kind = entry.Cargo.Value;
+            if (TryGetPocket(entry.Source, out FieldCargoSlot slot, out string pocketLabel))
+            {
+                CargoStack stack = CampaignSupplyStorage.Pocket(progress, slot);
+                Show("Warehouse", stack.Label + " · " + pocketLabel,
+                    new Command(GameText.Get("warehouse.unpackGear", "Put back in warehouse"),
+                        () => Apply(p => CampaignSupplyStorage.StorePocket(p, slot, kind), "Loadout updated.")), Back());
+                return;
+            }
             bool toPack = entry.Source == InventorySource.Warehouse;
             int stock = CampaignSupplyStorage.Count(toPack ? progress.StoredSupplies : progress.PackedSupplies, kind);
             int amount = Mathf.Clamp(transferQuantity, 1, stock);

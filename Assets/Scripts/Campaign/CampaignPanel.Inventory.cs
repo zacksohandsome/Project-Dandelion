@@ -31,6 +31,7 @@ namespace Dandelion.Campaign
             page is Page.Warehouse or Page.CharacterStatus or Page.Insurance or Page.WorkshopBlueprints or Page.WorkshopSupplies or Page.WorkshopUpgrade or Page.AbandonConfirm or Page.Shop;
 
         private string GearPlacement(Gear gear) => IsEquipped(gear) ? GameText.Ui("Equipped") :
+            progress.GearRetained(gear.id) ? GameText.Ui("Retained") :
             GameText.Get(progress.GearPacked(gear.id) ? "warehouse.packed" : "warehouse.inStorage",
                 progress.GearPacked(gear.id) ? "In the expedition pack" : "In the warehouse");
 

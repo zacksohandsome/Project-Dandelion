@@ -43,6 +43,7 @@ namespace Dandelion.Campaign
         public string armorId;
         public string charmId;
         public string spareId;
+        public string nextRetainedGearId;
         public List<string> packedGear = new();
         public string activeCheckpoint;
         public List<string> dispatchedGear = new();
@@ -96,11 +97,15 @@ namespace Dandelion.Campaign
 
         public bool GearPacked(string id) => !string.IsNullOrEmpty(id) && (spareId == id || PackedGear.Contains(id));
 
+        public bool GearRetained(string id) => !string.IsNullOrEmpty(id) && nextRetainedGearId == id;
+
         public void UnpackGear(string id)
         {
             if (spareId == id)
                 spareId = null;
             PackedGear.Remove(id);
+            if (GearRetained(id))
+                nextRetainedGearId = null;
         }
 
         public bool HasCleared(CargoDistrict district) => (clearedDistricts & (1 << (int)district)) != 0;
@@ -143,7 +148,8 @@ namespace Dandelion.Campaign
             };
             loadout.trapPocket = CopySupply(nextTrapPocket);
             loadout.supplyPocket = CopySupply(nextSupplyPocket);
-            loadout.retained = CopySupply(nextRetainedSupply);
+            Gear retainedGear = Copy(nextRetainedGearId);
+            loadout.retained = retainedGear == null ? CopySupply(nextRetainedSupply) : CargoStack.ForGear(retainedGear);
             Gear spare = Copy(spareId);
             if (spare != null)
                 loadout.AddGear(spare);
@@ -188,6 +194,7 @@ namespace Dandelion.Campaign
                 !PackedGear.TrueForAll(id => !string.IsNullOrEmpty(id) && ids.Contains(id)) ||
                 !ValidSelection(weaponId, GearSlot.Weapon) || !ValidSelection(armorId, GearSlot.Armor) ||
                 !ValidSelection(charmId, GearSlot.Charm) || (!string.IsNullOrEmpty(spareId) && !ids.Contains(spareId)) ||
+                (!string.IsNullOrEmpty(nextRetainedGearId) && (!ids.Contains(nextRetainedGearId) || nextRetainedSupply != null)) ||
                 !PrepareLoadout().IsValid())
                 return false;
             if (!HasDispatch)

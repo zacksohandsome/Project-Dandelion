@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Dandelion.Prototype;
 using Unity.Profiling;
 using UnityEngine;
@@ -47,6 +49,7 @@ namespace Dandelion.Expedition
         private bool inMenu;
         private bool confirmNew;
         private bool pendingSave;
+        private Task<bool> savingTurn;
         private ExpeditionBoard pendingPreviousBoard;
         private bool aimed;
         private ExpeditionAction aimAction;
@@ -173,7 +176,7 @@ namespace Dandelion.Expedition
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (!Application.isFocused || feedbackBoard != null)
+            if (!Application.isFocused || feedbackBoard != null || savingTurn != null)
                 return;
             if (ViewingSupplies)
                 RefreshSupplyHint();
@@ -306,7 +309,7 @@ namespace Dandelion.Expedition
 
         private void LeaveBoard()
         {
-            if (feedbackBoard != null)
+            if (feedbackBoard != null || savingTurn != null)
                 return;
             if (returnToDepot == null)
                 OpenMenu();
@@ -388,31 +391,44 @@ namespace Dandelion.Expedition
             return true;
         }
 
+        // 每回合先送出存檔，同時播放不揭露結算結果的動作。
         private void SaveTurn(ExpeditionBoard previousBoard = null)
         {
-            if (previousBoard != null)
+            if (savingTurn != null || feedbackBoard != null)
+                return;
+            if (turnFeedback == null)
+            {
+                turnFeedback = turns.TakeFeedback();
                 pendingPreviousBoard = previousBoard;
+            }
+            pendingSave = true;
             using (CheckpointSaveMarker.Auto())
-                pendingSave = !checkpoint.Save(turns.State);
-            if (pendingSave)
-            {
-                if (evacuationPanel != null)
-                    evacuationPanel.Hide();
-                SetHistoryItemIcon(null);
-                guidance.text = GameText.Ui("Save failed. R retry this checkpoint  •  Q return to the last saved turn");
-                history.text = GameText.Ui("The last completed save is still available.");
-                RefreshMouseControls();
-                return;
-            }
-            ExpeditionEvent[] events = turns.TakeFeedback();
-            ExpeditionBoard board = pendingPreviousBoard != null ? pendingPreviousBoard : turns.Board;
-            pendingPreviousBoard = null;
-            if (events.Length > 0)
-            {
-                StartFeedback(board, events);
-                return;
-            }
-            FinishFieldTurn();
+                savingTurn = checkpoint.SaveAsync(turns.State);
+            RefreshMouseControls();
+            StartFeedback(pendingPreviousBoard != null ? pendingPreviousBoard : turns.Board, turnFeedback);
+        }
+
+        private IEnumerator WaitForTurnSave()
+        {
+            Task<bool> save = savingTurn;
+            if (save == null)
+                yield break;
+            while (!save.IsCompleted)
+                yield return null;
+            savingTurn = null;
+            pendingSave = save.Status != TaskStatus.RanToCompletion || !save.Result;
+            if (save.IsFaulted)
+                _ = save.Exception;
+        }
+
+        private void ShowTurnSaveFailure()
+        {
+            if (evacuationPanel != null)
+                evacuationPanel.Hide();
+            SetHistoryItemIcon(null);
+            guidance.text = GameText.Ui("Save failed. R retry this checkpoint  •  Q return to the last saved turn");
+            history.text = GameText.Ui("The last completed save is still available.");
+            RefreshMouseControls();
         }
 
         // 存檔及演出完成才更新清單，避免玩家用上一回合的資料再執行一次操作。

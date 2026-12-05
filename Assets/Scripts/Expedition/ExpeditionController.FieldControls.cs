@@ -413,6 +413,10 @@ namespace Dandelion.Expedition
         }
 
         [SerializeField] private ServicePortraitPanel servicePortrait;
+        [SerializeField] private RectTransform trialOffer;
+        [SerializeField] private Image trialOfferIcon;
+        [SerializeField] private ScrollRect trialOfferScroll;
+        [SerializeField] private Text trialOfferText;
         private bool fieldServiceActive;
         private bool fieldServiceDetails;
         private int interactionConfirmFrame = -1;
@@ -443,6 +447,8 @@ namespace Dandelion.Expedition
             string claimBlock = fieldServiceDetails && !trade ? turns.TrialClaimBlock : null;
             if (cargoList != null)
                 cargoList.Hide();
+            if (trialOffer != null)
+                trialOffer.gameObject.SetActive(false);
             menuText.rectTransform.anchorMin = menuTextAnchor;
             menuText.rectTransform.offsetMin = menuTextOffsetMin;
             menuText.rectTransform.offsetMax = menuTextOffsetMax;
@@ -520,21 +526,28 @@ namespace Dandelion.Expedition
             guidance.text = GameText.Get("service.fieldOpen", "Enter / E open  •  Esc close");
         }
 
-        // 試用品卡沿用背包的品項圖，並把效果與回收規則留在領取按鈕上方。
+        // 圖片獨立固定在上方，只有較長的說明會捲動。
         private void RenderTrialOffer(string claimBlock)
         {
             ResearchFormula formula = turns.State.researchFormula;
-            ItemCatalog.ShowIcon(cargoIcon, ItemCatalog.Current.Icon(formula));
-            if (cargoIcon != null && cargoIcon.enabled)
-            {
-                Vector2 right = menuTextOffsetMax;
-                right.x -= cargoIcon.rectTransform.rect.width + 18f;
-                menuText.rectTransform.offsetMax = right;
-            }
-            menuText.text = $"<b>{ResearchSamples.Name(formula)}</b>\n\n" +
+            string description = $"<b>{ResearchSamples.Name(formula)}</b>\n\n" +
                 ItemEffectText.Describe(ItemCatalog.Current.Effects(formula)) + "\n" +
                 ResearchSamples.Description(formula) + "\n\n" + ResearchSamples.RecoveryNotice +
-                (claimBlock == null ? "" : $"\n\n{claimBlock}");
+                (claimBlock == null ? "" : "\n\n" + claimBlock);
+            if (trialOffer == null)
+            {
+                menuText.text = description;
+                return;
+            }
+
+            menuText.gameObject.SetActive(false);
+            ItemCatalog.ShowIcon(cargoIcon, null);
+            ItemCatalog.ShowIcon(trialOfferIcon, ItemCatalog.Current.Icon(formula));
+            trialOfferText.text = description;
+            trialOffer.gameObject.SetActive(true);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(trialOfferScroll.content);
+            trialOfferScroll.StopMovement();
+            trialOfferScroll.verticalNormalizedPosition = 1f;
         }
 
         private void BackFieldDialog()
@@ -782,13 +795,15 @@ namespace Dandelion.Expedition
             fieldPanel = panel;
             menuText.resizeTextForBestFit = true;
             menuText.resizeTextMinSize = 13;
-            menuText.resizeTextMaxSize = menuText.fontSize;
+            menuText.resizeTextMaxSize = Mathf.Min(18, menuText.fontSize);
             menu.SetActive(true);
             RefreshMouseControls();
         }
 
         private void CloseFieldPanel()
         {
+            if (trialOffer != null)
+                trialOffer.gameObject.SetActive(false);
             if (fieldPanel == FieldPanel.None)
                 return;
             if (fieldPanel == FieldPanel.Log && logList != null)

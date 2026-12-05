@@ -15,6 +15,7 @@ namespace Dandelion.Expedition
         [SerializeReference] public CargoStack retained;
         public List<CargoStack> deposited = new();
         public List<CargoStack> carried = new();
+        public List<CargoStack> equipped = new();
         public bool hasRecoveredSample;
         public ResearchFormula recoveredSample;
 
@@ -27,7 +28,8 @@ namespace Dandelion.Expedition
             (!hasRecoveredSample || Enum.IsDefined(typeof(ResearchFormula), recoveredSample)) &&
             experience >= 0 && credits >= 0 && claims >= 0 && lost >= 0 &&
             (retained == null || retained.IsValid()) && deposited != null && deposited.TrueForAll(item => item != null && item.IsValid()) &&
-            (carried == null || carried.TrueForAll(item => item != null && item.IsValid()));
+            (carried == null || carried.TrueForAll(item => item != null && item.IsValid())) &&
+            (equipped == null || equipped.TrueForAll(item => item?.gear != null && item.IsValid()));
     }
 
     public interface IExpeditionSettlementSource

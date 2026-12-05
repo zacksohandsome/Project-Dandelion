@@ -320,7 +320,7 @@ namespace Dandelion.Prototype
 
                 int clipIndex = (int)frame.Cue.GetValueOrDefault();
                 if (clipIndex < cues.Length && cues[clipIndex] != null)
-                    feedback.PlayOneShot(cues[clipIndex]);
+                    feedback.PlayOneShot(cues[clipIndex], GamePreferences.EffectsVolume);
 
                 float duration = frame.Cue is RoomCue.Move or RoomCue.Dash ? 0.09f : 0.17f;
                 yield return new WaitForSecondsRealtime(fast ? duration * 0.35f : duration);

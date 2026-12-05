@@ -101,6 +101,29 @@ namespace Dandelion.Campaign
             }
         }
 
+        internal static CargoStack Pocket(CampaignProgress progress, FieldCargoSlot slot) => slot switch
+        {
+            FieldCargoSlot.TrapPocket => progress.nextTrapPocket,
+            FieldCargoSlot.SupplyPocket => progress.nextSupplyPocket,
+            FieldCargoSlot.Retained => progress.nextRetainedSupply,
+            _ => null
+        };
+
+        internal static bool StorePocket(CampaignProgress progress, FieldCargoSlot slot, CargoKind kind)
+        {
+            CargoStack stack = Pocket(progress, slot);
+            if (progress.HasDispatch || stack == null || stack.kind != kind || !IsSupply(kind))
+                return false;
+            Deposit(progress, stack);
+            switch (slot)
+            {
+                case FieldCargoSlot.TrapPocket: progress.nextTrapPocket = null; break;
+                case FieldCargoSlot.SupplyPocket: progress.nextSupplyPocket = null; break;
+                case FieldCargoSlot.Retained: progress.nextRetainedSupply = null; break;
+            }
+            return true;
+        }
+
         public static void Deposit(CampaignProgress progress, CargoStack stack) =>
             Add(progress.StoredSupplies, stack.kind, stack.quantity, CargoStack.MaximumStoredQuantity);
 
