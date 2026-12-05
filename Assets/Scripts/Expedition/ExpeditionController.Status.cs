@@ -155,13 +155,11 @@ namespace Dandelion.Expedition
                 detailedEnemy.health, detailedEnemy.HealthLimit, turns.EnemyDefense(detailedEnemy), turns.EnemyEvasion(detailedEnemy)));
             stats.AppendLine().AppendLine().AppendLine(GameText.Get("status.resistances", "Resistance and immunity"));
             StatusResistance[] resistances = turns.Resistances(detailedEnemy.kind)
-                .Where(entry => entry != null && (entry.immune || entry.percent > 0)).ToArray();
+                .Where(entry => entry != null && entry.HasEffect).ToArray();
             if (resistances.Length == 0)
                 stats.AppendLine(GameText.Get("status.none", "None"));
             foreach (StatusResistance entry in resistances)
-                stats.AppendLine(entry.immune
-                    ? GameText.Get("status.detailImmune", "{0} · immune", ExpeditionStatus.NameOf(entry.kind))
-                    : GameText.Get("status.detailResistance", "{0} · {1}% resistance", ExpeditionStatus.NameOf(entry.kind), entry.percent));
+                stats.AppendLine(entry.Description);
             RenderStatusDetails(ExpeditionTurns.Name(detailedEnemy.kind), stats.ToString().TrimEnd(),
                 CombatStatuses(detailedEnemy.statuses));
             guidance.text = GameText.Get("status.closeDetails", "Enemy details · Esc close");

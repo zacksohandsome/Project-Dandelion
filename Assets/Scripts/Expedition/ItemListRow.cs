@@ -14,9 +14,13 @@ namespace Dandelion.Expedition
         [SerializeField] private GameObject marker;
 
         private Action selected;
+        private Action clicked;
         private float defaultHeight;
         private Color defaultColor;
         private Color defaultNoteColor;
+        private int defaultNoteSize;
+        private FontStyle defaultNoteStyle;
+        private bool defaultNoteBestFit;
         private HorizontalWrapMode defaultLabelWrap;
         private (Vector2 Min, Vector2 Max, Vector2 Low, Vector2 High) nameLayout;
         private (Vector2 Min, Vector2 Max, Vector2 Low, Vector2 High) noteLayout;
@@ -29,12 +33,15 @@ namespace Dandelion.Expedition
             defaultHeight = GetComponent<LayoutElement>().preferredHeight;
             defaultColor = itemName.color;
             defaultNoteColor = note.color;
+            defaultNoteSize = note.fontSize;
+            defaultNoteStyle = note.fontStyle;
+            defaultNoteBestFit = note.resizeTextForBestFit;
             defaultLabelWrap = itemName.horizontalOverflow;
             nameLayout = Bounds(itemName.rectTransform);
             noteLayout = Bounds(note.rectTransform);
             nameAlignment = itemName.alignment;
             noteAlignment = note.alignment;
-            button.onClick.AddListener(() => selected?.Invoke());
+            button.onClick.AddListener(() => clicked?.Invoke());
         }
 
         internal void Bind(ItemListView.Entry entry, Action onSelected, float rowHeight)
@@ -59,9 +66,15 @@ namespace Dandelion.Expedition
             ItemCatalog.ShowIcon(icon, entry.Icon);
             itemName.horizontalOverflow = entry.WrapLabel ? HorizontalWrapMode.Wrap : defaultLabelWrap;
             itemName.color = entry.TextColor ?? (entry.IsSection ? new Color(1f, .80f, .43f) : defaultColor);
-            note.color = entry.TextColor ?? defaultNoteColor;
-            button.interactable = !entry.IsSection;
-            selected = entry.IsSection ? null : onSelected;
+            bool actionLabel = entry.IsAction && !string.IsNullOrEmpty(entry.Note);
+            note.fontSize = actionLabel ? 18 : defaultNoteSize;
+            note.fontStyle = actionLabel ? FontStyle.Bold : defaultNoteStyle;
+            note.resizeTextForBestFit = !actionLabel && defaultNoteBestFit;
+            note.color = entry.TextColor ?? (actionLabel && entry.Activate != null ? new Color(.70f, .91f, .87f) : defaultNoteColor);
+            button.interactable = !entry.IsSection && (!entry.IsAction || entry.Activate != null);
+            // 成長頁在點擊或送出時才扣資源，移動鍵盤焦點只會反白。
+            selected = entry.IsSection || entry.IsAction ? null : onSelected;
+            clicked = entry.IsSection ? null : entry.IsAction ? entry.Activate : onSelected;
             float height = rowHeight > 0f ? rowHeight : defaultHeight;
             GetComponent<LayoutElement>().preferredHeight = entry.IsSection ? Mathf.Min(34f, height) : height;
         }

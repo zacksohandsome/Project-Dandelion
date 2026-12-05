@@ -109,9 +109,11 @@ namespace Dandelion.Campaign
                 state.mechanismsRevision != active.mechanismsRevision || state.researchFormula != active.researchFormula)
                 return false;
 
+            progress.collection.RegisterTurn(state);
             if (state.result != ExpeditionResult.Exploring)
             {
                 CampaignRules.Settle(progress, state);
+                progress.collection.RegisterInventory(progress);
                 settlement = progress.settlement;
             }
             else

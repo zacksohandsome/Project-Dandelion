@@ -59,6 +59,7 @@ namespace Dandelion.Prototype
         private Vector2Int direction = Vector2Int.right;
         private Mode mode;
         private bool busy;
+        private bool menuOpen;
         private bool fast;
         private bool releaseMovement;
         private bool startChord;
@@ -124,7 +125,7 @@ namespace Dandelion.Prototype
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (busy || !Application.isFocused)
+            if (menuOpen || busy || !Application.isFocused)
                 return;
 
             if (rules.Result != RoomResult.Exploring)
@@ -279,7 +280,14 @@ namespace Dandelion.Prototype
             pointerActions[3].onClick.AddListener(() => { if (CanClickAction() && rules.HasTrap) SetMode(mode == Mode.PlaceTrap ? Mode.Explore : Mode.PlaceTrap); });
         }
 
-        private bool CanClickAction() => !busy && rules.Result == RoomResult.Exploring;
+        public void SetMenuOpen(bool open)
+        {
+            menuOpen = open;
+            releaseMovement = true;
+            startChord = false;
+        }
+
+        private bool CanClickAction() => !menuOpen && !busy && rules.Result == RoomResult.Exploring;
 
         private void SetMode(Mode value)
         {

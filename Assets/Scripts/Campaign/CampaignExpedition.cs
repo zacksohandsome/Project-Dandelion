@@ -8,6 +8,7 @@ namespace Dandelion.Campaign
     public sealed class CampaignExpedition : MonoBehaviour
     {
         [SerializeField] private ExpeditionController expedition;
+        [SerializeField] private CampaignFieldMenu fieldMenu;
 
         private void Awake()
         {
@@ -17,6 +18,11 @@ namespace Dandelion.Campaign
             var save = new CampaignDispatchSave(CampaignFlow.Store, visit.ProfileId, visit.Id, visit.Revision);
             expedition.PrepareDispatch(save, visit.Id, visit.Loadout, visit.Layout, visit.Difficulty, visit.Seed,
                 () => SceneManager.LoadScene(CampaignFlow.DepotScene), visit.District, visit.GeneratedLayout);
+            if (fieldMenu != null)
+            {
+                expedition.EnableCampaignMenu();
+                fieldMenu.Configure(visit.ProfileId, expedition.SetCampaignMenuOpen, expedition);
+            }
         }
     }
 }

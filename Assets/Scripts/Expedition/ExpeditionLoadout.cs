@@ -148,10 +148,13 @@ namespace Dandelion.Expedition
         public static CargoStack ForGear(Gear item) => new() { kind = CargoKind.Gear, gear = item, quantity = 1 };
     }
 
+    public enum TrainingAbility { Attack, Health, Defense }
+
     [Serializable]
     public sealed class ExpeditionLoadout
     {
         public const int InitialCapacity = 6;
+        public const int MaximumCapacity = 12;
         public const int MaximumTrainingRank = 20;
 
         [SerializeReference] public Gear weapon;
@@ -167,6 +170,7 @@ namespace Dandelion.Expedition
         public int capacity = InitialCapacity;
         public int attackRank;
         public int healthRank;
+        public int defenseRank;
 
         public int Attack => (weapon?.Attack ?? 1) + (armor?.Attack ?? 0) + (charm?.Attack ?? 0) +
             attackRank * ItemCatalog.Current.Economy.attackTrainingGain;
@@ -175,7 +179,8 @@ namespace Dandelion.Expedition
             AttackPattern pattern = weapon != null ? ItemCatalog.Current.Pattern(weapon.kind) : null;
             return pattern != null ? pattern : fallback;
         }
-        public int Defense => (weapon?.Defense ?? 0) + (armor?.Defense ?? 0) + (charm?.Defense ?? 0);
+        public int Defense => (weapon?.Defense ?? 0) + (armor?.Defense ?? 0) + (charm?.Defense ?? 0) +
+            defenseRank * ItemCatalog.Current.Economy.defenseTrainingGain;
         public float Mitigation(bool environment) => Mathf.Clamp01((weapon?.Mitigation(environment) ?? 0f) +
             (armor?.Mitigation(environment) ?? 0f) + (charm?.Mitigation(environment) ?? 0f));
         public int MaxHealth => ExpeditionState.MaximumHealth + (weapon?.Health ?? 0) + (armor?.Health ?? 0) + (charm?.Health ?? 0) +
@@ -403,7 +408,8 @@ namespace Dandelion.Expedition
 
         public bool IsValid()
         {
-            if (capacity is < InitialCapacity or > 12 || attackRank is < 0 or > MaximumTrainingRank || healthRank is < 0 or > MaximumTrainingRank ||
+            if (capacity is < InitialCapacity or > MaximumCapacity || attackRank is < 0 or > MaximumTrainingRank || healthRank is < 0 or > MaximumTrainingRank ||
+                defenseRank is < 0 or > MaximumTrainingRank ||
                 pack == null || pack.Count > capacity || (!retainUnlocked && retained != null) ||
                 (retained != null && !retained.IsValid()) ||
                 !ValidPocket(trapPocket, trapPocketUnlocked, CargoKind.ClipTrap) ||

@@ -3897,6 +3897,294 @@ MonoBehaviour:
     m_Localized: "保留這組顯示設定？{0} 秒後恢復。"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906490
+    m_Localized: "{0}\n{1} · {2} · {3}\n\u653b\u64ca {4} \u00b7 \u9632\u79a6 {5} \u00b7 \u751f\u547d +{6}\n\u50f9\u503c {7}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906491
+    m_Localized: "按下「裝備」後，目前穿戴的 {0} 會放回留存欄。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906492
+    m_Localized: "按下「裝備」後，目前穿戴的 {0} 會放回背包。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906493
+    m_Localized: "按下「裝備」後，目前穿戴的 {0} 會放回倉庫。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906494
+    m_Localized: "持有 XP · {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906495
+    m_Localized: "生命上限"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906496
+    m_Localized: "{0}  ·  等級 {1}/{2}  ·  累計 +{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906497
+    m_Localized: "下級 +{0}  ·  需要 {1} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906498
+    m_Localized: "升級"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906499
+    m_Localized: "能力訓練已升級。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906500
+    m_Localized: "背包  ·  目前 {0} 格／上限 {1} 格"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906501
+    m_Localized: "背包  ·  目前 {0} 格 → {1} 格（上限 {2} 格）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906502
+    m_Localized: "背包與留存欄"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906503
+    m_Localized: "擴充"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906504
+    m_Localized: "留存欄  ·  敗退時保住一疊道具或一件裝備"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906505
+    m_Localized: "出勤口袋"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906506
+    m_Localized: "陷阱口袋  ·  可放一疊夾式陷阱，拾取時優先收納"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906507
+    m_Localized: "補給口袋  ·  可放一疊粉末、藥水或其他出勤消耗品，拾取時優先收納"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906508
+    m_Localized: "澤恩 {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906509
+    m_Localized: "解鎖"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906510
+    m_Localized: "{0} {1}/{2}（持有／需求）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906511
+    m_Localized: "已達上限"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906512
+    m_Localized: "繼續遊戲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906513
+    m_Localized: "離開遊戲"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906514
+    m_Localized: "重玩入職測驗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906515
+    m_Localized: "開始入職測驗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906516
+    m_Localized: "請先通過入職測驗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906517
+    m_Localized: "選單"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906518
+    m_Localized: "離開遊戲？下次可以從已保存的進度繼續。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906519
+    m_Localized: "攻擊"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906520
+    m_Localized: "防禦"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906521
+    m_Localized: "返回據點"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906522
+    m_Localized: "出勤結算未能儲存。請重試或取消。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906523
+    m_Localized: "這一回合儲存失敗。可重試儲存，或取消並留在遊戲中。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906524
+    m_Localized: "正在等待當前回合完成存檔。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906525
+    m_Localized: "返回據點？可從據點入口重新開始入職測驗。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906526
+    m_Localized: "離開遊戲？下次進入教學時會從起點開始。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906527
+    m_Localized: "離開遊戲？下次會從最後完成的回合繼續。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906528
+    m_Localized: "返回據點？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906529
+    m_Localized: "返回據點會放棄這次出勤，並依敗退規則結算。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906530
+    m_Localized: "圖鑑"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906531
+    m_Localized: "物品"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906532
+    m_Localized: "敵人"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906533
+    m_Localized: "上一個貨區"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906534
+    m_Localized: "下一個貨區"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906535
+    m_Localized: "{0} · 收藏 {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906536
+    m_Localized: "選取已登錄的物品查看詳情。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906537
+    m_Localized: "攻擊 {0}   防禦 {1}   生命 +{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906538
+    m_Localized: "仿冒回復藥水"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906539
+    m_Localized: "試用品"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906540
+    m_Localized: "消耗品"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906541
+    m_Localized: "所有貨區"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906542
+    m_Localized: "生命上限 {0}   防禦 {1}   迴避 {2}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906543
+    m_Localized: "未登錄"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906544
+    m_Localized: "仿冒瓶上的標籤看起來很像真的。下次拿到前，先確認它的效果。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906545
+    m_Localized: "盤點確認有兩對腿。人事仍不核准牠領兩份工錢。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906546
+    m_Localized: "突進前會警告一次。牠認定地上的預警線就是完整的出車申請。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906547
+    m_Localized: "烤叉還在架上。其他部分躲過了盤點掃描器。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906548
+    m_Localized: "請歸到超尺寸退貨。整個倉庫只有貨架叫得動它停一下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906549
+    m_Localized: "占四格地板，並堅持所有太窄的員工通道都是施工錯誤。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906550
+    m_Localized: "沿著維修光束就能找到病患。員工的叫修單還在排隊。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906551
+    m_Localized: "換向是它的標準排障流程，通常會把故障物直接送回報修人員面前。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906552
+    m_Localized: "救生衣只試穿不退貨。請勿在冰面追討，牠有四區最快的下班路線。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906553
+    m_Localized: "笑話免費。地板結霜屬正常反應，退款單會印成下一張笑話。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906554
+    m_Localized: "布丁披著紅披風。填維修單前，請先看它指向哪一扇冰箱門。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906555
+    m_Localized: "箭頭和雙腳意見不合時，請找一面牆隔開閃光再判斷方向。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906556
+    m_Localized: "巡檢時它站得非常端正。趁貨架還沒擋住視線先把它數進去。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906557
+    m_Localized: "簽收單已填好你的工號，箱裡的手還會遞筆。可以不簽，記得退一步。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906558
+    m_Localized: "每個假箱的封條都同號。退貨櫃自稱這是買一退二的員工優惠。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906559
+    m_Localized: "儲存失敗。R 重試存檔  •  Q 開啟選單"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906560
+    m_Localized: "WASD 移動  •  F／滑鼠瞄準  •  E 互動  •  M 地圖  •  L 紀錄  •  Tab 背包  •  F1 操作  •  Q 選單"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906561
+    m_Localized: "返回選單"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -30,8 +30,10 @@ MonoBehaviour:
     trainingCostPerRank: 3
     attackTrainingCap: 5
     healthTrainingCap: 5
+    defenseTrainingCap: 5
     attackTrainingGain: 1
     healthTrainingGain: 1
+    defenseTrainingGain: 1
     packExpansionCost: 3
     packExpansionCostPerSlot: 1
     retainedCloth: 3

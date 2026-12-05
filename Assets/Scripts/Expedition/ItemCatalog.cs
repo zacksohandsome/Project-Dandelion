@@ -112,8 +112,10 @@ namespace Dandelion.Expedition
             [Min(0)] public int trainingCostPerRank = 4;
             [Range(3, ExpeditionLoadout.MaximumTrainingRank)] public int attackTrainingCap = 5;
             [Range(3, ExpeditionLoadout.MaximumTrainingRank)] public int healthTrainingCap = 5;
+            [Range(3, ExpeditionLoadout.MaximumTrainingRank)] public int defenseTrainingCap = 5;
             [Min(1)] public int attackTrainingGain = 1;
             [Min(1)] public int healthTrainingGain = 1;
+            [Min(1)] public int defenseTrainingGain = 1;
             [Min(0)] public int packExpansionCost = 3;
             [Min(0)] public int packExpansionCostPerSlot = 1;
             [Min(0)] public int retainedCloth = 3;
@@ -254,9 +256,10 @@ namespace Dandelion.Expedition
 
         public static string Description(GearKind kind) => GameText.Get($"gear.{kind}.description", "");
 
-        public static string Description(CargoKind kind)
+        public static string Description(CargoKind kind, bool showActual = false)
         {
-            kind = CargoStack.ApparentKind(kind);
+            if (!showActual)
+                kind = CargoStack.ApparentKind(kind);
             string description = GameText.Get($"cargo.{kind}.description", "");
             string effects = ItemEffectText.Describe(Current.Effects(kind));
             if (description.Length == 0 || effects.Length == 0)

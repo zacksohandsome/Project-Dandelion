@@ -17,7 +17,33 @@ namespace Dandelion.Campaign
         public static int SupplyPocketCloth => Economy.supplyPocketCloth;
 
         public static int GrowthCost(int rank) => Economy.trainingCost + rank * Economy.trainingCostPerRank;
-        public static int TrainingCap(bool attack) => attack ? Economy.attackTrainingCap : Economy.healthTrainingCap;
+        public static int TrainingCap(TrainingAbility ability) => ability switch
+        {
+            TrainingAbility.Attack => Economy.attackTrainingCap,
+            TrainingAbility.Health => Economy.healthTrainingCap,
+            TrainingAbility.Defense => Economy.defenseTrainingCap,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(ability))
+        };
+
+        public static int TrainingGain(TrainingAbility ability) => ability switch
+        {
+            TrainingAbility.Attack => Economy.attackTrainingGain,
+            TrainingAbility.Health => Economy.healthTrainingGain,
+            TrainingAbility.Defense => Economy.defenseTrainingGain,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(ability))
+        };
+
+        public static int TrainingRank(CampaignProgress progress, TrainingAbility ability) => ability switch
+        {
+            TrainingAbility.Attack => progress.attackRank,
+            TrainingAbility.Health => progress.healthRank,
+            TrainingAbility.Defense => progress.defenseRank,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(ability))
+        };
+
+        public static bool CanTrain(CampaignProgress progress, TrainingAbility ability) =>
+            !progress.HasDispatch && TrainingRank(progress, ability) < TrainingCap(ability) &&
+            progress.experience >= GrowthCost(TrainingRank(progress, ability));
         public static int PackCost(int capacity) => Economy.packExpansionCost + (capacity - ExpeditionLoadout.InitialCapacity) * Economy.packExpansionCostPerSlot;
 
         private static (int Common, int Uncommon) CraftOdds(bool extra)
@@ -202,21 +228,28 @@ namespace Dandelion.Campaign
             return true;
         }
 
-        public static bool Train(CampaignProgress progress, bool attack)
+        public static bool Train(CampaignProgress progress, bool attack) =>
+            Train(progress, attack ? TrainingAbility.Attack : TrainingAbility.Health);
+
+        // 據點按下升級後檢查等級與 XP，再更新角色存檔。CampaignProgress.PrepareLoadout 會帶入下一趟出勤。
+        public static bool Train(CampaignProgress progress, TrainingAbility ability)
         {
-            int rank = attack ? progress.attackRank : progress.healthRank;
-            if (progress.HasDispatch || rank >= TrainingCap(attack) || progress.experience < GrowthCost(rank))
+            if (!CanTrain(progress, ability))
                 return false;
-            progress.experience -= GrowthCost(rank);
-            if (attack) progress.attackRank++;
-            else progress.healthRank++;
+            progress.experience -= GrowthCost(TrainingRank(progress, ability));
+            switch (ability)
+            {
+                case TrainingAbility.Attack: progress.attackRank++; break;
+                case TrainingAbility.Health: progress.healthRank++; break;
+                case TrainingAbility.Defense: progress.defenseRank++; break;
+            }
             return true;
         }
 
         public static bool Expand(CampaignProgress progress)
         {
             int cost = PackCost(progress.packCapacity);
-            if (progress.HasDispatch || progress.packCapacity >= 12 || progress.cloth < cost)
+            if (progress.HasDispatch || progress.packCapacity >= ExpeditionLoadout.MaximumCapacity || progress.cloth < cost)
                 return false;
             progress.cloth -= cost;
             progress.packCapacity++;
@@ -296,15 +329,29 @@ namespace Dandelion.Campaign
             foreach (Gear gear in state.loadout.AllGear())
                 if (shown.Add(gear.id))
                     yield return (CargoStack.ForGear(gear), DispatchLossOutcome.Lost);
+            foreach (CargoStack stack in state.loadout.pack)
+                if (stack.gear == null)
+                    yield return (stack, DispatchLossOutcome.Lost);
+            if (state.loadout.trapPocket != null)
+                yield return (state.loadout.trapPocket, DispatchLossOutcome.Lost);
+            if (state.loadout.supplyPocket != null)
+                yield return (state.loadout.supplyPocket, DispatchLossOutcome.Lost);
             foreach (FloorProgress floor in state.floors)
             {
                 if (floor.groundCargo == null)
                     continue;
                 foreach (GroundCargo cargo in floor.groundCargo)
-                    if (cargo.stack?.gear is Gear gear && shown.Add(gear.id))
+                    if (cargo.stack != null && (cargo.stack.gear == null ? cargo.wasCarried : shown.Add(cargo.stack.gear.id)))
                         yield return (cargo.stack, DispatchLossOutcome.Lost);
             }
         }
+
+        public static string DispatchLossLabel(DispatchLossOutcome outcome) => outcome switch
+        {
+            DispatchLossOutcome.Retained => GameText.Get("abandon.retained", "Kept by the retained slot"),
+            DispatchLossOutcome.Insured => GameText.Get("abandon.insured", "Recovered by insurance"),
+            _ => GameText.Get("abandon.lost", "Will be lost")
+        };
 
         public static void Settle(CampaignProgress progress, ExpeditionState state)
         {
@@ -349,7 +396,7 @@ namespace Dandelion.Campaign
                     DepositMaterial(progress, retained, receipt);
                 foreach (var loss in DispatchLosses(progress, state))
                 {
-                    if (loss.Outcome == DispatchLossOutcome.Retained)
+                    if (loss.Outcome == DispatchLossOutcome.Retained || loss.Item.gear == null)
                         continue;
                     Gear gear = loss.Item.gear;
                     if (loss.Outcome == DispatchLossOutcome.Insured)

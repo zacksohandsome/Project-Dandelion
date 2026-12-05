@@ -85,6 +85,11 @@ namespace Dandelion.Campaign
                 return;
             var rect = (RectTransform)draftPackList.transform;
             rect.anchorMax = new Vector2(rightEdge, rect.anchorMax.y);
+            if (warehouseDetailsScroll != null)
+            {
+                var description = (RectTransform)warehouseDetailsScroll.transform;
+                description.anchorMax = new Vector2(rightEdge, description.anchorMax.y);
+            }
         }
 
         private void RenderAttackPreview()
@@ -103,38 +108,8 @@ namespace Dandelion.Campaign
             if (page != Page.Departure && departureItems != null) departureItems.Hide();
             if (attackPreview != null) attackPreview.gameObject.SetActive(false);
             if (warehouseAttackDirection != null) warehouseAttackDirection.gameObject.SetActive(false);
-            if (page is not (Page.Expansion or Page.Pockets) && expansionCosts != null)
+            if (page is not (Page.Training or Page.Expansion) && expansionCosts != null)
                 expansionCosts.Hide();
-        }
-
-        private void PresentExpansionCosts(bool pockets)
-        {
-            if (expansionCosts == null)
-                return;
-            ItemCatalog catalog = ItemCatalog.Current;
-            var rows = new List<ItemListView.Entry>();
-            void Add(CargoKind kind, int quantity, int price, string action)
-            {
-                string cost = CargoStack.MaterialName(kind) + $" ×{quantity}";
-                if (price > 0)
-                    cost += GameText.Get("training.zennCost", " + {0} Zenn", price);
-                rows.Add(new ItemListView.Entry(cost, action, catalog.Icon(kind)));
-            }
-            if (pockets)
-            {
-                if (!progress.trapPocketUnlocked) Add(CargoKind.Parts, CampaignRules.TrapPocketParts, CampaignRules.PocketCredits,
-                    GameText.Get("training.unlockTrap", "Unlock trap pocket"));
-                if (!progress.supplyPocketUnlocked) Add(CargoKind.Cloth, CampaignRules.SupplyPocketCloth, CampaignRules.PocketCredits,
-                    GameText.Get("training.unlockSupply", "Unlock supply pocket"));
-            }
-            else
-            {
-                if (progress.packCapacity < 12) Add(CargoKind.Cloth, CampaignRules.PackCost(progress.packCapacity), 0,
-                    GameText.Get("training.packShort", "Expand backpack"));
-                if (!progress.retainUnlocked) Add(CargoKind.Cloth, CampaignRules.RetainCloth, CampaignRules.RetainCredits,
-                    GameText.Get("training.unlockRetained", "Unlock retained slot"));
-            }
-            expansionCosts.Show(GameText.Get("training.costs", "Slot requirements"), rows, -1, null, false);
         }
     }
 }

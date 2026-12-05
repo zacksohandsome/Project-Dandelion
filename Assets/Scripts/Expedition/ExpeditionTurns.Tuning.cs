@@ -58,13 +58,12 @@ namespace Dandelion.Expedition
 
         public int EnemyEvasion(EnemyProgress enemy)
         {
-            int baseChance = enemy.kind == EnemyKind.Shawarma ? 40 : 0;
-            int configured = Tuned ? tuning.ForEnemy(enemy.kind)?.evasion ?? baseChance : baseChance;
-            return Mathf.Clamp(Mathf.Clamp(configured, 0, 50) +
+            int configured = Tuned ? tuning.BaseEnemyEvasion(enemy.kind) : ExpeditionTuning.DefaultEnemyEvasion(enemy.kind);
+            return Mathf.Clamp(configured +
                 ExpeditionStatus.Modifier(enemy.statuses, StatusKind.EvasionUp, StatusKind.EvasionDown), 0, 100);
         }
 
-        public int EnemyDefense(EnemyProgress enemy) => Tuned ? Mathf.Max(0, tuning.ForEnemy(enemy.kind)?.defense ?? 0) : 0;
+        public int EnemyDefense(EnemyProgress enemy) => Tuned ? tuning.BaseEnemyDefense(enemy.kind) : 0;
 
         public EnemyProgress VisibleEnemyAt(Vector2Int cell)
         {

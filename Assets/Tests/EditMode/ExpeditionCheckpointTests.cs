@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Threading.Tasks;
 using Dandelion.Expedition;
 using Dandelion.Prototype;
 using NUnit.Framework;
@@ -30,6 +32,56 @@ namespace Dandelion.Tests
             foreach (string file in Directory.EnumerateFiles(path))
                 File.Delete(file);
             Directory.Delete(path);
+        }
+
+        [Test]
+        public void FieldActionButtonsStayVisibleWhileAMoveSaves()
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/ExpeditionTrial.unity");
+            try
+            {
+                ExpeditionController controller = scene.GetRootGameObjects()
+                    .SelectMany(root => root.GetComponentsInChildren<ExpeditionController>(true)).Single();
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                Type type = typeof(ExpeditionController);
+                var boards = (ExpeditionBoard[])type.GetField("boards", flags).GetValue(controller);
+                var attack = (AttackPattern)type.GetField("attack", flags).GetValue(controller);
+                foreach (ExpeditionBoard board in boards)
+                    board.RememberSpawnCells();
+                var turns = new ExpeditionTurns(boards, attack, 0);
+                turns.Start(0, ExpeditionDifficulty.Standard, 1749);
+                type.GetField("turns", flags).SetValue(controller, turns);
+                var buttons = (Component[])type.GetField("fieldButtons", flags).GetValue(controller);
+                var primaryActions = new[] { buttons[1], buttons[2], buttons[4] };
+                MethodInfo refresh = type.GetMethod("RefreshMouseControls", flags);
+                PropertyInfo ready = type.GetProperty("FieldReady", flags);
+
+                refresh.Invoke(controller, null);
+                Assert.That(primaryActions.All(button => button.gameObject.activeSelf), Is.True);
+
+                var save = new TaskCompletionSource<bool>();
+                type.GetField("pendingSave", flags).SetValue(controller, true);
+                type.GetField("savingTurn", flags).SetValue(controller, save.Task);
+                refresh.Invoke(controller, null);
+                Assert.That(primaryActions.All(button => button.gameObject.activeSelf), Is.True);
+                Assert.That(ready.GetValue(controller), Is.False);
+
+                save.SetResult(true);
+                type.GetField("savingTurn", flags).SetValue(controller, null);
+                type.GetField("pendingSave", flags).SetValue(controller, false);
+                type.GetField("feedbackBoard", flags).SetValue(controller, turns.Board);
+                refresh.Invoke(controller, null);
+                Assert.That(primaryActions.All(button => button.gameObject.activeSelf), Is.True);
+                Assert.That(ready.GetValue(controller), Is.False);
+
+                type.GetField("feedbackBoard", flags).SetValue(controller, null);
+                refresh.Invoke(controller, null);
+                Assert.That(ready.GetValue(controller), Is.True);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
         }
 
         [Test]

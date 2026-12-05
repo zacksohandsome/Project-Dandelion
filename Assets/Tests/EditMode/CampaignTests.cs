@@ -74,6 +74,75 @@ namespace Dandelion.Tests
         }
 
         [Test]
+        public void CollectionSavesAcquisitionsAndDefeatsOnlyWithCompletedTurns()
+        {
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            var sample = new ExpeditionItemChange(ResearchFormula.EchoCandy, 1);
+            var supplies = new ExpeditionItemChange(CargoKind.DullingPowder, 2);
+            run.turn = 1;
+            run.recentEvents.Add(new ExpeditionEvent { turn = 1, item = sample });
+            run.recentEvents.Add(new ExpeditionEvent { turn = 1, item = supplies });
+            run.defeatedKinds |= 1UL << (int)EnemyKind.JokeVendor;
+            using (LockProfile())
+                Assert.That(adapter.Save(run), Is.False);
+            Assert.That(Read().collection.Has(sample), Is.False);
+            Assert.That(Read().collection.Has(EnemyKind.JokeVendor), Is.False);
+
+            Assert.That(adapter.Save(run), Is.True);
+            Assert.That(adapter.Save(run), Is.True);
+            run.turn++;
+            run.result = ExpeditionResult.Defeated;
+            run.health = 0;
+            Assert.That(adapter.Save(run), Is.True);
+            CampaignProgress progress = Read();
+            Assert.That(progress.collection.Has(sample), Is.True);
+            Assert.That(progress.collection.Has(supplies), Is.True);
+            Assert.That(progress.collection.Has(EnemyKind.JokeVendor), Is.True);
+            Assert.That(progress.collection.Has(EnemyKind.FreezerKing), Is.False);
+
+            Assert.That(store.StartNew(4730, true), Is.EqualTo(CampaignChange.Applied));
+            Assert.That(Read().collection.Has(sample), Is.False);
+            Assert.That(Read().collection.Has(EnemyKind.JokeVendor), Is.False);
+        }
+
+        [Test]
+        public void CollectionMigratesExistingStockAndKeepsBoughtSuppliesAfterSale()
+        {
+            CampaignProgress legacy = Read();
+            legacy.collection = null;
+            legacy.heatCloth = 2;
+            File.WriteAllText(Path.Combine(folder, "campaign.json"), UnityEngine.JsonUtility.ToJson(legacy));
+            var material = new ExpeditionItemChange(CargoKind.HeatCloth, 1);
+            Assert.That(Read().collection.Has(material), Is.True);
+
+            const CargoKind kind = CargoKind.RecoveryPotion;
+            Change(progress => CampaignSupplyStorage.Buy(progress, kind, 1, false));
+            Change(progress => CampaignSupplyStorage.Trade(progress, kind, 1, false, false));
+            Assert.That(Read().collection.Has(new ExpeditionItemChange(kind, 1)), Is.True);
+        }
+
+        [Test]
+        public void DefenseTrainingPersistsAndAppliesToDispatchAtFiveRanks()
+        {
+            Assert.That(Read().defenseRank, Is.Zero);
+            Assert.That(CampaignRules.Train(Read(), TrainingAbility.Defense), Is.False);
+            int cost = Enumerable.Range(0, 5).Sum(CampaignRules.GrowthCost);
+            Change(progress => { progress.experience = cost + 100; return true; });
+            int initialDefense = Read().PrepareLoadout().Defense;
+            for (int rank = 0; rank < 5; rank++)
+                Change(progress => CampaignRules.Train(progress, TrainingAbility.Defense));
+
+            CampaignProgress trained = Read();
+            Assert.That(trained.defenseRank, Is.EqualTo(5));
+            Assert.That(trained.experience, Is.EqualTo(100));
+            Assert.That(CampaignRules.Train(trained, TrainingAbility.Defense), Is.False);
+            Assert.That(trained.attackRank, Is.Zero);
+            Assert.That(trained.healthRank, Is.Zero);
+            ExpeditionState run = Depart(out _);
+            Assert.That(run.Defense, Is.EqualTo(initialDefense + 5 * CampaignRules.TrainingGain(TrainingAbility.Defense)));
+        }
+
+        [Test]
         public void SuccessfulEvacuationKeepsUnusedSuppliesAndReclaimsTheResearchSample()
         {
             Change(progress =>

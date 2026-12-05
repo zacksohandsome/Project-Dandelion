@@ -3903,6 +3903,294 @@ MonoBehaviour:
     m_Localized: "Keep these display settings? Restoring in {0}s."
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906490
+    m_Localized: "{0}\n{1} · {2} · {3}\nATK {4} \u00b7 DEF {5} \u00b7 HP +{6}\nValue {7}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906491
+    m_Localized: "When you press Equip, your equipped {0} will move to the retained slot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906492
+    m_Localized: "When you press Equip, your equipped {0} will move to the backpack."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906493
+    m_Localized: "When you press Equip, your equipped {0} will return to the warehouse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906494
+    m_Localized: "Available XP: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906495
+    m_Localized: "Max health"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906496
+    m_Localized: "{0}  ·  Lv. {1}/{2}  ·  total +{3}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906497
+    m_Localized: "Next +{0}  ·  {1} XP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906498
+    m_Localized: "Upgrade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906499
+    m_Localized: "Training upgraded."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906500
+    m_Localized: "Backpack  ·  {0}/{1} slots"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906501
+    m_Localized: "Backpack  ·  {0} → {1} slots (max {2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906502
+    m_Localized: "Backpack and retained slot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906503
+    m_Localized: "Expand"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906504
+    m_Localized: "Retained slot  ·  keeps one stack or piece of gear on defeat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906505
+    m_Localized: "Field pockets"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906506
+    m_Localized: "Trap pocket  ·  one stack of clip traps, filled first on pickup"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906507
+    m_Localized: "Supply pocket  ·  one stack of powder, potions or other field consumables, filled first on pickup"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906508
+    m_Localized: "Zenn {0}/{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906509
+    m_Localized: "Unlock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906510
+    m_Localized: "{0} {1}/{2} owned/required"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906511
+    m_Localized: "At maximum"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906512
+    m_Localized: "Continue game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906513
+    m_Localized: "Quit game"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906514
+    m_Localized: "Replay entry test"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906515
+    m_Localized: "Start entry test"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906516
+    m_Localized: "Please pass the entry test first."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906517
+    m_Localized: "Menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906518
+    m_Localized: "Quit the game? Your saved progress will be available when you return."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906519
+    m_Localized: "Attack"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906520
+    m_Localized: "Defense"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906521
+    m_Localized: "Return to depot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906522
+    m_Localized: "The dispatch could not be settled. Try again or cancel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906523
+    m_Localized: "The turn could not be saved. Retry the save or cancel to keep playing."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906524
+    m_Localized: "Waiting for the current turn to finish saving."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906525
+    m_Localized: "Return to the depot? Start the entry test again from the depot."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906526
+    m_Localized: "Quit the game? The entry test will start from the beginning next time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906527
+    m_Localized: "Quit the game? Continue from the last completed turn next time."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906528
+    m_Localized: "Return to the depot?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906529
+    m_Localized: "Returning ends the current dispatch as a defeat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906530
+    m_Localized: "Collection"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906531
+    m_Localized: "Items"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906532
+    m_Localized: "Enemies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906533
+    m_Localized: "Previous district"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906534
+    m_Localized: "Next district"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906535
+    m_Localized: "{0} · {1}/{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906536
+    m_Localized: "Select a discovered item to read its entry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906537
+    m_Localized: "ATK {0}   DEF {1}   HP +{2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906538
+    m_Localized: "Counterfeit recovery potion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906539
+    m_Localized: "Research samples"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906540
+    m_Localized: "Consumables"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906541
+    m_Localized: "All districts"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906542
+    m_Localized: "HP {0}   DEF {1}   EVA {2}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906543
+    m_Localized: "Undiscovered"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906544
+    m_Localized: "A counterfeit bottle with a convincing label. Check the effects before using another one."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906545
+    m_Localized: "Stocktake counts two pairs of legs. Payroll still refuses to approve two shifts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906546
+    m_Localized: "It gives one warning before charging. The painted line is its only paperwork."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906547
+    m_Localized: "The skewer is still on the rack. The rest dodged the inventory scanner."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906548
+    m_Localized: "File it under oversized returns. The shelves are the only staff who can make it wait."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906549
+    m_Localized: "Occupies four floor tiles and insists the narrow aisle was built incorrectly."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906550
+    m_Localized: "Follow the repair beam to its patient. Staff are still waiting for their turn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906551
+    m_Localized: "It reverses the belt to clear a blockage. This often returns the blockage to the person who reported it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906552
+    m_Localized: "Life jackets are for fitting only. Do not chase it across ice. It has the fastest route off shift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906553
+    m_Localized: "Jokes are free. Floor frost is normal. Refund requests will be printed as the next joke."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906554
+    m_Localized: "The pudding wears a cape. Watch which freezer door it faces before opening a service ticket."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906555
+    m_Localized: "If the arrows disagree with your feet, ask a wall for a second opinion."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906556
+    m_Localized: "It poses beautifully during inspections. Count it before the shelf blocks your view."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906557
+    m_Localized: "The label already has your employee number. A hand offers a pen. Signing is optional. Stepping back is recommended."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906558
+    m_Localized: "Every decoy has the same seal. The cabinet calls this a buy-one-return-two offer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906559
+    m_Localized: "Save failed. R retry this checkpoint  •  Q menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906560
+    m_Localized: "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Q menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906561
+    m_Localized: "Back to menu"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

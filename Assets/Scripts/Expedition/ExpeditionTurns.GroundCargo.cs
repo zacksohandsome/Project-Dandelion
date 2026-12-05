@@ -97,7 +97,7 @@ namespace Dandelion.Expedition
         private bool DropAvailableCargo(ExpeditionLoadout loadout, FieldCargoSlot source, int index)
         {
             var previouslyEquipped = new HashSet<string>(EquippedGear().Select(item => item.id));
-            var ground = new GroundCargo { cell = State.player };
+            var ground = new GroundCargo { cell = State.player, wasCarried = true };
             if (source == FieldCargoSlot.TrialDrink)
             {
                 ground.isFormula = true;
@@ -213,7 +213,7 @@ namespace Dandelion.Expedition
             if (packed < item.amount && replacement is { } slot)
             {
                 CargoStack removed = TakeCargo(loadout, slot.Slot, slot.Index);
-                GroundItems.Add(new GroundCargo { cell = State.player, stack = removed });
+                GroundItems.Add(new GroundCargo { cell = State.player, stack = removed, wasCarried = true });
                 if (gear != null)
                 {
                     loadout.AddGear(gear);

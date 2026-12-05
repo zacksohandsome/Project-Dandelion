@@ -69,7 +69,7 @@ namespace Dandelion.Campaign
             current = current switch
             {
                 Page.WorkshopBlueprints or Page.WorkshopSupplies or Page.WorkshopUpgrade => Page.Workshop,
-                Page.Pockets or Page.Expansion => Page.Training,
+                Page.Expansion => Page.Training,
                 Page.Service => servicePage,
                 Page.Warehouse when servicePage == Page.Departure => Page.Departure,
                 Page.AttackPreview => Page.Departure,

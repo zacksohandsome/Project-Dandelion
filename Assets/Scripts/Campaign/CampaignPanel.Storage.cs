@@ -12,6 +12,8 @@ namespace Dandelion.Campaign
         [SerializeField] private ItemListView draftPackList;
         [SerializeField] private Button[] equippedButtons;
         [SerializeField] private Image[] equippedIcons;
+        [SerializeField] private ScrollRect warehouseDetailsScroll;
+        [SerializeField] private Text warehouseDetailsText;
         private enum InventorySource { Warehouse, Backpack, Equipped, TrapPocket, SupplyPocket, Retained }
 
         private static readonly (InventorySource Source, FieldCargoSlot Slot, string Label)[] PocketRows =
@@ -54,6 +56,8 @@ namespace Dandelion.Campaign
 
         private void RefreshStorageSurfaces()
         {
+            if (warehouseDetailsScroll != null)
+                warehouseDetailsScroll.gameObject.SetActive(false);
             if (draftPackList == null)
                 return;
             bool shown = page == Page.Warehouse && progress != null;
@@ -69,6 +73,18 @@ namespace Dandelion.Campaign
             }
             foreach (Button button in equippedButtons)
                 button.gameObject.SetActive(shown);
+        }
+
+        private bool ShowWarehouseDetails(string summary)
+        {
+            if (page != Page.Warehouse || warehouseDetailsScroll == null || warehouseDetailsText == null)
+                return false;
+            warehouseDetailsText.text = GameText.Ui(summary);
+            warehouseDetailsScroll.gameObject.SetActive(true);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(warehouseDetailsScroll.content);
+            warehouseDetailsScroll.StopMovement();
+            warehouseDetailsScroll.verticalNormalizedPosition = 1f;
+            return true;
         }
 
         private void RenderStorage()
@@ -134,7 +150,8 @@ namespace Dandelion.Campaign
             if (chosen.GearId != null)
                 RenderStorageGear(chosen, progress.FindGear(chosen.GearId));
             else if (chosen.IsMaterial)
-                Show("Warehouse", CargoStack.MaterialName(chosen.Cargo.Value) + " ×" + StoredQuantity(chosen.Cargo.Value), Back());
+                Show("Warehouse", CargoStack.MaterialName(chosen.Cargo.Value) + " ×" + StoredQuantity(chosen.Cargo.Value) +
+                    "\n\n" + ItemCatalog.Description(chosen.Cargo.Value), Back());
             else
                 RenderStorageSupply(chosen);
         }
@@ -192,7 +209,7 @@ namespace Dandelion.Campaign
         {
             const string saved = "Loadout updated.";
             bool room = progress.DraftPackUsed < progress.packCapacity;
-            string info = gear.Label + " · " + GearPlacement(gear);
+            string info = GearDetails(gear, includeWarehousePosition: false);
             if (entry.Source == InventorySource.Equipped)
             {
                 if (!room)
@@ -213,9 +230,10 @@ namespace Dandelion.Campaign
             Gear prior = progress.FindGear(CampaignRules.EquippedId(progress, gear.Slot));
             if (prior != null)
                 info += "\n" + (fromRetained
-                    ? GameText.Get("warehouse.swapRetained", "{0} goes to the retained slot.", prior.Name)
-                    : GameText.Get(fromPack ? "warehouse.swapPack" : "warehouse.swapStock",
-                        fromPack ? "{0} goes to the backpack." : "{0} goes to the warehouse.", prior.Name));
+                    ? GameText.Get("warehouse.equipSwapRetained", "When you press Equip, your equipped {0} will move to the retained slot.", prior.Label)
+                    : GameText.Get(fromPack ? "warehouse.equipSwapPack" : "warehouse.equipSwapStock",
+                        fromPack ? "When you press Equip, your equipped {0} will move to the backpack."
+                            : "When you press Equip, your equipped {0} will return to the warehouse.", prior.Label));
             var actions = new List<Command>
             {
                 new(GameText.Get(fromPack ? "warehouse.unpackGear" : "warehouse.packGear",
@@ -241,7 +259,7 @@ namespace Dandelion.Campaign
             if (TryGetPocket(entry.Source, out FieldCargoSlot slot, out string pocketLabel))
             {
                 CargoStack stack = CampaignSupplyStorage.Pocket(progress, slot);
-                Show("Warehouse", stack.Label + " · " + pocketLabel,
+                Show("Warehouse", stack.Label + " · " + pocketLabel + "\n\n" + ItemCatalog.Description(kind),
                     new Command(GameText.Get("warehouse.unpackGear", "Put back in warehouse"),
                         () => Apply(p => CampaignSupplyStorage.StorePocket(p, slot, kind), "Loadout updated.")), Back());
                 return;
@@ -276,7 +294,8 @@ namespace Dandelion.Campaign
                         dismantle ? "Parts recovered." : GameText.Get("warehouse.supplySold", "Supplies sold."), Page.Warehouse))));
             }
             actions.Add(Back());
-            Show("Warehouse", name + " ×" + stock + " · " + GameText.Get("warehouse.actionQuantity", "Selected quantity · {0}", amount),
+            Show("Warehouse", name + " ×" + stock + " · " + GameText.Get("warehouse.actionQuantity", "Selected quantity · {0}", amount) +
+                "\n\n" + ItemCatalog.Description(kind),
                 actions.ToArray());
         }
     }

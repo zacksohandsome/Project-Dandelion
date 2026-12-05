@@ -23,6 +23,8 @@ namespace Dandelion.Campaign
         public int springs;
         public int attackRank;
         public int healthRank;
+        public int defenseRank;
+        [SerializeReference] public CampaignCollection collection;
         public int packCapacity = ExpeditionLoadout.InitialCapacity;
         public bool retainUnlocked;
         public bool trapPocketUnlocked;
@@ -144,7 +146,8 @@ namespace Dandelion.Campaign
                 trapPocketUnlocked = trapPocketUnlocked,
                 supplyPocketUnlocked = supplyPocketUnlocked,
                 attackRank = attackRank,
-                healthRank = healthRank
+                healthRank = healthRank,
+                defenseRank = defenseRank
             };
             loadout.trapPocket = CopySupply(nextTrapPocket);
             loadout.supplyPocket = CopySupply(nextSupplyPocket);

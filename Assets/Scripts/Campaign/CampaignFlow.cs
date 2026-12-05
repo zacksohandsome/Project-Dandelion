@@ -29,6 +29,8 @@ namespace Dandelion.Campaign
 
         internal static string Depart(CampaignProgress progress, CargoDistrict district, ExpeditionDifficulty difficulty)
         {
+            if (!progress.orientationPassed)
+                return GameText.Get("dispatch.orientationRequired", "Please pass the entry test first.");
             string requirement = CampaignRules.DistrictRequirement(progress, district);
             if (requirement != null)
                 return requirement;

@@ -53,6 +53,7 @@ namespace Dandelion.Expedition
         public List<ActiveGearEffect> gearEffects = new();
         public List<ExpeditionStatus> statuses = new();
         public bool bossDefeated;
+        public ulong defeatedKinds;
         public bool bossToolTaken;
         public string destroyedBadgeId;
         public string dispatchId;
@@ -176,6 +177,7 @@ namespace Dandelion.Expedition
     {
         public Vector2Int cell;
         [SerializeReference] public CargoStack stack;
+        public bool wasCarried;
         public bool isFormula;
         public ResearchFormula formula;
 

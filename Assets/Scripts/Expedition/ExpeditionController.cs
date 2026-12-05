@@ -59,10 +59,33 @@ namespace Dandelion.Expedition
         private float nextMove;
         private bool acquiringDirection;
         private bool cargoOpen;
+        private bool campaignMenuOpen;
+        private bool campaignMenuAvailable;
         private bool AimingThrow => FieldConsumable.Cargo(aimAction).HasValue && FieldConsumable.IsAimed(aimAction);
         private Vector2Int AimedOffset => AimingThrow ? throwOffset : direction;
         private IEnumerable<ExpeditionBoard> AuthoredBoards => boards.Concat(districtBoards).Concat(districtVariants);
         private IEnumerable<ExpeditionBoard> AllBoards => AuthoredBoards.Concat(generatedBoards);
+
+        public bool MenuTurnBusy => savingTurn != null || feedbackBoard != null;
+        public bool MenuSaveFailed => pendingSave && !MenuTurnBusy;
+
+        public void EnableCampaignMenu() => campaignMenuAvailable = true;
+
+        public void SetCampaignMenuOpen(bool open)
+        {
+            campaignMenuOpen = open;
+            holdUntilReleased = true;
+            acquiringDirection = false;
+            mousePath.Clear();
+            if (!open && !inMenu && !MenuTurnBusy && !pendingSave)
+                Refresh();
+        }
+
+        public void RetryMenuSave()
+        {
+            if (MenuSaveFailed)
+                SaveTurn();
+        }
 
         public void PrepareDispatch(IExpeditionSave save, string id, ExpeditionLoadout loadout, int layout,
             ExpeditionDifficulty challenge, int seed, Action leave, CargoDistrict cargoDistrict = CargoDistrict.Trial,
@@ -176,7 +199,7 @@ namespace Dandelion.Expedition
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (!Application.isFocused || feedbackBoard != null || savingTurn != null)
+            if (campaignMenuOpen || !Application.isFocused || feedbackBoard != null || savingTurn != null)
                 return;
             if (ViewingSupplies)
                 RefreshSupplyHint();
@@ -190,7 +213,7 @@ namespace Dandelion.Expedition
             {
                 if (returnToDepot != null)
                 {
-                    if (keyboard.qKey.wasPressedThisFrame)
+                    if (!campaignMenuAvailable && keyboard.qKey.wasPressedThisFrame)
                         LeaveBoard();
                     return;
                 }
@@ -201,11 +224,11 @@ namespace Dandelion.Expedition
             {
                 if (keyboard.rKey.wasPressedThisFrame)
                     SaveTurn();
-                if (keyboard.qKey.wasPressedThisFrame)
+                if (!campaignMenuAvailable && keyboard.qKey.wasPressedThisFrame)
                     LeaveBoard();
                 return;
             }
-            if (keyboard.qKey.wasPressedThisFrame)
+            if (!campaignMenuAvailable && keyboard.qKey.wasPressedThisFrame)
             {
                 LeaveBoard();
                 return;
@@ -369,7 +392,7 @@ namespace Dandelion.Expedition
         private bool ApplyPlayerAction(ExpeditionAction action, Vector2Int offset = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1,
             (FieldCargoSlot Slot, int Index)? replacement = null)
         {
-            if (pendingSave || inMenu || feedbackBoard != null)
+            if (campaignMenuOpen || pendingSave || inMenu || feedbackBoard != null)
                 return false;
             ExpeditionBoard previousBoard = turns.Board;
             if (!turns.Act(action, offset, interaction, pickupIndex, replacement))
@@ -426,7 +449,9 @@ namespace Dandelion.Expedition
             if (evacuationPanel != null)
                 evacuationPanel.Hide();
             SetHistoryItemIcon(null);
-            guidance.text = GameText.Ui("Save failed. R retry this checkpoint  •  Q return to the last saved turn");
+            guidance.text = campaignMenuAvailable
+                ? GameText.Get("fieldMenu.retryHint", "Save failed. R retry this checkpoint  •  Q menu")
+                : GameText.Ui("Save failed. R retry this checkpoint  •  Q return to the last saved turn");
             history.text = GameText.Ui("The last completed save is still available.");
             RefreshMouseControls();
         }
@@ -619,9 +644,9 @@ namespace Dandelion.Expedition
             else
                 status.text = GameText.Get("field.status", "{0}  •  F{1}  •  HP {2}/{3}  •  {4} vouchers  •  Turn {5}",
                     CargoDistricts.Name(state.district), state.floor + 1, state.health, state.HealthLimit, state.vouchers, state.turn);
-            guidance.text = aimed ? AimGuidance() : GameText.Ui(
-                state.loadout == null ? "WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu" :
-                "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Q depot");
+            guidance.text = aimed ? AimGuidance() : state.loadout == null
+                ? GameText.Ui("WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu")
+                : GameText.Get("fieldMenu.controls", "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Q menu");
             RefreshFieldStatus();
             RefreshMouseControls();
             history.text = state.result switch

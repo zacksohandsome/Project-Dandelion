@@ -11,6 +11,7 @@ namespace Dandelion.Campaign
         [SerializeField] private PrototypeRoom exam;
         [SerializeField] private Button continueButton;
         [SerializeField] private Text outcome;
+        [SerializeField] private CampaignFieldMenu fieldMenu;
 
         private CampaignFlow.OrientationVisit visit;
 
@@ -21,6 +22,8 @@ namespace Dandelion.Campaign
                 return;
             continueButton.onClick.AddListener(ReturnToDepot);
             exam.Finished += ShowResult;
+            if (fieldMenu != null)
+                fieldMenu.Configure(visit.ProfileId, exam.SetMenuOpen);
             RefreshText();
         }
 
@@ -32,12 +35,12 @@ namespace Dandelion.Campaign
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (visit == null || keyboard == null || !Application.isFocused)
+            if (visit == null || keyboard == null || !Application.isFocused || (fieldMenu != null && fieldMenu.IsOpen))
                 return;
             if (keyboard.enterKey.wasPressedThisFrame && continueButton.gameObject.activeInHierarchy)
                 ReturnToDepot();
-            else if (keyboard.qKey.wasPressedThisFrame)
-                SceneManager.LoadScene(visit.Review ? CampaignFlow.DepotScene : CampaignFlow.TitleScene);
+            else if (fieldMenu == null && keyboard.qKey.wasPressedThisFrame)
+                SceneManager.LoadScene(CampaignFlow.DepotScene);
         }
 
         private void ShowResult(RoomResult result) => continueButton.gameObject.SetActive(result == RoomResult.Escaped);

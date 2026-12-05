@@ -123,7 +123,7 @@ namespace Dandelion.Campaign
         private void ApplyPageDetailsLayout()
         {
             var rect = details.rectTransform;
-            bool split = page == Page.Departure && districtPreview != null || page is Page.Expansion or Page.Pockets && expansionCosts != null;
+            bool split = page == Page.Departure && districtPreview != null;
             rect.anchorMax = new Vector2(split ? .56f : 1f, 1f);
             if (page == Page.Shop && shopTotalPrice != null)
                 rect.offsetMin = new Vector2(rect.offsetMin.x, 170f);

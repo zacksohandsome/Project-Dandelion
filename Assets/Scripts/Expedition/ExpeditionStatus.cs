@@ -36,6 +36,12 @@ namespace Dandelion.Expedition
         public StatusKind kind;
         [Range(0, 100)] public int percent;
         public bool immune;
+
+        public bool HasEffect => immune || percent > 0;
+
+        public string Description => immune
+            ? GameText.Get("status.detailImmune", "{0} · immune", ExpeditionStatus.NameOf(kind))
+            : GameText.Get("status.detailResistance", "{0} · {1}% resistance", ExpeditionStatus.NameOf(kind), percent);
     }
 
     [Serializable]

@@ -19,6 +19,15 @@ namespace Dandelion.Expedition
             new() { kind = EnemyKind.TestRobot }
         };
         public EnemyTuning ForEnemy(EnemyKind kind) => Array.Find(enemies, entry => entry != null && entry.kind == kind);
+
+        public int BaseEnemyHealth(EnemyKind kind) => ForEnemy(kind)?.health is int health && health > 0
+            ? health : ExpeditionBoard.Health(kind);
+
+        public int BaseEnemyDefense(EnemyKind kind) => Mathf.Max(0, ForEnemy(kind)?.defense ?? 0);
+
+        public int BaseEnemyEvasion(EnemyKind kind) => Mathf.Clamp(ForEnemy(kind)?.evasion ?? DefaultEnemyEvasion(kind), 0, 50);
+
+        public static int DefaultEnemyEvasion(EnemyKind kind) => kind == EnemyKind.Shawarma ? 40 : 0;
     }
 
     [Serializable]

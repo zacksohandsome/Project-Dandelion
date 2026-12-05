@@ -3848,6 +3848,294 @@ MonoBehaviour:
     m_Key: settings.countdown
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906490
+    m_Key: gear.statsDetails
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906491
+    m_Key: warehouse.equipSwapRetained
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906492
+    m_Key: warehouse.equipSwapPack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906493
+    m_Key: warehouse.equipSwapStock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906494
+    m_Key: training.availableXp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906495
+    m_Key: training.healthName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906496
+    m_Key: training.abilityRank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906497
+    m_Key: training.nextRank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906498
+    m_Key: training.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906499
+    m_Key: Training upgraded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906500
+    m_Key: training.packCurrent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906501
+    m_Key: training.packNext
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906502
+    m_Key: training.packSection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906503
+    m_Key: training.expand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906504
+    m_Key: training.retainedName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906505
+    m_Key: training.pocketSection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906506
+    m_Key: training.trapName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906507
+    m_Key: training.supplyName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906508
+    m_Key: training.ownedZenn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906509
+    m_Key: training.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906510
+    m_Key: training.ownedMaterial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906511
+    m_Key: training.atCap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906512
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906513
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906514
+    m_Key: orientation.replay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906515
+    m_Key: orientation.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906516
+    m_Key: dispatch.orientationRequired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906517
+    m_Key: menu.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906518
+    m_Key: menu.quitPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906519
+    m_Key: training.attackName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906520
+    m_Key: training.defenseName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906521
+    m_Key: fieldMenu.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906522
+    m_Key: fieldMenu.abandonFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906523
+    m_Key: fieldMenu.saveFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906524
+    m_Key: fieldMenu.waitSave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906525
+    m_Key: fieldMenu.tutorialReturn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906526
+    m_Key: fieldMenu.tutorialQuit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906527
+    m_Key: fieldMenu.expeditionQuit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906528
+    m_Key: fieldMenu.returnPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906529
+    m_Key: fieldMenu.abandonPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906530
+    m_Key: collection.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906531
+    m_Key: collection.items
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906532
+    m_Key: collection.enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906533
+    m_Key: collection.previousDistrict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906534
+    m_Key: collection.nextDistrict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906535
+    m_Key: collection.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906536
+    m_Key: collection.chooseItem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906537
+    m_Key: collection.gearStats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906538
+    m_Key: collection.counterfeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906539
+    m_Key: collection.samples
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906540
+    m_Key: collection.consumables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906541
+    m_Key: collection.allDistricts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906542
+    m_Key: collection.enemyStats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906543
+    m_Key: collection.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906544
+    m_Key: cargo.CounterfeitRecoveryPotion.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906545
+    m_Key: collection.enemy.Chicken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906546
+    m_Key: collection.enemy.PalletTug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906547
+    m_Key: collection.enemy.Shawarma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906548
+    m_Key: collection.enemy.GiantShawarma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906549
+    m_Key: collection.enemy.TestRobot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906550
+    m_Key: collection.enemy.RepairSpider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906551
+    m_Key: collection.enemy.SortingMainframe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906552
+    m_Key: collection.enemy.FittingSeal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906553
+    m_Key: collection.enemy.JokeVendor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906554
+    m_Key: collection.enemy.FreezerKing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906555
+    m_Key: collection.enemy.ReverseExitLight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906556
+    m_Key: collection.enemy.UncountedMannequin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906557
+    m_Key: collection.enemy.UnclaimedParcel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906558
+    m_Key: collection.enemy.SecondReturnCabinet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906559
+    m_Key: fieldMenu.retryHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906560
+    m_Key: fieldMenu.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906561
+    m_Key: collection.backToMenu
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

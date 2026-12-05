@@ -43,7 +43,9 @@ namespace Dandelion.Campaign
             CheckpointStatus status = ReadFile(current, out _, out string original);
             if ((status != CheckpointStatus.Missing && !replace) || (status == CheckpointStatus.Unreadable && original == null))
                 return CampaignChange.Unavailable;
-            return Write(CampaignProgress.New(seed), original) ? CampaignChange.Applied : CampaignChange.SaveFailed;
+            CampaignProgress progress = CampaignProgress.New(seed);
+            progress.collection = CampaignCollection.Recover(progress);
+            return Write(progress, original) ? CampaignChange.Applied : CampaignChange.SaveFailed;
         }
 
         public CampaignChange Update(string profileId, Func<CampaignProgress, bool> change)
@@ -52,6 +54,7 @@ namespace Dandelion.Campaign
                 return CampaignChange.SaveFailed;
             if (progress.profileId != profileId || !change(progress))
                 return CampaignChange.Unavailable;
+            progress.collection.RegisterInventory(progress);
             progress.revision++;
             return Write(progress, original) ? CampaignChange.Applied : CampaignChange.SaveFailed;
         }
@@ -120,6 +123,7 @@ namespace Dandelion.Campaign
                     return CheckpointStatus.Incompatible;
                 if (!candidate.IsValid())
                     return CheckpointStatus.Unreadable;
+                candidate.collection ??= CampaignCollection.Recover(candidate);
                 progress = candidate;
                 return CheckpointStatus.Ready;
             }

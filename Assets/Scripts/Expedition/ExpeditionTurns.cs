@@ -764,6 +764,7 @@ namespace Dandelion.Expedition
             Message = GameText.Get("field.enemyHurt", "{0} loses {1} HP.", Name(enemy.kind), damage);
             if (enemy.health > 0)
                 return;
+            State.defeatedKinds |= 1UL << (int)enemy.kind;
             enemy.warning.Clear();
             DropEnemyMaterials(enemy);
             int experience = IsBoss(enemy.kind) ? 3 : 1;

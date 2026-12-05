@@ -27,7 +27,7 @@ namespace Dandelion.Expedition
         private int shortcutEditSlot;
         private int shortcutEditChoice;
 
-        private bool FieldReady => !inMenu && !pendingSave && feedbackBoard == null &&
+        private bool FieldReady => !campaignMenuOpen && !inMenu && !pendingSave && feedbackBoard == null &&
             turns.State.result == ExpeditionResult.Exploring;
         private bool TrialMenuActive => inMenu && returnToDepot == null;
 
@@ -89,30 +89,26 @@ namespace Dandelion.Expedition
                 return;
             bool loaded = turns?.State?.loadout != null;
             bool playing = !inMenu && turns?.State != null && turns.State.result == ExpeditionResult.Exploring;
-            bool ready = playing && !pendingSave && !cargoOpen && map == null && fieldPanel == FieldPanel.None;
-            var interactions = ready ? turns.AvailableInteractions().ToArray() : System.Array.Empty<ExpeditionInteraction>();
-            bool sign = ready && turns.Board.SignAt(turns.State.player, turns.State.player, true) >= 0;
-            if (sign && interactions.Length == 0)
-                SetFieldButton(0, true, "mouse.read", "Read sign");
-            else if (!sign && interactions.Length == 1)
-            {
-                LabelButton(fieldButtons[0], InteractionVerb(new InteractionChoice(interactions[0], default, -1)));
-                fieldButtons[0].gameObject.SetActive(true);
-            }
-            else
-                SetFieldButton(0, interactions.Length > 0, "mouse.interact", "Interact [E]");
-            SetFieldButton(1, ready, "mouse.wait", "Wait");
-            SetFieldButton(2, ready, aimed ? "mouse.confirm" : "mouse.aim", aimed ? "Confirm" : "Aim [F]");
+            // 回合存檔與演出期間保留同一排操作。FieldReady 仍會擋下新操作，完成後才更新互動內容。
+            bool actionsVisible = playing && !cargoOpen && map == null && fieldPanel == FieldPanel.None;
+            if (!actionsVisible)
+                fieldButtons[0].gameObject.SetActive(false);
+            else if (FieldReady)
+                RefreshInteractionButton();
+            SetFieldButton(1, actionsVisible, "mouse.wait", "Wait");
+            SetFieldButton(2, actionsVisible, aimed ? "mouse.confirm" : "mouse.aim", aimed ? "Confirm" : "Aim [F]");
             SetFieldButton(3, playing && loaded && fieldPanel == FieldPanel.None && map == null, "mouse.pack", "Backpack [Tab]");
-            SetFieldButton(4, ready || map != null, map == null ? "mouse.map" : "mouse.close", map == null ? "Map [M]" : "Close");
-            SetFieldButton(5, playing || returnToDepot != null || (!inMenu && turns?.State != null), "mouse.leave", "Leave [Q]");
-            SetFieldButton(6, ready && loaded, "mouse.shortcuts", "Shortcuts");
+            SetFieldButton(4, actionsVisible || map != null, map == null ? "mouse.map" : "mouse.close", map == null ? "Map [M]" : "Close");
+            bool leaveVisible = campaignMenuAvailable ? !playing && !pendingSave && !inMenu :
+                playing || returnToDepot != null || (!inMenu && turns?.State != null);
+            SetFieldButton(5, leaveVisible, "mouse.leave", "Leave [Q]");
+            SetFieldButton(6, actionsVisible && loaded, "mouse.shortcuts", "Shortcuts");
             bool canRetry = pendingSave && savingTurn == null;
             SetFieldButton(7, canRetry || (inMenu && returnToDepot == null), canRetry ? "mouse.retry" : "mouse.start",
                 canRetry ? "Retry save" : "Start / continue");
             if (playerDetailsButton != null)
             {
-                playerDetailsButton.gameObject.SetActive(ready);
+                playerDetailsButton.gameObject.SetActive(actionsVisible);
                 LabelButton(playerDetailsButton, GameText.Get("status.playerButton", "Status [C]"));
             }
             if (TrialMenuActive)
@@ -125,9 +121,9 @@ namespace Dandelion.Expedition
             for (int i = 0; i < shortcutButtons.Length; i++)
             {
                 ExpeditionAction action = QuickActions[quickBindings[i]];
-                bool show = loaded && (ready || setting);
+                bool show = loaded && (actionsVisible || setting);
                 shortcutButtons[i].gameObject.SetActive(show);
-                if (!show)
+                if (!show || (!setting && !FieldReady))
                     continue;
                 int quantity = ShortcutCount(action);
                 LabelButton(shortcutButtons[i], $"{(setting && shortcutEditSlot == i ? "▸ " : "")}{i + 1} · x{quantity}");
@@ -153,6 +149,21 @@ namespace Dandelion.Expedition
             string cancel = fieldPanel == FieldPanel.PickupReplacement ? GameText.Get("field.cancelReplacement", "Keep what fits") :
                 fieldServiceDetails ? GameText.Get("service.back", "Back to service") : GameText.Get("mouse.close", "Close");
             LabelButton(dialogButtons[1], cancel);
+        }
+
+        private void RefreshInteractionButton()
+        {
+            var interactions = turns.AvailableInteractions().ToArray();
+            bool sign = turns.Board.SignAt(turns.State.player, turns.State.player, true) >= 0;
+            if (sign && interactions.Length == 0)
+                SetFieldButton(0, true, "mouse.read", "Read sign");
+            else if (!sign && interactions.Length == 1)
+            {
+                LabelButton(fieldButtons[0], InteractionVerb(new InteractionChoice(interactions[0], default, -1)));
+                fieldButtons[0].gameObject.SetActive(true);
+            }
+            else
+                SetFieldButton(0, interactions.Length > 0, "mouse.interact", "Interact [E]");
         }
 
         private void SetFieldButton(int index, bool visible, string key, string fallback)

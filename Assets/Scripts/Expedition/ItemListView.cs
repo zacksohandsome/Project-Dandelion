@@ -17,9 +17,11 @@ namespace Dandelion.Expedition
             public readonly bool RightNote;
             public readonly Color? TextColor;
             public readonly bool WrapLabel;
+            public readonly bool IsAction;
+            public readonly Action Activate;
 
             public Entry(string label, string note, Sprite icon, bool isSection = false, bool rightNote = false,
-                Color? textColor = null, bool wrapLabel = false)
+                Color? textColor = null, bool wrapLabel = false, bool isAction = false, Action activate = null)
             {
                 Label = label;
                 Note = note;
@@ -28,6 +30,8 @@ namespace Dandelion.Expedition
                 RightNote = rightNote;
                 TextColor = textColor;
                 WrapLabel = wrapLabel;
+                IsAction = isAction;
+                Activate = activate;
             }
         }
 

@@ -898,11 +898,8 @@ namespace Dandelion.Expedition
             return progress;
         }
 
-        private int MaxEnemyHealth(EnemyKind kind)
-        {
-            int configured = generatedTuning != null ? generatedTuning.ForEnemy(kind)?.health ?? 0 : 0;
-            return configured > 0 ? configured : Health(kind);
-        }
+        private int MaxEnemyHealth(EnemyKind kind) =>
+            generatedTuning != null ? generatedTuning.BaseEnemyHealth(kind) : Health(kind);
 
         public static int Health(EnemyKind kind) => kind switch
         {

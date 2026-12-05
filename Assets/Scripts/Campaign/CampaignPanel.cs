@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Dandelion.Expedition;
 using UnityEngine;
@@ -10,7 +11,7 @@ namespace Dandelion.Campaign
 {
     public sealed partial class CampaignPanel : MonoBehaviour
     {
-        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopUpgrade, Training, Pockets, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion, WorkshopSupplies, CharacterStatus }
+        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopUpgrade, Training, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion, WorkshopSupplies, CharacterStatus, Menu, Collection }
 
         [SerializeField] private bool title;
         [SerializeField] private Text facility;
@@ -164,7 +165,7 @@ namespace Dandelion.Campaign
         {
             if (facility != null)
                 facility.text = GameText.Ui("UNDERGROUND RETURNS CENTER");
-            ledger.text = progress == null ? "" : ledgerZenn == null
+            ledger.text = title || progress == null ? "" : ledgerZenn == null
                 ? GameText.Get("depot.ledgerSimple", "◈ {0} Zenn     ★ {1} XP", progress.credits, progress.experience)
                 : GameText.Get("depot.zennLedger", "{0} Zenn   ·   {1} XP", progress.credits, progress.experience);
             UpdateCharacterStatusSurfaces();
@@ -174,10 +175,19 @@ namespace Dandelion.Campaign
             RenderServiceBar();
             RenderWarehouseFilters();
             RefreshStorageSurfaces();
+            if (page != Page.Collection)
+                CloseCollection();
             if (craftedGear != null)
                 PresentCraftResult();
             if (page == Page.Confirm)
             {
+                if (confirmingQuit)
+                {
+                    Show(GameText.Get("menu.quit", "Quit game"), confirmationText,
+                        new Command("Cancel", () => Navigate(confirmFrom)),
+                        new Command(GameText.Get("menu.quit", "Quit game"), confirmation));
+                    return;
+                }
                 Show("Confirm", confirmationText, new Command("Confirm", confirmation), new Command("Cancel", () => Navigate(confirmFrom)));
                 return;
             }
@@ -204,9 +214,10 @@ namespace Dandelion.Campaign
                 case Page.WorkshopSupplies: RenderSupplyBlueprints(); break;
                 case Page.WorkshopUpgrade: RenderWorkshopUpgrade(); break;
                 case Page.Training: RenderTraining(); break;
-                case Page.Pockets: RenderPockets(); break;
                 case Page.AbandonConfirm: RenderAbandonConfirmation(); break;
                 case Page.Shop: RenderShop(); break;
+                case Page.Menu: RenderDepotMenu(); break;
+                case Page.Collection: RenderCollection(); break;
                 default: RenderDepot(); break;
             }
         }
@@ -221,19 +232,22 @@ namespace Dandelion.Campaign
                 CheckpointStatus.Missing => "Start a shift at the underground returns center.",
                 _ => "The campaign profile could not be read."
             };
+            var mainMenu = new List<Command>
+            {
+                new(GameText.Get("menu.continue", "Continue game"), Continue, status == CheckpointStatus.Ready),
+                new("New game", NewGame),
+                new(GameText.Get("settings.title", "Settings"), OpenSettings, settingsPanel != null),
+                new(GameText.Get("menu.quit", "Quit game"), ConfirmQuit)
+            };
             if (status is CheckpointStatus.Unreadable or CheckpointStatus.Incompatible &&
                 CampaignFlow.Store.ReadPrevious(out CampaignProgress previous) == CheckpointStatus.Ready)
             {
                 ExpeditionState active = previous.ActiveRun();
                 string recovery = active == null ? "Recover the previous depot profile?" :
                     GameText.Get("title.recover", "Recover floor {0}, turn {1}?", active.floor + 1, active.turn);
-                Show("PROJECT DANDELION", summary, new Command("Recover previous save", () => Confirm(recovery, Recover)),
-                    new Command("New game", NewGame));
-                return;
+                mainMenu.Add(new Command("Recover previous save", () => Confirm(recovery, Recover)));
             }
-            Show("PROJECT DANDELION", summary,
-                new Command("Continue", Continue, status == CheckpointStatus.Ready),
-                new Command("New game", NewGame));
+            Show("PROJECT DANDELION", summary, mainMenu.ToArray());
         }
 
         private void Recover()
@@ -302,7 +316,8 @@ namespace Dandelion.Campaign
             }
             string summary = string.IsNullOrEmpty(depotPreviewFooter)
                 ? GameText.Ui("The dispatcher can send you to the receiving floors.") : depotPreviewFooter;
-            var replay = new Command("Replay entry test", () => CampaignFlow.BeginOrientation(progress.profileId, true),
+            var replay = new Command(progress.orientationPassed ? GameText.Get("orientation.replay", "Replay entry test")
+                : GameText.Get("orientation.start", "Start entry test"), () => CampaignFlow.BeginOrientation(progress.profileId, progress.orientationPassed),
                 preview: "Practice movement, waiting, and using the drop plate to clear the exit.");
             var returnToTitle = new Command("Title", ToTitle, preview: "Return to the title screen.");
             if (HasServiceBar)
@@ -334,12 +349,7 @@ namespace Dandelion.Campaign
             {
                 CargoStack item = entry.Item;
                 Sprite icon = item.gear != null ? catalog.Icon(item.gear.kind) : catalog.Icon(item.kind);
-                string status = entry.Outcome switch
-                {
-                    DispatchLossOutcome.Retained => GameText.Get("abandon.retained", "Kept by the retained slot"),
-                    DispatchLossOutcome.Insured => GameText.Get("abandon.insured", "Recovered by insurance"),
-                    _ => GameText.Get("abandon.lost", "Will be lost")
-                };
+                string status = CampaignRules.DispatchLossLabel(entry.Outcome);
                 return new ItemListView.Entry(item.Label, status, icon);
             }).ToArray();
             itemList.Show(GameText.Get("abandon.items", "Dispatch items"), rows, -1, null, false);
@@ -358,7 +368,8 @@ namespace Dandelion.Campaign
             Show("Dispatcher", districtIntroText == null
                 ? $"{CargoDistricts.Name(district)} · {GameText.Ui(difficulty.ToString())}\n\n{DistrictIntroduction(district)}" : "",
                 new Command("Switch difficulty", () => { difficulty = (ExpeditionDifficulty)(((int)difficulty + 1) % 3); Render(); }),
-                new Command(GameText.Get("service.startDispatch", "Start dispatch"), Depart, CampaignRules.DistrictRequirement(progress, district) == null),
+                new Command(GameText.Get("service.startDispatch", "Start dispatch"), Depart,
+                    !progress.orientationPassed || CampaignRules.DistrictRequirement(progress, district) == null),
                 Back());
             ShowDistrictIntroduction();
         }
@@ -372,14 +383,15 @@ namespace Dandelion.Campaign
 
         private Gear Selected => progress.warehouse.Count > 0 ? progress.warehouse[selected] : null;
 
-        private string GearDetails(Gear gear)
+        private string GearDetails(Gear gear, bool includeWarehousePosition = true)
         {
             if (gear == null)
                 return GameText.Ui("The warehouse is empty.");
             string description = ItemCatalog.Description(gear.kind);
             string effects = ItemEffectText.Describe(gear);
-            return GameText.Get("gear.details", "{0}/{1}   {2}\n{3} · {4} · {5}\nATK {6}   •   DEF {7}   •   HP +{8}   •   Value {9}",
-                selected + 1, progress.warehouse.Count, gear.Label, GameText.Ui(gear.Slot.ToString()), GearPlacement(gear),
+            string position = includeWarehousePosition ? $"{selected + 1}/{progress.warehouse.Count}   " : "";
+            return position + GameText.Get("gear.statsDetails", "{0}\n{1} · {2} · {3}\nATK {4} · DEF {5} · HP +{6}\nValue {7}",
+                gear.Label, GameText.Ui(gear.Slot.ToString()), GearPlacement(gear),
                 GameText.Ui(gear.insured ? "Insured" : "Uninsured"), gear.Attack, gear.Defense, gear.Health, gear.Value) +
                 (effects.Length == 0 ? "" : $"\n{effects}") + (description.Length == 0 ? "" : $"\n{description}");
         }
@@ -585,48 +597,86 @@ namespace Dandelion.Campaign
 
         private void RenderTraining(bool expansion = false)
         {
-            int attackCost = CampaignRules.GrowthCost(progress.attackRank);
-            int healthCost = CampaignRules.GrowthCost(progress.healthRank);
-            int packCost = CampaignRules.PackCost(progress.packCapacity);
-            if (!expansion)
+            if (expansion)
             {
-                int attackCap = CampaignRules.TrainingCap(true);
-                int healthCap = CampaignRules.TrainingCap(false);
-                Show(GameText.Get("service.training", "Ability training"),
-                    GameText.Get("training.ranks", "Attack rank {0}/{1} · Health rank {2}/{3}", progress.attackRank, attackCap, progress.healthRank, healthCap),
-                    new Command(progress.attackRank < attackCap ? GameText.Get("training.attack", "Train attack · {0} XP", attackCost) : "Attack at cap",
-                        () => Apply(p => CampaignRules.Train(p, true), "Attack increased."), progress.attackRank < attackCap && progress.experience >= attackCost),
-                    new Command(progress.healthRank < healthCap ? GameText.Get("training.health", "Train health · {0} XP", healthCost) : "Health at cap",
-                        () => Apply(p => CampaignRules.Train(p, false), "Max health increased."), progress.healthRank < healthCap && progress.experience >= healthCost),
-                    Back());
+                RenderExpansion();
                 return;
             }
-            PresentExpansionCosts(false);
-            Show(GameText.Get("service.expansion", "Slot expansion"), GameText.Get("training.summary",
-                    "Field training · ATK +{0} / HP +{1}\nBackpack · {2} slots\nRetained slot · {3}\nRegional stock · {4} straps / {5} heat-resistant cloth / {6} springs",
-                    progress.attackRank, progress.healthRank, progress.packCapacity, GameText.Ui(progress.retainUnlocked ? "Unlocked" : "Locked"),
-                    progress.straps, progress.heatCloth, progress.springs),
-                new Command(progress.packCapacity < 12 ? GameText.Get("training.pack", "Expand pack · {0} cloth", packCost) : "Pack at cap",
-                    () => Apply(CampaignRules.Expand, "Backpack expanded."), progress.packCapacity < 12 && progress.cloth >= packCost),
-                new Command(GameText.Get("training.unlockRetained", "Unlock retained slot"),
-                    () => Apply(CampaignRules.UnlockRetain, "Retained slot unlocked."),
-                    !progress.retainUnlocked && progress.cloth >= CampaignRules.RetainCloth && progress.credits >= CampaignRules.RetainCredits),
-                new Command("Field pockets", () => Navigate(Page.Pockets)),
-                Back());
+
+            Show(GameText.Get("service.training", "Ability training"), "", Back());
+            ItemListView.Entry[] rows =
+            {
+                TrainingRow(TrainingAbility.Attack, GameText.Get("training.attackName", "Attack")),
+                TrainingRow(TrainingAbility.Health, GameText.Get("training.healthName", "Max health")),
+                TrainingRow(TrainingAbility.Defense, GameText.Get("training.defenseName", "Defense"))
+            };
+            expansionCosts.Show(GameText.Get("training.availableXp", "Available XP: {0}", progress.experience), rows, -1, null, true);
         }
 
-        private void RenderPockets()
+        private ItemListView.Entry TrainingRow(TrainingAbility ability, string name)
         {
-            PresentExpansionCosts(true);
-            string trap = progress.trapPocketUnlocked ? "Trap pocket · unlocked" : GameText.Get("training.unlockTrap", "Unlock trap pocket");
-            string supply = progress.supplyPocketUnlocked ? "Supply pocket · unlocked" : GameText.Get("training.unlockSupply", "Unlock supply pocket");
-            Show("Field pockets", "Picked-up clip traps and dulling powder fill their own pockets first. Each unlocked pocket holds one stack.",
-                new Command(trap, () => Apply(p => CampaignRules.UnlockPocket(p, true), "Trap pocket unlocked."),
-                    CampaignRules.CanUnlockPocket(progress, true)),
-                new Command(supply, () => Apply(p => CampaignRules.UnlockPocket(p, false), "Supply pocket unlocked."),
-                    CampaignRules.CanUnlockPocket(progress, false)),
-                new Command(GameText.Get("service.expansion", "Slot expansion"), () => Navigate(Page.Expansion)), Back());
+            int rank = CampaignRules.TrainingRank(progress, ability);
+            int cap = CampaignRules.TrainingCap(ability);
+            int gain = CampaignRules.TrainingGain(ability);
+            string label = GameText.Get("training.abilityRank", "{0}  ·  Lv. {1}/{2}  ·  total +{3}", name, rank, cap, rank * gain);
+            if (rank < cap)
+                label += "\n" + GameText.Get("training.nextRank", "Next +{0}  ·  {1} XP", gain, CampaignRules.GrowthCost(rank));
+            return GrowthRow(label, rank >= cap ? AtGrowthCap() : GameText.Get("training.upgrade", "Upgrade"),
+                CampaignRules.CanTrain(progress, ability), () => Apply(p => CampaignRules.Train(p, ability), "Training upgraded."));
         }
+
+        private void RenderExpansion()
+        {
+            const int maximum = ExpeditionLoadout.MaximumCapacity;
+            int capacity = progress.packCapacity;
+            int packCost = CampaignRules.PackCost(capacity);
+            bool full = capacity >= maximum;
+            string pack = full
+                ? GameText.Get("training.packCurrent", "Backpack  ·  {0}/{1} slots", capacity, maximum)
+                : GameText.Get("training.packNext", "Backpack  ·  {0} → {1} slots (max {2})", capacity, capacity + 1, maximum) +
+                    "\n" + ExpansionCost(CargoKind.Cloth, packCost);
+            Show(GameText.Get("service.expansion", "Slot expansion"), "", Back());
+            ItemListView.Entry[] rows =
+            {
+                GrowthSection(GameText.Get("training.packSection", "Backpack and retained slot")),
+                GrowthRow(pack, full ? AtGrowthCap() : GameText.Get("training.expand", "Expand"),
+                    !full && progress.cloth >= packCost, () => Apply(CampaignRules.Expand, "Backpack expanded.")),
+                UnlockRow(GameText.Get("training.retainedName", "Retained slot  ·  keeps one stack or piece of gear on defeat"),
+                    progress.retainUnlocked, CargoKind.Cloth, CampaignRules.RetainCloth, CampaignRules.RetainCredits,
+                    progress.cloth >= CampaignRules.RetainCloth && progress.credits >= CampaignRules.RetainCredits,
+                    CampaignRules.UnlockRetain, "Retained slot unlocked."),
+                GrowthSection(GameText.Get("training.pocketSection", "Field pockets")),
+                UnlockRow(GameText.Get("training.trapName", "Trap pocket  ·  one stack of clip traps, filled first on pickup"),
+                    progress.trapPocketUnlocked, CargoKind.Parts, CampaignRules.TrapPocketParts, CampaignRules.PocketCredits,
+                    CampaignRules.CanUnlockPocket(progress, true), p => CampaignRules.UnlockPocket(p, true), "Trap pocket unlocked."),
+                UnlockRow(GameText.Get("training.supplyName", "Supply pocket  ·  one stack of powder, potions or other field consumables, filled first on pickup"),
+                    progress.supplyPocketUnlocked, CargoKind.Cloth, CampaignRules.SupplyPocketCloth, CampaignRules.PocketCredits,
+                    CampaignRules.CanUnlockPocket(progress, false), p => CampaignRules.UnlockPocket(p, false), "Supply pocket unlocked.")
+            };
+            expansionCosts.Show(GameText.Get("training.costs", "Slot requirements"), rows, -1, null, true);
+        }
+
+        private ItemListView.Entry UnlockRow(string label, bool unlocked, CargoKind material, int required, int price,
+            bool affordable, Func<CampaignProgress, bool> unlock, string success)
+        {
+            if (!unlocked)
+                label += "\n" + ExpansionCost(material, required) + "  ·  " +
+                    GameText.Get("training.ownedZenn", "Zenn {0}/{1}", progress.credits, price);
+            return GrowthRow(label, unlocked ? GameText.Ui("Unlocked") : GameText.Get("training.unlock", "Unlock"),
+                !unlocked && affordable, () => Apply(unlock, success));
+        }
+
+        private string ExpansionCost(CargoKind material, int required) =>
+            GameText.Get("training.ownedMaterial", "{0} {1}/{2} owned/required",
+                CargoStack.MaterialName(material), progress.MaterialQuantity(material), required);
+
+        private static string AtGrowthCap() => GameText.Get("training.atCap", "At maximum");
+
+        private static ItemListView.Entry GrowthSection(string label) => new(label, "", null, isSection: true);
+
+        private ItemListView.Entry GrowthRow(string label, string action, bool available, Action activate) =>
+            new(label, action, null, rightNote: true, wrapLabel: true, isAction: true,
+                activate: available && !progress.HasDispatch ? activate : null);
 
         private Command Back() => page == Page.Service || servicePage == Page.Depot
             ? new("Back to depot", () => Navigate(Page.Depot))
@@ -649,8 +699,9 @@ namespace Dandelion.Campaign
             return result;
         }
 
-        private void Confirm(string message, Action action)
+        private void Confirm(string message, Action action, bool quit = false)
         {
+            confirmingQuit = quit;
             confirmFrom = page;
             confirmationText = message;
             confirmation = action;
@@ -710,9 +761,9 @@ namespace Dandelion.Campaign
             ShowItemIcon(ShowsItemList ? null : kind);
             heading.text = GameText.Ui(name);
             details.resizeTextForBestFit = page is not (Page.Service or Page.Departure);
-            details.text = GameText.Ui(summary);
             commands = actions;
             HideDepartureSurfaces();
+            details.text = ShowWarehouseDetails(summary) ? "" : GameText.Ui(summary);
             if (districtPreview != null)
                 districtPreview.gameObject.SetActive(page == Page.Departure && progress != null);
             if (districtNavigation != null)

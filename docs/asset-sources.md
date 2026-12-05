@@ -31,3 +31,4 @@
 | `Assets/Art/ExpeditionCharacters/{FieldColdChainShopkeeper,FieldAnomalyShopkeeper}.png` | 冷鏈補給員阿列娜與封存庫補給員艾妲的對話立繪 | Codex 內建 OpenAI ImageGen | 2026-12-04 以先前的角色立繪為風格參考重新構圖。阿列娜身穿白俄羅斯細節的冬季工作服，正面叉腰，身後有企鵝。艾妲側身取貨，兩組浮游機械手協助貼標籤及整理包裹。 | 依帳戶適用的 [OpenAI 服務條款](https://openai.com/policies/terms-of-use/) 或 [商務條款](https://openai.com/policies/business-terms/)。 |
 | `Assets/Art/Expedition/Zenn.png` | 澤恩黃銅幣 | Codex 內建 OpenAI ImageGen | 採用玩家確認的斜角黃銅幣，保留切角 Z 壓印與短刻痕，匯入為 256 × 256 UI 圖示。 | 依帳戶適用的 [OpenAI 服務條款](https://openai.com/policies/terms-of-use/) 或 [商務條款](https://openai.com/policies/business-terms/)。 |
 | `Assets/Art/Expedition/ClosedGate.png` 與 `ClosedGate.asset` | 單向入口關閉時的紅色格柵 | 專案內製 | 128 × 128 透明底機械格柵，依入口朝向旋轉。關閉圖示和既有黃黑入口斜紋共用同一格，切換狀態時取代斜紋。 | 專案素材。 |
+| `Assets/Art/Expedition/Collection Unknown.png` | 圖鑑未登錄品項與敵人的共用問號 | Project Dandelion | 96 × 96 透明底圓形標記，問號以 Windows Segoe UI 點陣繪製，PNG 不附字型檔。 | 專案內製標記，沿用作業系統字型的畫面輸出。 |
