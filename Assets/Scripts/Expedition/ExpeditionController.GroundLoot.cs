@@ -17,7 +17,8 @@ namespace Dandelion.Expedition
             int displayed = 0;
             foreach (Vector2Int cell in turns.GroundLootCells())
             {
-                if (turns.UsesRoomExploration && !board.IsDiscovered(turns.Current, cell))
+                // 門口外露格與已探索格一樣可顯示掉落物，仍被迷霧覆蓋的格子繼續隱藏。
+                if (turns.UsesRoomExploration && !board.IsVisible(turns.Current, cell))
                     continue;
                 if (displayed == visibleBags.Count)
                     visibleBags.Add(Instantiate(lootBagMarker, board.transform));
