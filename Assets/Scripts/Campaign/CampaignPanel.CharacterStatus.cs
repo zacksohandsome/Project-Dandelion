@@ -87,11 +87,33 @@ namespace Dandelion.Campaign
         {
             if (upgradeDetailsScroll == null)
                 return;
-            details.gameObject.SetActive(false);
             RectTransform viewport = upgradeDetailsScroll.viewport;
-            viewport.offsetMin = new Vector2(viewport.offsetMin.x, ExpandedRecipeTop + 11f);
+            viewport.anchorMin = new Vector2(.44f, 0f);
+            viewport.anchorMax = Vector2.one;
+            viewport.offsetMin = new Vector2(10f, ExpandedRecipeTop + 11f);
+            viewport.offsetMax = new Vector2(-28f, -81f);
+            PresentScrollableDetails(description);
+        }
+
+        private void ShowScrollableDetails(string description)
+        {
+            if (upgradeDetailsScroll == null)
+                return;
+            RectTransform bounds = details.rectTransform;
+            RectTransform viewport = upgradeDetailsScroll.viewport;
+            viewport.anchorMin = bounds.anchorMin;
+            viewport.anchorMax = bounds.anchorMax;
+            viewport.offsetMin = bounds.offsetMin;
+            viewport.offsetMax = bounds.offsetMax;
+            PresentScrollableDetails(description);
+        }
+
+        private void PresentScrollableDetails(string description)
+        {
+            details.gameObject.SetActive(false);
             upgradeDetailsText.text = description;
             upgradeDetailsScroll.gameObject.SetActive(true);
+            Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(upgradeDetailsScroll.content);
             upgradeDetailsScroll.StopMovement();
             upgradeDetailsScroll.verticalNormalizedPosition = 1f;

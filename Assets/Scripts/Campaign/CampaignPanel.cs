@@ -39,6 +39,7 @@ namespace Dandelion.Campaign
         private string confirmationText;
         private Action confirmation;
         private ItemCatalog.MaterialAmount[] confirmationMaterials;
+        private Gear confirmationPreviewWeapon;
         private float noticeExpiresAt = float.PositiveInfinity;
         private Color noticeColor;
         private Command[] commands = Array.Empty<Command>();
@@ -101,6 +102,8 @@ namespace Dandelion.Campaign
             if (nextDistrict != null)
                 nextDistrict.onClick.AddListener(() => ChangeDistrict(1));
             BindAttackPreview();
+            if (craftAttackPreviewButton != null)
+                craftAttackPreviewButton.onClick.AddListener(() => OpenAttackPreview(craftPreviewWeapon));
             if (craftResultConfirm != null)
                 craftResultConfirm.onClick.AddListener(CloseCraftResult);
             Reload();
@@ -119,6 +122,11 @@ namespace Dandelion.Campaign
                 ShowNotice("");
             if (previewWeapon != null && UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 CloseAttackPreview();
+            if (craftPreviewWeapon != null && craftDetailsSize != upgradeDetailsScroll.viewport.rect.size)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(upgradeDetailsScroll.content);
+                PositionCraftAttackPreview(page == Page.Confirm);
+            }
             UpdateCommandPreview();
         }
 
@@ -203,6 +211,9 @@ namespace Dandelion.Campaign
                 }
                 Show("Confirm", confirmationText, new Command("Confirm", confirmation), new Command("Cancel", () => Navigate(confirmFrom)));
                 ShowConfirmationMaterials();
+                if (confirmationMaterials != null)
+                    ShowScrollableDetails(details.text);
+                ShowCraftAttackPreview(confirmationPreviewWeapon, useHeader: true);
                 return;
             }
             if (title)
@@ -547,12 +558,15 @@ namespace Dandelion.Campaign
             ItemCatalog catalog = ItemCatalog.Current;
             ItemCatalog.CraftRecipe definition = catalog.Recipe(kind);
             bool boosted = boostedCraft && definition.SupportsBoosted;
-            string product = $"{new Gear { kind = kind }.Name} ×1";
+            var gear = new Gear { kind = kind };
+            string product = $"{gear.Name} ×1";
             Show(title, product + "\n" + GearBlueprintDetails(kind),
                 new Command(GameText.Get("workshop.craftNow", "Craft equipment"),
-                    () => ConfirmRecipe(product, definition, boosted, includeOdds: true, () => CraftGear(kind, boosted)),
+                    () => ConfirmRecipe(product, definition, boosted, () => CraftGear(kind, boosted), gear: gear),
                     CampaignRules.CanCraft(progress, definition, boosted)), Back());
             PresentCraftCard(catalog.Icon(kind), definition, boosted, gear: true);
+            ShowScrollableDetails(details.text);
+            ShowCraftAttackPreview(gear, useHeader: false);
         }
 
         private static string GearBlueprintDetails(GearKind kind)
@@ -732,13 +746,15 @@ namespace Dandelion.Campaign
             noticeExpiresAt = title || failure || string.IsNullOrEmpty(message) ? float.PositiveInfinity : Time.unscaledTime + 2f;
         }
 
-        private void Confirm(string message, Action action, bool quit = false, ItemCatalog.MaterialAmount[] materials = null)
+        private void Confirm(string message, Action action, bool quit = false, ItemCatalog.MaterialAmount[] materials = null,
+            Gear previewWeapon = null)
         {
             confirmingQuit = quit;
             confirmFrom = page;
             confirmationText = message;
             confirmation = action;
             confirmationMaterials = materials;
+            confirmationPreviewWeapon = previewWeapon;
             Navigate(Page.Confirm);
         }
 
@@ -755,7 +771,10 @@ namespace Dandelion.Campaign
                 boostedCraft = false;
             page = destination;
             if (destination != Page.Confirm)
+            {
                 confirmationMaterials = null;
+                confirmationPreviewWeapon = null;
+            }
             ShowNotice("");
             Render();
             SelectFirstAvailable();
@@ -784,6 +803,10 @@ namespace Dandelion.Campaign
 
         private void Show(string name, string summary, params Command[] actions)
         {
+            ShowCraftAttackPreview(null, useHeader: false);
+            if (upgradeDetailsScroll != null)
+                upgradeDetailsScroll.gameObject.SetActive(false);
+            details.gameObject.SetActive(true);
             ArrangeServiceActions(actions.Length);
             if (ordinaryRecipe != null)
                 ordinaryRecipe.gameObject.SetActive(false);

@@ -19,8 +19,11 @@ namespace Dandelion.Campaign
         [SerializeField] private Text districtName;
         [SerializeField] private ScrollRect districtIntroScroll;
         [SerializeField] private Text districtIntroText;
+        [SerializeField] private Button craftAttackPreviewButton;
         private CargoKind? shopSelection;
         private CargoKind? supplyRecipe;
+        private Gear craftPreviewWeapon;
+        private Vector2 craftDetailsSize;
         private int shopQuantity = 1;
 
         private void ShowDistrictPreview()
@@ -102,13 +105,44 @@ namespace Dandelion.Campaign
             itemList.ScrollPosition = scroll;
         }
 
-        private void ConfirmRecipe(string product, ItemCatalog.CraftRecipe recipe, bool boosted, bool includeOdds, Action craft)
+        // 從目前配方帶入成品與用料，確認前可開啟同一把武器的預覽。
+        private void ConfirmRecipe(string product, ItemCatalog.CraftRecipe recipe, bool boosted, Action craft,
+            Gear gear = null, string description = null)
         {
             string mode = GameText.Get(boosted ? "workshop.boostedRecipe" : "workshop.ordinaryRecipe",
                 boosted ? "Boosted recipe" : "Ordinary recipe");
             string question = GameText.Get("workshop.confirmCurrentRecipe", "Craft {0} using {1}?", product, mode);
-            Confirm(question + (includeOdds ? "\n\n" + CampaignRules.Odds(boosted) : ""), craft,
-                materials: recipe.Requirements(boosted).ToArray());
+            string recipeDetails = gear == null ? description : CampaignRules.Odds(boosted);
+            Confirm(question + "\n\n" + recipeDetails, craft, materials: recipe.Requirements(boosted).ToArray(),
+                previewWeapon: gear);
+        }
+
+        private void ShowCraftAttackPreview(Gear gear, bool useHeader)
+        {
+            if (craftAttackPreviewButton == null)
+                return;
+            craftPreviewWeapon = gear?.Slot == GearSlot.Weapon ? gear : null;
+            craftAttackPreviewButton.gameObject.SetActive(craftPreviewWeapon != null);
+            if (craftPreviewWeapon == null)
+                return;
+
+            craftAttackPreviewButton.GetComponentInChildren<Text>(true).text =
+                GameText.Get("warehouse.viewAttackRange", "View attack range");
+            PositionCraftAttackPreview(useHeader);
+        }
+
+        private void PositionCraftAttackPreview(bool useHeader)
+        {
+            var button = (RectTransform)craftAttackPreviewButton.transform;
+            RectTransform body = upgradeDetailsScroll.viewport;
+            craftDetailsSize = body.rect.size;
+            float belowText = upgradeDetailsScroll.content.rect.height + 8f;
+            // 說明區高度和字級保持原樣。裝不下按鈕時改放空白的標題列右側。
+            useHeader |= belowText + button.rect.height > body.rect.height;
+            button.pivot = useHeader ? new Vector2(1f, 1f) : new Vector2(0f, 1f);
+            button.anchorMin = button.anchorMax = new Vector2(useHeader ? 1f : body.anchorMin.x, 1f);
+            button.anchoredPosition = useHeader ? new Vector2(-28f, -16f) :
+                new Vector2(body.offsetMin.x, body.offsetMax.y - belowText);
         }
 
         private void ShowConfirmationMaterials()
@@ -249,11 +283,27 @@ namespace Dandelion.Campaign
             }, true);
             ItemCatalog.CraftRecipe recipe = catalog.Recipe(selected);
             string product = $"{CargoStack.MaterialName(selected)} ×{catalog.CraftedQuantity(selected)}";
-            Show(title, product, new Command(GameText.Get("workshop.craftSupply", "Craft into warehouse"),
-                () => ConfirmRecipe(product, recipe, false, includeOdds: false,
-                    () => Apply(p => CampaignRules.CraftSupply(p, selected), GameText.Get("workshop.supplyCrafted", "Supplies crafted."), Page.WorkshopSupplies)),
+            string description = SupplyBlueprintDetails(catalog, selected);
+            Show(title, product + "\n\n" + description, new Command(GameText.Get("workshop.craftSupply", "Craft into warehouse"),
+                () => ConfirmRecipe(product, recipe, false,
+                    () => Apply(p => CampaignRules.CraftSupply(p, selected), GameText.Get("workshop.supplyCrafted", "Supplies crafted."), Page.WorkshopSupplies),
+                    description: description),
                 CampaignRules.CanCraft(progress, recipe, false)), Back());
             PresentCraftCard(catalog.Icon(selected), recipe, boosted: false, gear: false);
+            ShowScrollableDetails(details.text);
+        }
+
+        private static string SupplyBlueprintDetails(ItemCatalog catalog, CargoKind kind)
+        {
+            string description = ItemCatalog.Description(kind, showActual: true);
+            int range = catalog.ThrowRange(kind);
+            if (range == 0)
+                return description;
+            description += "\n" + GameText.Get("workshop.throwRange", "Throw range · {0} tiles", range);
+            int radius = catalog.ImpactRadius(kind);
+            if (radius > 0)
+                description += "\n" + GameText.Get("workshop.impactRadius", "Impact radius · {0} tiles", radius);
+            return description;
         }
 
         private static ItemListView.Entry RecipeListEntry(string name, string note, Sprite icon, bool available) =>

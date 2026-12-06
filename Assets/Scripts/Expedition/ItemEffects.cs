@@ -95,6 +95,9 @@ namespace Dandelion.Expedition
                 };
                 if (effect.trigger == ItemEffectTrigger.TrapTriggered)
                     description = GameText.Get("item.effect.trapTrigger", "When triggered: {0}", description);
+                else if (effect.effect == ItemEffectKind.Status &&
+                    effect.status is { operation: StatusOperation.Apply, target: StatusTarget.Target })
+                    description = GameText.Get("item.effect.targetHit", "On hit · {0}", description);
                 descriptions.Add(description + Condition(effect.condition));
             }
             return string.Join(" · ", descriptions);

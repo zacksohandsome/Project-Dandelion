@@ -4494,6 +4494,62 @@ MonoBehaviour:
     m_Localized: "There is no reachable space to leave cargo here."
     m_Metadata:
       m_Items: []
+  - m_Id: 1930828724072448
+    m_Localized: "Throw range \xB7 {0} tiles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987008
+    m_Localized: "Impact radius \xB7 {0} tiles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987009
+    m_Localized: "Paralysis makes the target skip its next action"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987010
+    m_Localized: "Paralysis makes the target skip its next {0} actions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987011
+    m_Localized: "Paralysis gives a {0}% chance to skip each action"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987012
+    m_Localized: "Confusion gives a {0}% chance to change each action"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987013
+    m_Localized: "Poison deals {0} HP damage after each action opportunity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987014
+    m_Localized: "Recover {0} HP after each action opportunity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987015
+    m_Localized: "Attack power {0:+0;-0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987016
+    m_Localized: "Evasion {0:+0;-0} percentage points"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987017
+    m_Localized: "{0} \u00b7 1 turn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987018
+    m_Localized: "{0} \u00b7 {1} turns"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987019
+    m_Localized: "{0}% chance to apply \u00b7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987020
+    m_Localized: "On hit \u00b7 {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

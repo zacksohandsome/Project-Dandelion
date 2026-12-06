@@ -64,11 +64,11 @@ namespace Dandelion.Campaign
             var rows = new List<ItemListView.Entry>
             {
                 RequirementRow(CargoStack.MaterialName(parts.kind), ItemCatalog.Current.Icon(parts.kind),
-                    progress.MaterialQuantity(parts.kind), parts.quantity)
+                    progress.MaterialQuantity(parts.kind), parts.quantity, labelShortage: true)
             };
             if (item.UpgradePremium > 0)
                 rows.Add(RequirementRow(GameText.Get("workshop.premium", "{0} Zenn premium top-up", item.UpgradePremium),
-                    zenn, progress.credits, item.UpgradePremium));
+                    zenn, progress.credits, item.UpgradePremium, labelShortage: true));
             ShowRows(rows);
         }
 
@@ -114,10 +114,10 @@ namespace Dandelion.Campaign
             materials.ScrollPosition = 1f;
         }
 
-        private ItemListView.Entry RequirementRow(string name, Sprite icon, int owned, int required)
+        private ItemListView.Entry RequirementRow(string name, Sprite icon, int owned, int required, bool labelShortage = false)
         {
             bool missing = owned < required;
-            string amount = missing ? GameText.Get("workshop.missingQuantity", "{0}/{1} · Missing", owned, required) :
+            string amount = missing && labelShortage ? GameText.Get("workshop.missingQuantity", "{0}/{1} · Missing", owned, required) :
                 $"{owned}/{required}";
             return new ItemListView.Entry(name, amount, icon, rightNote: true,
                 textColor: missing ? MaterialShortageColor : sufficientColor, wrapLabel: true);

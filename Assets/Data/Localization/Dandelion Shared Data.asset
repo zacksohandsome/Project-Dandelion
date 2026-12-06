@@ -4440,6 +4440,62 @@ MonoBehaviour:
     m_Key: field.noGroundDropSpace
     m_Metadata:
       m_Items: []
+  - m_Id: 1930828724072448
+    m_Key: workshop.throwRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987008
+    m_Key: workshop.impactRadius
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987009
+    m_Key: status.applySkipNext
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987010
+    m_Key: status.applySkipActions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987011
+    m_Key: status.applyParalysis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987012
+    m_Key: status.applyConfusion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987013
+    m_Key: status.applyPoison
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987014
+    m_Key: status.applyRegeneration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987015
+    m_Key: status.applyAttack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987016
+    m_Key: status.applyEvasion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987017
+    m_Key: status.applyOneTurn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987018
+    m_Key: status.applyTurns
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987019
+    m_Key: status.applyChance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987020
+    m_Key: item.effect.targetHit
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

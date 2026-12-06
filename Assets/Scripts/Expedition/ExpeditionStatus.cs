@@ -21,13 +21,52 @@ namespace Dandelion.Expedition
 
         public string Description => operation switch
         {
-            StatusOperation.Apply => GameText.Get("status.effectApply", "Apply {0} ({1}) for {2} turns · {3}% chance",
-                ExpeditionStatus.NameOf(kind), strength, turns, chance),
+            StatusOperation.Apply => DescribeApplication(),
             StatusOperation.Remove => GameText.Get("status.effectRemove", "Remove {0}", ExpeditionStatus.NameOf(kind)),
             StatusOperation.ClearDebuffs => GameText.Get("status.effectDebuffs", "Clear debuffs"),
             StatusOperation.ClearBuffs => GameText.Get("status.effectBuffs", "Clear buffs"),
             _ => GameText.Get("status.effectClear", "Clear all current statuses")
         };
+
+        // 從結算用的資料組裝品項說明。施加機率和每次行動的發作機率分開顯示。
+        private string DescribeApplication()
+        {
+            int duration = Mathf.Clamp(turns, 1, 99);
+            int magnitude = Mathf.Clamp(strength, 1, 100);
+            string outcome;
+            if (kind == StatusKind.Paralysis && magnitude == 100)
+            {
+                outcome = duration == 1
+                    ? GameText.Get("status.applySkipNext", "Paralysis makes the target skip its next action")
+                    : GameText.Get("status.applySkipActions", "Paralysis makes the target skip its next {0} actions", duration);
+            }
+            else
+            {
+                string effect = kind switch
+                {
+                    StatusKind.Paralysis => GameText.Get("status.applyParalysis",
+                        "Paralysis gives a {0}% chance to skip each action", magnitude),
+                    StatusKind.Confusion => GameText.Get("status.applyConfusion",
+                        "Confusion gives a {0}% chance to change each action", magnitude),
+                    StatusKind.Poison => GameText.Get("status.applyPoison",
+                        "Poison deals {0} HP damage after each action opportunity", magnitude),
+                    StatusKind.Regeneration => GameText.Get("status.applyRegeneration",
+                        "Recover {0} HP after each action opportunity", magnitude),
+                    StatusKind.AttackUp or StatusKind.AttackDown => GameText.Get("status.applyAttack",
+                        "Attack power {0:+0;-0}", kind == StatusKind.AttackUp ? magnitude : -magnitude),
+                    StatusKind.EvasionUp or StatusKind.EvasionDown => GameText.Get("status.applyEvasion",
+                        "Evasion {0:+0;-0} percentage points", kind == StatusKind.EvasionUp ? magnitude : -magnitude),
+                    _ => ExpeditionStatus.NameOf(kind)
+                };
+                outcome = duration == 1
+                    ? GameText.Get("status.applyOneTurn", "{0} · 1 turn", effect)
+                    : GameText.Get("status.applyTurns", "{0} · {1} turns", effect, duration);
+            }
+
+            return chance < 100
+                ? GameText.Get("status.applyChance", "{0}% chance to apply · {1}", Mathf.Max(0, chance), outcome)
+                : outcome;
+        }
     }
 
     [Serializable]

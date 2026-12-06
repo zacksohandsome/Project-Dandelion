@@ -86,7 +86,7 @@ namespace Dandelion.Campaign
         private Command AttackPreviewCommand(Gear weapon) =>
             new(GameText.Get("warehouse.viewAttackRange", "View attack range"), () => OpenAttackPreview(weapon));
 
-        // 倉庫與圖鑑傳入選取的武器。彈窗獨立更新方向，底下的清單和捲動位置留在原處。
+        // 倉庫、圖鑑與製作頁傳入正在查看的武器。預覽只更新方向，底下的頁面留在原處。
         private void OpenAttackPreview(Gear weapon)
         {
             if (attackPreviewModal == null || weapon?.Slot != GearSlot.Weapon)
