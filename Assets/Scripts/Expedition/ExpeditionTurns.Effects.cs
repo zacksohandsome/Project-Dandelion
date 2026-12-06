@@ -234,7 +234,6 @@ namespace Dandelion.Expedition
                         Current.exitRoomRevealed = true;
                         break;
                     case ItemEffectKind.RecallInvestigators:
-                        Emit(RoomCue.Switch, target, GameText.Get("field.backToPosts", "Return to your stations."));
                         foreach (EnemyProgress investigator in Current.enemies)
                             if (investigator.health > 0 && !investigator.chasing && investigator.investigateUntil > 0)
                                 investigator.investigateUntil = 0;

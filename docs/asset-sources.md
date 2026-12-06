@@ -7,7 +7,7 @@
 - `Assets/Art/Expedition/DispatchExpansion/` 的 `CounterfeitLifelineTea`、`CounterfeitLikeNewSpray`、`CounterfeitComplaintTape`、`CounterfeitExitLamp`、`BloatedHerringDomed`、`SofteningPowderWhite` 與 `CounterfeitSofteningPowder` 共用於地面、背包及圖鑑。以既有道具為參考，採異色茶液、破損封條、異色標籤、鼓起罐蓋及白灰兩款透明夾鏈袋。
 - 同目錄的 `ShawarmaOilSparks`、`SortingReversal`、`FreezerBreath`、`CabinetReturnSlips`、`JokeVendorPaper` 與 `ReverseExitBeam` 用於敵人招式。以油星、輸送箭頭、霜氣、退貨紙條、笑話紙團及掃描光表示實際作用格。
 - `Assets/Audio/Prototype/` 的 `ShawarmaImpact.wav`、`SortingRelay.wav`、`FreezerWind.wav` 與 `CabinetRestock.wav` 是首領攻擊音效。使用正弦波和固定種子雜訊離線合成，輸出為 22,050 Hz、16-bit 單聲道 WAV，無外部採樣。
-- 仿冒錄音帶沿用 `Assets/Audio/Prototype/Switch.wav`，並在落地時顯示當前語言的「請回原崗位」。Windows Speech Synthesis 的測試語音保留在本機，待確認輸出音訊的散布授權。[Microsoft 系統語音清單](https://support.microsoft.com/en-us/accessibility/windows/narrator/appendix-a-supported-languages-and-voices)
+- 仿冒錄音帶沿用 `Assets/Audio/Prototype/Switch.wav`，並在落地時顯示當前語言的巡邏指令字幕。Windows Speech Synthesis 的測試語音保留在本機，待確認輸出音訊的散布授權。[Microsoft 系統語音清單](https://support.microsoft.com/en-us/accessibility/windows/narrator/appendix-a-supported-languages-and-voices)
 
 ## 既有素材
 

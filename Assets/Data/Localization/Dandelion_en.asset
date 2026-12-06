@@ -4410,6 +4410,26 @@ MonoBehaviour:
     m_Localized: "The {0} was counterfeit."
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906617
+    m_Localized: "I want to speak to your manager!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906618
+    m_Localized: "I barely even opened it!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906619
+    m_Localized: "Your website said free returns!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906620
+    m_Localized: "False alarm. Resume patrol."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906621
+    m_Localized: "Inspection cancelled. Back to work."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

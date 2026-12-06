@@ -6,7 +6,7 @@ namespace Dandelion.Expedition
     public enum JournalPhraseKind
     {
         None, Attack, EnemyDodged, PlayerDodged, Windup, Charge, Recover, Hit, VouchersTaken, SupplyUsed, HeavyPress,
-        HealthRecovered, SupplyHealthRecovered
+        HealthRecovered, SupplyHealthRecovered, ComplaintTapeLine
     }
 
     [Serializable]
@@ -67,11 +67,24 @@ namespace Dandelion.Expedition
             JournalPhraseKind.SupplyUsed => GameText.Get("journal.supplyUsed", "Bought and used a supply pack. Restored up to {0} HP.", amount),
             JournalPhraseKind.HealthRecovered => GameText.Get("journal.healthRecovered", "Restored {0} HP.", amount),
             JournalPhraseKind.SupplyHealthRecovered => GameText.Get("journal.supplyHealthRecovered", "Bought first aid and restored {0} HP.", amount),
+            JournalPhraseKind.ComplaintTapeLine => ComplaintTapeLine(amount),
             JournalPhraseKind.HeavyPress => amount == 0 ? GameText.Get("field.pressEmpty", "Heavy press fired. No enemies in range.") :
                 GameText.Get("field.pressHits", "Heavy press fired. Enemies hit: {0}.", amount),
             _ => GameText.Ui(legacyLabel)
         };
 
-        public bool IsValid() => Enum.IsDefined(typeof(JournalPhraseKind), kind) && subject.IsValid() && target.IsValid() && amount >= 0;
+        private static string ComplaintTapeLine(int line) => line switch
+        {
+            0 => GameText.Get("field.complaintTape.line1", "I want to speak to your manager!"),
+            1 => GameText.Get("field.complaintTape.line2", "I barely even opened it!"),
+            2 => GameText.Get("field.complaintTape.line3", "Your website said free returns!"),
+            3 => GameText.Get("field.backToPosts", "Return to your stations."),
+            4 => GameText.Get("field.complaintTape.counterfeit2", "False alarm. Resume patrol."),
+            5 => GameText.Get("field.complaintTape.counterfeit3", "Inspection cancelled. Back to work."),
+            _ => ""
+        };
+
+        public bool IsValid() => Enum.IsDefined(typeof(JournalPhraseKind), kind) && subject.IsValid() && target.IsValid() &&
+            amount >= 0 && (kind != JournalPhraseKind.ComplaintTapeLine || amount < 6);
     }
 }

@@ -12,6 +12,7 @@ namespace Dandelion.Expedition
 {
     public sealed partial class ExpeditionController
     {
+        private const float TapeSubtitleSeconds = 1.1f;
         [Serializable]
         private sealed class AttackFeedback
         {
@@ -496,7 +497,8 @@ namespace Dandelion.Expedition
             bool chain = entry.cue is RoomCue.Box or RoomCue.Switch or RoomCue.Plate or RoomCue.Trap or RoomCue.Gate || entry.multiplier > 1f;
             bool pulse = (chain || entry.damage > 0 || entry.cue is RoomCue.Evade or RoomCue.Miss or RoomCue.Status) && ShowPulse(board, entry);
             float motionSeconds = PresentActorMotion(board, entry, fastFeedback);
-            float duration = pulse ? CueSeconds : (fastFeedback ? .018f : .055f);
+            float duration = pulse ? (entry.phrase.kind == JournalPhraseKind.ComplaintTapeLine ? TapeSubtitleSeconds : CueSeconds) :
+                (fastFeedback ? .018f : .055f);
             if (entry.cue != RoomCue.Dash)
                 yield return new WaitForSecondsRealtime(Mathf.Max(duration, motionSeconds));
             RemovePulse();
@@ -523,10 +525,13 @@ namespace Dandelion.Expedition
             if (worldCamera == null || fieldPanel != FieldPanel.None || map != null || cargoOpen || !board.IsPresented(entry.cell))
                 return false;
             Vector3 screen = worldCamera.WorldToScreenPoint(board.Center(entry.cell));
-            if (screen.x < 0 || screen.x > Screen.width || screen.y < Screen.height * .15f || screen.y > Screen.height * .92f)
+            bool subtitle = entry.phrase.kind == JournalPhraseKind.ComplaintTapeLine;
+            if (screen.x < 0 || screen.x > Screen.width || screen.y < 0 || screen.y > Screen.height ||
+                (!subtitle && (screen.y < Screen.height * .15f || screen.y > Screen.height * .92f)))
                 return false;
             Canvas canvas = guidance.GetComponentInParent<Canvas>();
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)canvas.transform, screen,
+            var canvasRect = (RectTransform)canvas.transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen,
                 canvas.worldCamera, out Vector2 point))
                 return false;
 
@@ -535,6 +540,16 @@ namespace Dandelion.Expedition
             rect.SetParent(canvas.transform, false);
             rect.anchoredPosition = point + Vector2.up * 20f;
             rect.sizeDelta = new Vector2(220f, 30f);
+            if (subtitle)
+            {
+                // 靠近畫面邊緣的落點也要能讀完台詞。位置限制在 HUD 之間，文字可換行。
+                float width = Mathf.Min(360f, canvasRect.rect.width * .9f);
+                rect.sizeDelta = new Vector2(width, 60f);
+                rect.anchoredPosition = new Vector2(
+                    Mathf.Clamp(point.x, canvasRect.rect.xMin + width / 2f, canvasRect.rect.xMax - width / 2f),
+                    Mathf.Clamp(point.y + 25f, canvasRect.rect.yMin + canvasRect.rect.height * .18f,
+                        canvasRect.rect.yMin + canvasRect.rect.height * .87f));
+            }
             Text text = feedbackPulse.GetComponent<Text>();
             text.font = guidance.font;
             text.fontSize = entry.damage > 0 ? 20 : 18;

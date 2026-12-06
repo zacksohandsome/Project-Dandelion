@@ -31,6 +31,7 @@ namespace Dandelion.Expedition
                 }
         }
 
+        // 確認並消耗道具後，在落點播放錄音帶字幕，再套用道具效果與回合結算。
         private bool UseConsumable(CargoKind kind, Vector2Int target)
         {
             if (!CanUseConsumable(kind, target) || !State.loadout.SpendMaterial(kind))
@@ -38,6 +39,8 @@ namespace Dandelion.Expedition
             string label = CargoStack.MaterialName(kind);
             Message = GameText.Get("field.usedSupply", "Used {0}.", label);
             ExpeditionEvent use = Emit(RoomCue.PickUp, target, Message, item: new ExpeditionItemChange(kind, -1));
+            if (kind is CargoKind.ComplaintTape or CargoKind.CounterfeitComplaintTape)
+                PlayComplaintTape(kind, target);
             ItemEffect[] effects = ItemCatalog.Current.Effects(kind);
             int before = State.health;
             if (ItemCatalog.Current.ThrowRange(kind) == 0)
@@ -66,6 +69,19 @@ namespace Dandelion.Expedition
                 Emit(RoomCue.Status, target, Message, silent: true);
             }
             return true;
+        }
+
+        private void PlayComplaintTape(CargoKind kind, Vector2Int target)
+        {
+            bool counterfeit = kind == CargoKind.CounterfeitComplaintTape;
+            int uses = counterfeit ? State.counterfeitComplaintTapeUses++ : State.complaintTapeUses++;
+            // 每三次重排一組台詞。以已存檔的使用次數產生順序，避免字幕改變戰鬥亂數。
+            int seed = unchecked(State.seed ^ ((uses / 3 + 1) * 397) ^ (int)kind);
+            int first = DeterministicRoll.Next(ref seed, 3);
+            int step = 1 + DeterministicRoll.Next(ref seed, 2);
+            int line = (first + uses % 3 * step) % 3;
+            var phrase = new JournalPhrase(JournalPhraseKind.ComplaintTapeLine, amount: line + (counterfeit ? 3 : 0));
+            Emit(counterfeit ? RoomCue.Switch : RoomCue.Status, target, "", silent: !counterfeit, phrase: phrase);
         }
 
         private static bool ActsAtLanding(ItemEffect effect) =>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -417,8 +418,8 @@ namespace Dandelion.Tests
                 Assert.That(turns.Act(FieldConsumable.Action(CargoKind.CounterfeitComplaintTape).Value,
                     tapeTarget - turns.State.player), Is.True);
                 Assert.That(investigator.investigateUntil, Is.Zero);
-                Assert.That(turns.TakeFeedback().Any(entry => entry.cell == tapeTarget && entry.DisplayLabel ==
-                    GameText.Get("field.backToPosts", "Return to your stations.")), Is.True);
+                Assert.That(turns.TakeFeedback().Any(entry => entry.cell == tapeTarget &&
+                    entry.phrase.kind == JournalPhraseKind.ComplaintTapeLine && entry.phrase.amount is >= 3 and < 6), Is.True);
 
                 Vector2Int enemyCell = walkable.First(cell => turns.CanUseConsumable(CargoKind.CounterfeitBloatedHerring, cell));
                 investigator.position = enemyCell;
@@ -433,6 +434,36 @@ namespace Dandelion.Tests
                     enemyCell - turns.State.player), Is.True);
                 Assert.That(investigator.statuses.Any(status => status.kind == StatusKind.AttackUp), Is.True);
                 Assert.That(investigator.statuses.Any(status => status.kind == StatusKind.AttackDown), Is.False);
+            });
+        }
+
+        [TestCase(CargoKind.ComplaintTape, 0)]
+        [TestCase(CargoKind.CounterfeitComplaintTape, 3)]
+        public void ComplaintTapeShowsEachLineOncePerCycleAfterReload(CargoKind kind, int firstLine)
+        {
+            var loadout = new ExpeditionLoadout { weapon = new Gear { kind = GearKind.BasicTool } };
+            Assert.That(loadout.AddMaterial(kind, 3), Is.True);
+            WithGeneratedExpedition(CargoDistrict.AnomalyArchive, loadout, turns =>
+            {
+                foreach (EnemyProgress enemy in turns.Current.enemies)
+                    enemy.health = 0;
+                ExpeditionAction action = FieldConsumable.Action(kind).Value;
+                Vector2Int target = turns.State.generatedLayout[0].walkable.First(cell => turns.CanUseConsumable(kind, cell));
+                Assert.That(turns.Act(action), Is.False);
+                var lines = new List<int>();
+                int combatRoll = turns.State.randomState;
+                for (int use = 0; use < 3; use++)
+                {
+                    Assert.That(turns.Act(action, target - turns.State.player), Is.True);
+                    ExpeditionEvent subtitle = turns.TakeFeedback().Single(entry => entry.phrase.kind == JournalPhraseKind.ComplaintTapeLine);
+                    Assert.That(subtitle.cell, Is.EqualTo(target));
+                    Assert.That(subtitle.DisplayLabel, Is.Not.Empty);
+                    lines.Add(subtitle.phrase.amount);
+                    ExpeditionState saved = JsonUtility.FromJson<ExpeditionState>(JsonUtility.ToJson(turns.State));
+                    Assert.That(turns.TryRestore(saved), Is.True);
+                }
+                Assert.That(lines, Is.EquivalentTo(Enumerable.Range(firstLine, 3)));
+                Assert.That(turns.State.randomState, Is.EqualTo(combatRoll));
             });
         }
 

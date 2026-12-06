@@ -50,6 +50,8 @@ namespace Dandelion.Expedition
         public int charmStacks;
         public int charmExpiryTurn;
         public int itemEffectsRevision;
+        public int complaintTapeUses;
+        public int counterfeitComplaintTapeUses;
         public List<ActiveGearEffect> gearEffects = new();
         public List<ExpeditionStatus> statuses = new();
         public bool bossDefeated;
@@ -82,7 +84,7 @@ namespace Dandelion.Expedition
                 layoutRevision is < 0 or > 2 ||
                 mechanismsRevision is < 0 or > 1 || (mechanismsRevision != 0 && layoutRevision == 0) ||
                 (district == CargoDistrict.Trial && layoutRevision != 0) || charmStacks is < 0 or > 8 || charmExpiryTurn < 0 ||
-                itemEffectsRevision is < 0 or > 1 ||
+                itemEffectsRevision is < 0 or > 1 || complaintTapeUses < 0 || counterfeitComplaintTapeUses < 0 ||
                 (health == 0) != (result == ExpeditionResult.Defeated) ||
                 (string.IsNullOrEmpty(dispatchId) != (loadout == null)) || (loadout != null && !loadout.IsValid()) ||
                 ((!allowRebalancedHealth || loadout == null) && health > HealthLimit))
