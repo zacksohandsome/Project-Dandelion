@@ -272,10 +272,6 @@ MonoBehaviour:
     m_Localized: "\u53EF\u5411\u8ABF\u5EA6\u54E1\u7533\u8ACB\u524D\u5F80\u6536\u8CA8\u6A13\u5C64\u3002"
     m_Metadata:
       m_Items: []
-  - m_Id: 1597534266
-    m_Localized: "\u5DF2\u89E3\u9396\u56DE\u6536\u7814\u7A76\u3002"
-    m_Metadata:
-      m_Items: []
   - m_Id: 1597534267
     m_Localized: "\u7E7C\u7E8C\u51FA\u52E4"
     m_Metadata:
@@ -522,20 +518,12 @@ MonoBehaviour:
       \u80CC\u5305  \u2022  F1 \u64CD\u4F5C  \u2022  Q \u6536\u8CA8\u7AD9"
     m_Metadata:
       m_Items: []
-  - m_Id: 1597534327
-    m_Localized: "\u4E00\u822C\u6536\u8CA8\u5340"
-    m_Metadata:
-      m_Items: []
   - m_Id: 1597534328
     m_Localized: "\u6D3B\u9AD4\u6536\u5BB9\u5340"
     m_Metadata:
       m_Items: []
   - m_Id: 1597534329
     m_Localized: "\u6545\u969C\u8A2D\u5099\u5340"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1597534330
-    m_Localized: "\u591C\u9593\u5DE1\u6AA2\u5340"
     m_Metadata:
       m_Items: []
   - m_Id: 1597534331
@@ -767,16 +755,8 @@ MonoBehaviour:
     m_Localized: "{0} \xB7 \u6062\u5FA9 {1} \u9EDE\u751F\u547D \xB7 {2}"
     m_Metadata:
       m_Items: []
-  - m_Id: 1601728555
-    m_Localized: "\u5F9E\u4E00\u822C\u6536\u8CA8\u5340\u6210\u529F\u64A4\u96E2\u3002"
-    m_Metadata:
-      m_Items: []
   - m_Id: 1601728556
     m_Localized: "\u5F9E\u6D3B\u9AD4\u6536\u5BB9\u5340\u6210\u529F\u64A4\u96E2\u3002"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1601728557
-    m_Localized: "\u5E36\u8457\u5DE8\u578B\u6C99\u5A01\u746A\u6389\u843D\u7684\u5DE5\u5177\u5F9E\u6D3B\u9AD4\u6536\u5BB9\u5340\u64A4\u96E2\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 1601728558
@@ -911,16 +891,8 @@ MonoBehaviour:
     m_Localized: "\u8A2D\u5099\u5927\u5EF3"
     m_Metadata:
       m_Items: []
-  - m_Id: 1477216595977
-    m_Localized: "\u5DE1\u6AA2\u5927\u5EF3"
-    m_Metadata:
-      m_Items: []
   - m_Id: 1477216595978
     m_Localized: "\u6D3B\u9AD4\u8CA8\u7269\u6B04\u820D"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1477216595979
-    m_Localized: "\u6536\u8CA8\u5927\u5EF3"
     m_Metadata:
       m_Items: []
   - m_Id: 1477216595980
@@ -1266,20 +1238,12 @@ MonoBehaviour:
     m_Localized: "\u8A66\u7528\u54C1\u53EF\u7528 \xB7 {0}\u3002"
     m_Metadata:
       m_Items: []
-  - m_Id: 3965525192783
-    m_Localized: "\u6536\u8CA8\u5C08\u54E1"
-    m_Metadata:
-      m_Items: []
   - m_Id: 3965525192784
     m_Localized: "\u6D3B\u9AD4\u7167\u8B77\u54E1"
     m_Metadata:
       m_Items: []
   - m_Id: 3965525192785
     m_Localized: "\u7DAD\u4FEE\u6280\u5E2B"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3965525192786
-    m_Localized: "\u591C\u9593\u5DE1\u6AA2\u54E1"
     m_Metadata:
       m_Items: []
   - m_Id: 3965525192787
@@ -1983,7 +1947,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 102887228731393
-    m_Localized: "\u7F3A\u5C11\u6750\u6599"
+    m_Localized: "材料不足"
     m_Metadata:
       m_Items: []
   - m_Id: 102887228731394
@@ -2738,7 +2702,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906127
-    m_Localized: "補給在這兒，券放桌上就好。"
+    m_Localized: "回來啦。回收品先放這兒，我來跟清單核對。"
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906128
@@ -2746,7 +2710,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906129
-    m_Localized: "要歇就歇一下。我還有半張單子要對。"
+    m_Localized: "先喘口氣。你帶回來的東西，到現在還沒有哪一件想自己走掉。"
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906130
@@ -2786,7 +2750,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906139
-    m_Localized: "這麼晚還有人下來啊。補給還有，要的話過來。牠只是想聞聞你。"
+    m_Localized: "回來就好。牠比我早聽見貨梯的聲音，只是想聞聞你。"
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906140
@@ -2794,7 +2758,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906141
-    m_Localized: "你出去時敲兩下門框。我跟牠聽見了，就知道你平安出去了。"
+    m_Localized: "下次回來時敲兩下門，我跟牠就知道你平安到了。"
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906142
@@ -4423,6 +4387,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 171148955906621
     m_Localized: "\u76e4\u9ede\u53d6\u6d88\uff0c\u7e7c\u7e8c\u5de5\u4f5c\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906624
+    m_Localized: "回來啦。貨放桌上，你先坐。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906625
+    m_Localized: "我就知道是你。只有你會把退貨堆得比推車還高。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906626
+    m_Localized: "人回來就好。貨的事，我們等一下再算。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906627
+    m_Localized: "先喝口水。事故報告我幫你留了三行，應該夠吧？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906628
+    m_Localized: "牠比我早聽見升降梯。你看，尾巴都搖半天了。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906629
+    m_Localized: "回來得正好。我剛泡了茶，還沒被牠偷喝。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906630
+    m_Localized: "先坐。牠剛剛一直守著升降梯，假裝沒有在等你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906631
+    m_Localized: "今天就到這裡吧。要是有人問，我就說我們在等下一班升降梯。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906632
+    m_Localized: "本次出勤陣亡"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906633
+    m_Localized: "返回據點"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906634
+    m_Localized: "獲得 {0} 經驗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906635
+    m_Localized: "勝敗乃出勤常事。清運員，請回收貨站報到。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906636
+    m_Localized: "這次沒帶回貨物。好消息是，收貨站還收你。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906637
+    m_Localized: "迷宮拒收了你。收貨站接受退件。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906638
+    m_Localized: "你已被列為本日最急件。請返回據點，由本人簽收。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906639
+    m_Localized: "本次出勤提前結束。原因欄太小，寫不下。"
     m_Metadata:
       m_Items: []
   references:

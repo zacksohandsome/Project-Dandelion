@@ -3136,7 +3136,6 @@ MonoBehaviour:
   modeButtonLabel: {fileID: 693195843}
   materials: {fileID: 45552099}
   sufficientColor: {r: 0.88, g: 0.94, b: 0.94, a: 1}
-  shortageColor: {r: 1, g: 0.58, b: 0.47, a: 1}
 --- !u!1 &891583081
 GameObject:
   m_ObjectHideFlags: 0
@@ -7636,10 +7635,8 @@ MonoBehaviour:
   districtMaterialIcon: {fileID: 1997666636}
   districtMaterialLabel: {fileID: 1593743395}
   districtArt:
-  - {fileID: 21300000, guid: b175495cc7e80944596cb9e79f902df3, type: 3}
   - {fileID: 21300000, guid: ee6c3585b3385694e9fcd200e36198ef, type: 3}
   - {fileID: 21300000, guid: 85c324e543560814d890fc9a2a43335b, type: 3}
-  - {fileID: 21300000, guid: a8bfc64016ec5084dacf5a5cc43b8c19, type: 3}
   - {fileID: 21300000, guid: 20a601d9227c95b46969020564b1aa6a, type: 3}
   - {fileID: 21300000, guid: 8a896fcf53420bf40aebc405efe9f67d, type: 3}
   previousDistrict: {fileID: 1440300579}
@@ -7785,10 +7782,10 @@ RectTransform:
   - {fileID: 891583084}
   - {fileID: 608695270}
   - {fileID: 1799030002}
-  - {fileID: 1799040002}
   - {fileID: 1332208559}
   - {fileID: 1474008057}
   - {fileID: 295925063}
+  - {fileID: 1799040002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -14200,12 +14197,12 @@ GameObject:
   - component: {fileID: 1799040042}
   - component: {fileID: 1799040043}
   m_Layer: 5
-  m_Name: Counterfeit comparison
+  m_Name: Counterfeit item icon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1799040041
 RectTransform:
   m_ObjectHideFlags: 0

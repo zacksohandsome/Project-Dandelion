@@ -3,7 +3,6 @@ using System.Linq;
 using Dandelion.Expedition;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Dandelion.Campaign
@@ -98,7 +97,7 @@ namespace Dandelion.Campaign
         // 先鎖住新的探索指令。已開始的回合繼續播放及存檔，選單本身不送出行動。
         private void Open()
         {
-            if (blockInput == null || IsOpen)
+            if (blockInput == null || IsOpen || (expedition != null && expedition.DefeatInterruptsMenu))
                 return;
             blockInput(true);
             for (int i = 0; i < blockedCanvases.Length; i++)
@@ -169,14 +168,15 @@ namespace Dandelion.Campaign
             }
             if (view != View.Return || busy)
                 return;
-            if (expedition != null && !TryAbandon())
+            string dispatchId = null;
+            if (expedition != null && !TryAbandon(out dispatchId))
             {
                 error = GameText.Get("fieldMenu.abandonFailed", "The dispatch could not be settled. Try again or cancel.");
                 Render();
                 cancel.Select();
                 return;
             }
-            SceneManager.LoadScene(CampaignFlow.DepotScene);
+            CampaignFlow.ReturnFromDispatch(dispatchId);
         }
 
         private void CompleteQuit()
@@ -187,12 +187,27 @@ namespace Dandelion.Campaign
             Render();
         }
 
-        private bool TryAbandon()
+        // 確認放棄且結算存檔成功後，才把這趟出勤交給據點迎接流程。
+        private bool TryAbandon(out string dispatchId)
         {
+            dispatchId = null;
             if (CampaignFlow.Store.Read(out CampaignProgress progress) != CheckpointStatus.Ready || progress.profileId != profileId)
                 return false;
-            return !progress.HasDispatch ||
-                CampaignFlow.Store.Update(profileId, CampaignDispatchSave.Abandon) == CampaignChange.Applied;
+            if (!progress.HasDispatch)
+                return true;
+
+            string settledDispatch = null;
+            CampaignChange result = CampaignFlow.Store.Update(profileId, current =>
+            {
+                if (!CampaignDispatchSave.Abandon(current))
+                    return false;
+                settledDispatch = current.settledDispatch;
+                return true;
+            });
+            if (result != CampaignChange.Applied)
+                return false;
+            dispatchId = settledDispatch;
+            return true;
         }
 
         private void Render()

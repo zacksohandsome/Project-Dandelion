@@ -100,6 +100,8 @@ namespace Dandelion.Campaign
             if (craftResultConfirm != null)
                 craftResultConfirm.onClick.AddListener(CloseCraftResult);
             Reload();
+            if (!title)
+                SelectReturnGuest(CampaignFlow.TakeReturnedDispatch());
             Render();
         }
 
@@ -175,7 +177,7 @@ namespace Dandelion.Campaign
                 : GameText.Get("depot.zennLedger", "{0} Zenn   ·   {1} XP", progress.credits, progress.experience);
             UpdateCharacterStatusSurfaces();
             RefreshSettingsEntry();
-            if (page != Page.Service && serviceView != null)
+            if (page != Page.Service && !ShowsReturnGuest && serviceView != null)
                 serviceView.Hide();
             RenderServiceBar();
             RenderWarehouseFilters();
@@ -304,9 +306,6 @@ namespace Dandelion.Campaign
         private void RenderDepot()
         {
             depotPreviewFooter = progress.settlement?.Summary ?? progress.settlementSummary ?? "";
-            if (progress.bossUnlocked)
-                depotPreviewFooter = string.IsNullOrEmpty(depotPreviewFooter) ? GameText.Ui("Salvage research unlocked.") :
-                    depotPreviewFooter + "\n" + GameText.Ui("Salvage research unlocked.");
             if (progress.HasDispatch)
             {
                 ExpeditionState active = progress.ActiveRun();
@@ -327,6 +326,8 @@ namespace Dandelion.Campaign
             if (HasServiceBar)
             {
                 Show("Receiving depot", summary, replay, returnToTitle);
+                if (ShowsReturnGuest)
+                    PresentReturnGuest();
                 return;
             }
             Show("Receiving depot", summary,
@@ -363,7 +364,16 @@ namespace Dandelion.Campaign
                 forecast.Count(entry => entry.Outcome == DispatchLossOutcome.Insured), forecast.Count(entry => entry.Outcome == DispatchLossOutcome.Retained));
             Show(GameText.Get("abandon.title", "Abandon this dispatch?"), summary,
                 new Command(GameText.Get("abandon.keep", "Keep dispatch"), () => Navigate(Page.Depot)),
-                new Command(GameText.Get("abandon.confirm", "Confirm abandon"), () => Apply(CampaignDispatchSave.Abandon, "Dispatch closed.", Page.Depot)));
+                new Command(GameText.Get("abandon.confirm", "Confirm abandon"), AbandonAtDepot));
+        }
+
+        private void AbandonAtDepot()
+        {
+            if (Apply(CampaignDispatchSave.Abandon, "Dispatch closed.", Page.Depot) != CampaignChange.Applied)
+                return;
+            SelectReturnGuest(progress?.settledDispatch);
+            Render();
+            SelectFirstAvailable();
         }
 
         private void RenderDeparture()
@@ -498,9 +508,8 @@ namespace Dandelion.Campaign
                 ItemCatalog catalog = ItemCatalog.Current;
                 ItemCatalog.CraftRecipe candidate = catalog.Recipe(kind);
                 bool available = CampaignRules.CanCraft(progress, candidate, boostedCraft && candidate.SupportsBoosted);
-                return new ItemListView.Entry(new Gear { kind = kind }.Name,
-                    GameText.Get(available ? "workshop.canCraft" : "workshop.needMaterials",
-                        available ? "Ready to craft" : "Materials needed"), catalog.Icon(kind));
+                return RecipeListEntry(new Gear { kind = kind }.Name,
+                    GameText.Get("workshop.canCraft", "Ready to craft"), catalog.Icon(kind), available);
             }).ToArray();
             int selectedRecipe = recipe.HasValue ? Array.IndexOf(recipes, recipe.Value) : -1;
             itemList.Show(GameText.Get("workshop.blueprints", "Blueprints"), rows, selectedRecipe, index =>

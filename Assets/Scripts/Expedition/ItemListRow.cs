@@ -70,7 +70,8 @@ namespace Dandelion.Expedition
             note.fontSize = actionLabel ? 18 : defaultNoteSize;
             note.fontStyle = actionLabel ? FontStyle.Bold : defaultNoteStyle;
             note.resizeTextForBestFit = !actionLabel && defaultNoteBestFit;
-            note.color = entry.TextColor ?? (actionLabel && entry.Activate != null ? new Color(.70f, .91f, .87f) : defaultNoteColor);
+            note.color = entry.NoteColor ?? entry.TextColor ??
+                (actionLabel && entry.Activate != null ? new Color(.70f, .91f, .87f) : defaultNoteColor);
             button.interactable = !entry.IsSection && (!entry.IsAction || entry.Activate != null);
             // 成長頁在點擊或送出時才扣資源，移動鍵盤焦點只會反白。
             selected = entry.IsSection || entry.IsAction ? null : onSelected;

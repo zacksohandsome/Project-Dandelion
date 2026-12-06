@@ -12,12 +12,27 @@ namespace Dandelion.Expedition
         [SerializeField] private ItemListView loot;
         [SerializeField] private Button leave;
         [SerializeField] private Text leaveLabel;
+        [SerializeField] private GameObject defeatBackdrop;
+        [SerializeField] private Text defeatMessage;
+        [SerializeField] private Text defeatSummary;
+        private Color evacuationHeadingColor;
+        private int defeatLine;
 
         public Button Leave => leave;
+        public bool ShowingDefeat => defeatLine != 0 && gameObject.activeInHierarchy;
+
+        private void Awake() => evacuationHeadingColor = heading.color;
 
         public void Present(ExpeditionState state, ExpeditionSettlement settlement, bool campaign)
         {
             gameObject.SetActive(true);
+            if (state.result == ExpeditionResult.Defeated)
+            {
+                PresentDefeat(state, settlement, campaign);
+                return;
+            }
+            SetDefeatLayout(false);
+            heading.color = evacuationHeadingColor;
             heading.text = GameText.Ui("Successful evacuation");
             int experience = settlement?.experience ?? state.experience;
             int credits = settlement?.credits ?? state.vouchers / 2;
@@ -54,6 +69,43 @@ namespace Dandelion.Expedition
             loot.Show(title, rows, -1, null, false);
         }
 
-        public void Hide() => gameObject.SetActive(false);
+        // 每次陣亡只抽一次文案，語言切換或畫面重繪時保留同一句。
+        private void PresentDefeat(ExpeditionState state, ExpeditionSettlement settlement, bool campaign)
+        {
+            bool opening = defeatLine == 0;
+            if (opening)
+                defeatLine = Random.Range(1, 6);
+            SetDefeatLayout(true);
+            heading.color = new Color(1f, .51f, .51f);
+            heading.text = GameText.Get("settlement.defeatTitle", "Dispatch failed");
+            defeatMessage.text = GameText.Get($"settlement.defeatLine{defeatLine}", "The maze rejected the delivery. Receiving still accepts returns.");
+            defeatSummary.text = settlement?.Summary ?? GameText.Get("settlement.defeatTrial", "+{0} XP earned", state.experience);
+            leaveLabel.text = campaign ? GameText.Get("settlement.returnDepot", "Return to depot") : GameText.Ui("Return to trial menu");
+            if (opening)
+            {
+                defeatBackdrop.transform.SetAsLastSibling();
+                transform.SetAsLastSibling();
+                leave.Select();
+            }
+        }
+
+        private void SetDefeatLayout(bool defeated)
+        {
+            defeatBackdrop.SetActive(defeated);
+            defeatMessage.gameObject.SetActive(defeated);
+            defeatSummary.gameObject.SetActive(defeated);
+            totals.gameObject.SetActive(!defeated);
+            if (creditsTotal != null)
+                creditsTotal.gameObject.SetActive(!defeated);
+            if (defeated)
+                loot.Hide();
+        }
+
+        public void Hide()
+        {
+            defeatLine = 0;
+            defeatBackdrop.SetActive(false);
+            gameObject.SetActive(false);
+        }
     }
 }

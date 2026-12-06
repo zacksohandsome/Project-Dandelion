@@ -150,7 +150,7 @@ namespace Dandelion.Expedition
                 return;
             ExpeditionBoard[] sources = AuthoredBoards.ToArray();
             generatedBoards = new ExpeditionBoard[layout.Length];
-            int districtOffset = ((int)district - 1) * CargoDistricts.Floors;
+            int districtOffset = CargoDistricts.MainlineIndex(district) * CargoDistricts.Floors;
             for (int index = 0; index < layout.Length; index++)
             {
                 int floorStyle = index == layout.Length - 1 ? 1 : 0;
@@ -228,6 +228,8 @@ namespace Dandelion.Expedition
                     LeaveBoard();
                 return;
             }
+            if (evacuationPanel != null && evacuationPanel.ShowingDefeat)
+                return;
             if (!campaignMenuAvailable && keyboard.qKey.wasPressedThisFrame)
             {
                 LeaveBoard();
@@ -459,6 +461,11 @@ namespace Dandelion.Expedition
         // 存檔及演出完成才更新清單，避免玩家用上一回合的資料再執行一次操作。
         private void FinishFieldTurn()
         {
+            if (turns.State.result == ExpeditionResult.Defeated)
+            {
+                CloseMap();
+                CloseFieldPanel();
+            }
             if (cargoOpen && turns.State.result != ExpeditionResult.Exploring)
                 CloseCargo();
             if (pickupContinuation is { } pickup && (turns.State.result != ExpeditionResult.Exploring ||
@@ -653,6 +660,7 @@ namespace Dandelion.Expedition
             {
                 ExpeditionResult.Evacuated => GameText.Get("field.evacuated", "Evacuated. {0} XP and {1} Zenn.{2} Press Q.",
                     state.experience, (checkpoint as IExpeditionSettlementSource)?.Settlement?.credits ?? state.vouchers / 2, state.bossToolTaken ? " " + GameText.Ui("Salvage tool recovered.") : ""),
+                ExpeditionResult.Defeated when evacuationPanel != null => "",
                 ExpeditionResult.Defeated => GameText.Get("field.defeated", "Defeated. {0} XP earned. Press Q.", state.experience),
                 _ => ExplorationHint(state)
             };
@@ -661,12 +669,16 @@ namespace Dandelion.Expedition
                 recentLog.Present(state.recentEvents);
             if (evacuationPanel != null)
             {
-                if (state.result == ExpeditionResult.Evacuated && !pendingSave && fieldPanel == FieldPanel.None)
+                if (state.result is (ExpeditionResult.Evacuated or ExpeditionResult.Defeated) &&
+                    !pendingSave && fieldPanel == FieldPanel.None)
                     evacuationPanel.Present(state, (checkpoint as IExpeditionSettlementSource)?.Settlement, returnToDepot != null);
                 else
                     evacuationPanel.Hide();
             }
         }
+
+        public bool DefeatInterruptsMenu => evacuationPanel != null && turns?.State?.result == ExpeditionResult.Defeated &&
+            (!pendingSave || MenuTurnBusy);
 
         private string ExplorationHint(ExpeditionState state)
         {

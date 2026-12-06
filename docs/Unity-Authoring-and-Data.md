@@ -46,7 +46,7 @@ Unity 編輯與資料流程第一版，整理自第 1 至第 5 輪。相關規�
 
 ## 正式出勤樓層與色塊
 
-- 開啟 `Assets/Scenes/ExpeditionTrial.unity`。在 Hierarchy 找到區域與樓層，例如 `General receiving / Floor 1`。名稱帶有 `Alternate` 的是另一套配置。名稱為 `Configuration A / Floor 1` 等的配置供獨立出勤試玩使用。
+- 開啟 `Assets/Scenes/ExpeditionTrial.unity`。在 Hierarchy 找到區域與樓層，例如 `Live holding / Floor 1`。名稱帶有 `Alternate` 的是另一套配置。名稱為 `Configuration A / Floor 1` 等的配置供獨立出勤試玩使用。
 - 每個樓層根物件上的 `Expedition Board` 元件引用 `Floor` 和 `Walls and shelves` Tilemap。用 Tile Palette 改地板、牆和貨架，移動場景標記改出生點、出口、補給和機關。`Rooms`、`Room Signs`、`Refuge`、`Boss Area` 設定探索區域、門牌、安全區與首領區。在 `Enemy Placements` 調整敵人與巡邏路徑。
 - 場景中 `Expedition Controller` 的 `Boards`、`District Boards`、`District Variants` 欄位指定各組樓層。正式出勤依出勤種子及區域選用樓層變體。出勤數值用 `Expedition Tuning.asset`，道具及裝備用 `Expedition Item Catalog.asset`。
 - 教學在 `Assets/Scenes/EntryTest.unity`。若更動動線，在 `Prototype Room` 同步調整 `Exam Receiving Cell`、`Exam Bypass Entrance` 和 `Exam Bypass End`，讓場上箭頭落在預期的格子。

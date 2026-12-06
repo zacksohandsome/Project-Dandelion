@@ -6,10 +6,16 @@ namespace Dandelion.Tests
 {
     public sealed class DistrictLayoutTests
     {
-        [TestCase(CargoDistrict.Receiving)]
+        [Test]
+        public void DistrictResourcesContainOnlyTheMainline()
+        {
+            var districts = System.Array.ConvertAll(Resources.LoadAll<DistrictDefinition>("Districts"), definition => definition.district);
+            Assert.That(districts, Is.EquivalentTo(new[]
+                { CargoDistrict.LiveHolding, CargoDistrict.Equipment, CargoDistrict.ColdChain, CargoDistrict.AnomalyArchive }));
+        }
+
         [TestCase(CargoDistrict.LiveHolding)]
         [TestCase(CargoDistrict.Equipment)]
-        [TestCase(CargoDistrict.AfterHours)]
         public void DistrictAssetsGenerateForManySeeds(CargoDistrict district)
         {
             DistrictDefinition definition = DistrictDefinition.Load(district);

@@ -119,7 +119,6 @@ namespace Dandelion.Campaign
             else
             {
                 progress.activeCheckpoint = snapshot;
-                progress.bossUnlocked |= state.bossDefeated;
             }
             return true;
         }

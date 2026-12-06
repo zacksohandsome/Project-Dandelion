@@ -33,10 +33,8 @@ namespace Dandelion.Expedition
                 CargoDistrict district = State.district;
                 ServiceRole regional = district switch
                 {
-                    CargoDistrict.Receiving => ServiceRole.ReceivingClerk,
                     CargoDistrict.LiveHolding => ServiceRole.AnimalHandler,
                     CargoDistrict.Equipment => ServiceRole.MaintenanceTechnician,
-                    CargoDistrict.AfterHours => ServiceRole.NightInspector,
                     CargoDistrict.ColdChain => ServiceRole.ColdChainShopkeeper,
                     CargoDistrict.AnomalyArchive => ServiceRole.AnomalyArchiveShopkeeper,
                     _ => ServiceRole.Warehouse

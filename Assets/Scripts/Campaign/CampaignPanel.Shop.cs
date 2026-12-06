@@ -27,7 +27,7 @@ namespace Dandelion.Campaign
         {
             if (districtPreview == null)
                 return;
-            int index = (int)district - 1;
+            int index = CargoDistricts.MainlineIndex(district);
             districtPreview.sprite = index >= 0 && index < districtArt.Length ? districtArt[index] : null;
             if (districtPreview.sprite == null && DistrictDefinition.Load(district) is DistrictDefinition definition &&
                 definition.ground is Tile tile)
@@ -142,7 +142,7 @@ namespace Dandelion.Campaign
                 rect.offsetMax = Vector2.zero;
                 return;
             }
-            if (page == Page.Service)
+            if (page == Page.Service || ShowsReturnGuest)
             {
                 rect.anchorMin = new Vector2(.50f, .25f);
                 rect.anchorMax = new Vector2(.96f, .40f);
@@ -219,8 +219,9 @@ namespace Dandelion.Campaign
                 return;
             }
             CargoKind selected = supplyRecipe.HasValue && recipes.Contains(supplyRecipe.Value) ? supplyRecipe.Value : recipes[0];
-            var entries = recipes.Select(kind => new ItemListView.Entry(CargoStack.MaterialName(kind),
-                $"×{catalog.CraftedQuantity(kind)}", catalog.Icon(kind))).ToArray();
+            var entries = recipes.Select(kind => RecipeListEntry(CargoStack.MaterialName(kind),
+                $"×{catalog.CraftedQuantity(kind)}", catalog.Icon(kind),
+                CampaignRules.CanCraft(progress, catalog.Recipe(kind), false))).ToArray();
             itemList.Show(title, entries, Array.IndexOf(recipes, selected), index =>
             {
                 if (recipes[index] == selected)
@@ -238,6 +239,10 @@ namespace Dandelion.Campaign
                 CampaignRules.CanCraft(progress, recipe, false)), Back());
             PresentCraftCard(catalog.Icon(selected), recipe, boosted: false, gear: false);
         }
+
+        private static ItemListView.Entry RecipeListEntry(string name, string note, Sprite icon, bool available) =>
+            new(name, available ? note : GameText.Get("workshop.needMaterials", "Materials needed"), icon,
+                noteColor: available ? null : WorkshopRecipeCard.MaterialShortageColor);
 
         private void ConfirmPurchase(CargoKind item, long total, bool toPack)
         {

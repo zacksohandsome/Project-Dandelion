@@ -263,10 +263,6 @@ MonoBehaviour:
     m_Key: The dispatcher can send you to the receiving floors.
     m_Metadata:
       m_Items: []
-  - m_Id: 1597534266
-    m_Key: Salvage research unlocked.
-    m_Metadata:
-      m_Items: []
   - m_Id: 1597534267
     m_Key: Continue dispatch
     m_Metadata:
@@ -511,20 +507,12 @@ MonoBehaviour:
       \u2022  L log  \u2022  Tab backpack  \u2022  F1 controls  \u2022  Q depot"
     m_Metadata:
       m_Items: []
-  - m_Id: 1597534327
-    m_Key: General receiving
-    m_Metadata:
-      m_Items: []
   - m_Id: 1597534328
     m_Key: Live holding
     m_Metadata:
       m_Items: []
   - m_Id: 1597534329
     m_Key: Faulty equipment
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1597534330
-    m_Key: After-hours inspection
     m_Metadata:
       m_Items: []
   - m_Id: 1597534331
@@ -750,16 +738,8 @@ MonoBehaviour:
     m_Key: formula.effect
     m_Metadata:
       m_Items: []
-  - m_Id: 1601728555
-    m_Key: Evacuate from General receiving.
-    m_Metadata:
-      m_Items: []
   - m_Id: 1601728556
     m_Key: Evacuate from Live holding.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1601728557
-    m_Key: Evacuate from Live holding with the giant shawarma's salvage tool.
     m_Metadata:
       m_Items: []
   - m_Id: 1601728558
@@ -886,16 +866,8 @@ MonoBehaviour:
     m_Key: Equipment hall
     m_Metadata:
       m_Items: []
-  - m_Id: 1477216595977
-    m_Key: Inspection hall
-    m_Metadata:
-      m_Items: []
   - m_Id: 1477216595978
     m_Key: Live freight pens
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1477216595979
-    m_Key: Receiving hall
     m_Metadata:
       m_Items: []
   - m_Id: 1477216595980
@@ -1235,20 +1207,12 @@ MonoBehaviour:
     m_Key: field.trialReady
     m_Metadata:
       m_Items: []
-  - m_Id: 3965525192783
-    m_Key: Receiving clerk
-    m_Metadata:
-      m_Items: []
   - m_Id: 3965525192784
     m_Key: Animal handler
     m_Metadata:
       m_Items: []
   - m_Id: 3965525192785
     m_Key: Maintenance technician
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3965525192786
-    m_Key: Night inspector
     m_Metadata:
       m_Items: []
   - m_Id: 3965525192787
@@ -4374,6 +4338,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 171148955906621
     m_Key: field.complaintTape.counterfeit3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906624
+    m_Key: npc.ReceivingClerk.return.evacuated1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906625
+    m_Key: npc.ReceivingClerk.return.evacuated2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906626
+    m_Key: npc.ReceivingClerk.return.defeated1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906627
+    m_Key: npc.ReceivingClerk.return.defeated2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906628
+    m_Key: npc.NightInspector.return.evacuated1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906629
+    m_Key: npc.NightInspector.return.evacuated2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906630
+    m_Key: npc.NightInspector.return.defeated1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906631
+    m_Key: npc.NightInspector.return.defeated2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906632
+    m_Key: settlement.defeatTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906633
+    m_Key: settlement.returnDepot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906634
+    m_Key: settlement.defeatTrial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906635
+    m_Key: settlement.defeatLine1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906636
+    m_Key: settlement.defeatLine2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906637
+    m_Key: settlement.defeatLine3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906638
+    m_Key: settlement.defeatLine4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906639
+    m_Key: settlement.defeatLine5
     m_Metadata:
       m_Items: []
   m_Metadata:

@@ -25,10 +25,6 @@ MonoBehaviour:
       item: 7
       quantity: 1
       voucherCost: 4
-    - district: 4
-      item: 8
-      quantity: 2
-      voucherCost: 5
     floorHazardDamage: 4
     heavyPressDamage: 3
     heavyPressRange: 3

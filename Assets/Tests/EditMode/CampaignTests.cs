@@ -352,7 +352,6 @@ namespace Dandelion.Tests
             run.health = 0;
             run.result = ExpeditionResult.Defeated;
             run.experience = 3;
-            run.bossDefeated = true;
 
             using (LockProfile())
                 Assert.That(adapter.Save(run), Is.False);
@@ -364,7 +363,6 @@ namespace Dandelion.Tests
             Assert.That(settled.FindGear(charm), Is.Null);
             Assert.That(settled.warehouse.Any(gear => gear.kind == GearKind.BasicTool), Is.True);
             Assert.That(settled.experience, Is.EqualTo(3));
-            Assert.That(settled.bossUnlocked, Is.True);
             Assert.That(adapter.Save(run), Is.True);
             Assert.That(Read().revision, Is.EqualTo(settled.revision));
         }
@@ -486,8 +484,6 @@ namespace Dandelion.Tests
             Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Not.Null);
             Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.ColdChain), Is.Not.Null);
             Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AnomalyArchive), Is.Not.Null);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.AfterHours), Is.Not.Null);
-            Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Receiving), Is.Not.Null);
             Finish(Depart(out CampaignDispatchSave holding, CargoDistrict.LiveHolding), holding);
             Assert.That(CampaignRules.DistrictRequirement(Read(), CargoDistrict.Equipment), Is.Null);
             Finish(Depart(out CampaignDispatchSave equipment, CargoDistrict.Equipment), equipment);
@@ -506,22 +502,19 @@ namespace Dandelion.Tests
             }
         }
 
-        [TestCase(CargoDistrict.Receiving)]
-        [TestCase(CargoDistrict.AfterHours)]
-        public void ActiveLegacyDistrictCanSettleAfterRemovalFromDispatchMenu(CargoDistrict district)
+        [TestCase(1)]
+        [TestCase(4)]
+        public void RemovedDistrictIdsAreRejectedByDispatchAndProgress(int districtId)
         {
+            var district = (CargoDistrict)districtId;
             ExpeditionState run = Depart(out CampaignDispatchSave adapter);
-            Change(progress =>
-            {
-                run.district = district;
-                progress.activeCheckpoint = UnityEngine.JsonUtility.ToJson(run);
-                return true;
-            });
-            Assert.That(adapter.Read(out ExpeditionState resumed), Is.EqualTo(CheckpointStatus.Ready));
-            resumed.turn++;
-            resumed.result = ExpeditionResult.Evacuated;
-            Assert.That(adapter.Save(resumed), Is.True);
-            Assert.That(Read().HasCleared(district), Is.True);
+            run.district = district;
+            run.turn++;
+            Assert.That(CampaignRules.DistrictRequirement(Read(), district), Is.Not.Null);
+            Assert.That(adapter.Save(run), Is.False);
+            CampaignProgress progress = Read();
+            progress.clearedDistricts = 1 << districtId;
+            Assert.That(progress.IsValid(), Is.False);
         }
 
         [TestCase(ExpeditionResult.Evacuated)]

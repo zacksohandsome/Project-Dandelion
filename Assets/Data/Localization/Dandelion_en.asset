@@ -275,10 +275,6 @@ MonoBehaviour:
     m_Localized: The dispatcher can send you to the receiving floors.
     m_Metadata:
       m_Items: []
-  - m_Id: 1597534266
-    m_Localized: Salvage research unlocked.
-    m_Metadata:
-      m_Items: []
   - m_Id: 1597534267
     m_Localized: Continue dispatch
     m_Metadata:
@@ -523,20 +519,12 @@ MonoBehaviour:
       map  \u2022  L log  \u2022  Tab backpack  \u2022  F1 controls  \u2022  Q depot"
     m_Metadata:
       m_Items: []
-  - m_Id: 1597534327
-    m_Localized: General receiving
-    m_Metadata:
-      m_Items: []
   - m_Id: 1597534328
     m_Localized: Live holding
     m_Metadata:
       m_Items: []
   - m_Id: 1597534329
     m_Localized: Faulty equipment
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1597534330
-    m_Localized: After-hours inspection
     m_Metadata:
       m_Items: []
   - m_Id: 1597534331
@@ -765,16 +753,8 @@ MonoBehaviour:
     m_Localized: "{0} \xB7 +{1} HP \xB7 {2}"
     m_Metadata:
       m_Items: []
-  - m_Id: 1601728555
-    m_Localized: Evacuate from General receiving.
-    m_Metadata:
-      m_Items: []
   - m_Id: 1601728556
     m_Localized: Evacuate from Live holding.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1601728557
-    m_Localized: Evacuate from Live holding with the giant shawarma's salvage tool.
     m_Metadata:
       m_Items: []
   - m_Id: 1601728558
@@ -905,16 +885,8 @@ MonoBehaviour:
     m_Localized: Equipment hall
     m_Metadata:
       m_Items: []
-  - m_Id: 1477216595977
-    m_Localized: Inspection hall
-    m_Metadata:
-      m_Items: []
   - m_Id: 1477216595978
     m_Localized: Live freight pens
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1477216595979
-    m_Localized: Receiving hall
     m_Metadata:
       m_Items: []
   - m_Id: 1477216595980
@@ -1264,20 +1236,12 @@ MonoBehaviour:
     m_Localized: "Trial drink ready \xB7 {0}."
     m_Metadata:
       m_Items: []
-  - m_Id: 3965525192783
-    m_Localized: Receiving clerk
-    m_Metadata:
-      m_Items: []
   - m_Id: 3965525192784
     m_Localized: Animal handler
     m_Metadata:
       m_Items: []
   - m_Id: 3965525192785
     m_Localized: Maintenance technician
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3965525192786
-    m_Localized: Night inspector
     m_Metadata:
       m_Items: []
   - m_Id: 3965525192787
@@ -2743,7 +2707,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906127
-    m_Localized: "Supplies are here. Just put the vouchers on the table."
+    m_Localized: "Welcome back. Set the recovered cargo here. I’ll check it against the manifest."
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906128
@@ -2751,7 +2715,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906129
-    m_Localized: "Take a breather if you need one. I still have half a manifest to check."
+    m_Localized: "Take a breather. Nothing you brought back has tried to walk off yet."
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906130
@@ -2791,7 +2755,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906139
-    m_Localized: "Someone is still down here? I have supplies left. Come on over. The dog just wants to sniff you."
+    m_Localized: "Glad you made it back. My dog heard the lift before I did. She just wants to sniff you."
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906140
@@ -2799,7 +2763,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906141
-    m_Localized: "Knock twice on the way out. Then both of us will know you made it out all right."
+    m_Localized: "If you go back out, knock twice when you return. Then we’ll both know you made it."
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906142
@@ -4428,6 +4392,70 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 171148955906621
     m_Localized: "Inspection cancelled. Back to work."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906624
+    m_Localized: "Welcome back. Leave the cargo on the table and take a seat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906625
+    m_Localized: "I knew it was you. Nobody else stacks their returns higher than the cart."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906626
+    m_Localized: "Good to have you back. We can worry about the cargo later."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906627
+    m_Localized: "Have some water. I left you three lines on the incident report. Think that will do?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906628
+    m_Localized: "She heard the lift before I did. Look at that tail. It has been going for ages."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906629
+    m_Localized: "Good timing. I just made tea, and she has not stolen any yet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906630
+    m_Localized: "Sit down. She has been guarding the lift, pretending she was not waiting for you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906631
+    m_Localized: "Let us call it a day. If anyone asks, we are waiting for the next lift."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906632
+    m_Localized: "Fallen on dispatch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906633
+    m_Localized: "Return to depot"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906634
+    m_Localized: "+{0} XP earned"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906635
+    m_Localized: "A lost shift comes with the job. Please report back to receiving."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906636
+    m_Localized: "No cargo came back this time. Good news: receiving still takes you."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906637
+    m_Localized: "The maze rejected the delivery. Receiving still accepts returns."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906638
+    m_Localized: "You are now today’s most urgent parcel. Return to the depot and sign for yourself."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906639
+    m_Localized: "Your shift ended early. The reason exceeds the space provided."
     m_Metadata:
       m_Items: []
   references:

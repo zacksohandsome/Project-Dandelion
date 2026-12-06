@@ -96,9 +96,9 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: f3be7cc247cc4c6983febab6e9996be9, type: 3}
     personality: "Brisk and good-humored. Takes warehouse oddities in stride."
     lines:
-    - "Supplies are here. Just put the vouchers on the table."
+    - "Welcome back. Set the recovered cargo here. I’ll check it against the manifest."
     - "Twenty boxes came in today. By the time I counted twenty-one, it had walked off."
-    - "Take a breather if you need one. I still have half a manifest to check."
+    - "Take a breather. Nothing you brought back has tried to walk off yet."
   - role: 8
     speaker: "Animal handler"
     portrait: {fileID: 21300000, guid: 2e5fff0534fa44d19b39ae00bc1af28a, type: 3}
@@ -120,9 +120,9 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: 1ce1eb0a28b14663b035b22bcbcc106d, type: 3}
     personality: "Soft-spoken and watchful. Uses dry humor and trusts her Shiba on quiet rounds."
     lines:
-    - "Someone is still down here? I have supplies left. Come on over. The dog just wants to sniff you."
+    - "Glad you made it back. My dog heard the lift before I did. She just wants to sniff you."
     - "The log says it is just me and this one on patrol. If a third voice says hello, we keep walking."
-    - "Knock twice on the way out. Then both of us will know you made it out all right."
+    - "If you go back out, knock twice when you return. Then we’ll both know you made it."
   - role: 11
     speaker: "Alena \u00b7 Cold-chain supply attendant"
     portrait: {fileID: 21300000, guid: 96db32048c3448f99f1f9f66a8852988, type: 3}

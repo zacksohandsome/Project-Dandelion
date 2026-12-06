@@ -27,7 +27,7 @@ namespace Dandelion.Campaign
             .ToArray();
         private static EnemyKind[] CollectionEnemies => ItemCatalog.Current.Enemies.Kinds.ToArray();
         private static readonly CargoDistrict[] CollectionDistricts = ((CargoDistrict[])Enum.GetValues(typeof(CargoDistrict)))
-            .Where(district => district != CargoDistrict.Trial).ToArray();
+            .Where(CargoDistricts.IsMainline).ToArray();
 
         private Dictionary<CargoDistrict, HashSet<EnemyKind>> collectionDistrictEnemies;
         private int selectedCollectionItem = -1;
@@ -175,23 +175,22 @@ namespace Dandelion.Campaign
                 ? new ItemListView.Entry(ExpeditionTurns.Name(kind), "", CollectionEnemyIcon(kind)) : LockedCollectionRow()).ToArray();
             int index = selectedCollectionEnemy.HasValue ? Array.IndexOf(enemies, selectedCollectionEnemy.Value) : -1;
             string titleText = district.HasValue ? CargoDistricts.Name(district.Value) : GameText.Get("collection.allDistricts", "All districts");
-            string headingText = GameText.Get("collection.progress", "{0} · {1}/{2}", titleText, enemies.Count(collection.Has), enemies.Length);
-            itemList.Show(headingText, rows, index, row =>
+            itemList.Show(titleText, rows, index, row =>
             {
                 EnemyKind kind = enemies[row];
                 if (!collection.Has(kind))
                     return;
                 selectedCollectionEnemy = kind;
                 itemList.Select(row);
-                ShowCollectionEnemy(kind, collection);
+                ShowCollectionEnemy(kind);
             }, true);
             if (index < 0)
-                ShowCollectionDetails(null, DistrictCollectionProgress(collection));
+                ShowCollectionDetails(null, "");
             else
-                ShowCollectionEnemy(enemies[index], collection);
+                ShowCollectionEnemy(enemies[index]);
         }
 
-        private void ShowCollectionEnemy(EnemyKind kind, CampaignCollection collection)
+        private void ShowCollectionEnemy(EnemyKind kind)
         {
             EnemyTuning balance = collectionTuning.ForEnemy(kind);
             int hp = collectionTuning.BaseEnemyHealth(kind);
@@ -206,15 +205,9 @@ namespace Dandelion.Campaign
             string text = ExpeditionTurns.Name(kind) + "\n" + districts + "\n" + stats;
             if (resistances.Length > 0)
                 text += "\n" + string.Join("\n", resistances);
-            text += "\n\n" + GameText.Get($"collection.enemy.{kind}", "") + "\n\n" + DistrictCollectionProgress(collection);
+            text += "\n\n" + GameText.Get($"collection.enemy.{kind}", "");
             ShowCollectionDetails(CollectionEnemyIcon(kind), text);
         }
-
-        private string DistrictCollectionProgress(CampaignCollection collection) => string.Join("\n", CollectionDistricts.Select(district =>
-        {
-            HashSet<EnemyKind> kinds = collectionDistrictEnemies[district];
-            return GameText.Get("collection.progress", "{0} · {1}/{2}", CargoDistricts.Name(district), kinds.Count(collection.Has), kinds.Count);
-        }));
 
         private static HashSet<EnemyKind> DistrictEnemies(CargoDistrict district)
         {
@@ -241,6 +234,7 @@ namespace Dandelion.Campaign
             ItemCatalog.ShowIcon(collectionCounterfeitPortrait, counterfeit);
             if (collectionCounterfeitPortrait != null)
             {
+                collectionCounterfeitPortrait.gameObject.SetActive(counterfeit != null);
                 RectTransform portrait = collectionPortrait.rectTransform;
                 portrait.sizeDelta = Vector2.one * (counterfeit == null ? 128f : 64f);
                 portrait.anchoredPosition = new Vector2(counterfeit == null ? 80f : 48f, -76f);

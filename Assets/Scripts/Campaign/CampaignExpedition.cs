@@ -1,6 +1,5 @@
 using Dandelion.Expedition;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Dandelion.Campaign
 {
@@ -17,7 +16,7 @@ namespace Dandelion.Campaign
                 return;
             var save = new CampaignDispatchSave(CampaignFlow.Store, visit.ProfileId, visit.Id, visit.Revision);
             expedition.PrepareDispatch(save, visit.Id, visit.Loadout, visit.Layout, visit.Difficulty, visit.Seed,
-                () => SceneManager.LoadScene(CampaignFlow.DepotScene), visit.District, visit.GeneratedLayout);
+                () => CampaignFlow.ReturnFromDispatch(visit.Id), visit.District, visit.GeneratedLayout);
             if (fieldMenu != null)
             {
                 expedition.EnableCampaignMenu();

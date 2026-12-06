@@ -12,6 +12,7 @@ namespace Dandelion.Campaign
         internal static CampaignStore Store { get; private set; }
         internal static OrientationVisit Orientation { get; private set; }
         internal static DispatchVisit Dispatch { get; private set; }
+        private static string returnedDispatch;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
@@ -19,6 +20,7 @@ namespace Dandelion.Campaign
             Store = CampaignStore.OpenProfile();
             Orientation = null;
             Dispatch = null;
+            returnedDispatch = null;
         }
 
         internal static void BeginOrientation(string profile, bool review)
@@ -67,6 +69,19 @@ namespace Dandelion.Campaign
             DispatchVisit visit = Dispatch;
             Dispatch = null;
             return visit;
+        }
+
+        internal static void ReturnFromDispatch(string dispatchId)
+        {
+            returnedDispatch = dispatchId;
+            SceneManager.LoadScene(DepotScene);
+        }
+
+        internal static string TakeReturnedDispatch()
+        {
+            string dispatchId = returnedDispatch;
+            returnedDispatch = null;
+            return dispatchId;
         }
 
         internal sealed class OrientationVisit

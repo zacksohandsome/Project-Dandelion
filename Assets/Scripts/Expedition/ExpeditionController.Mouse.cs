@@ -101,6 +101,7 @@ namespace Dandelion.Expedition
             SetFieldButton(4, actionsVisible || map != null, map == null ? "mouse.map" : "mouse.close", map == null ? "Map [M]" : "Close");
             bool leaveVisible = campaignMenuAvailable ? !playing && !pendingSave && !inMenu :
                 playing || returnToDepot != null || (!inMenu && turns?.State != null);
+            leaveVisible &= !DefeatInterruptsMenu;
             SetFieldButton(5, leaveVisible, "mouse.leave", "Leave [Q]");
             SetFieldButton(6, actionsVisible && loaded, "mouse.shortcuts", "Shortcuts");
             bool canRetry = pendingSave && savingTurn == null;

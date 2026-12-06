@@ -23,7 +23,7 @@ namespace Dandelion.Campaign
         }
         [SerializeField] private ItemListView materials;
         [SerializeField] private Color sufficientColor = new(.88f, .94f, .94f);
-        [SerializeField] private Color shortageColor = new(1f, .58f, .47f);
+        internal static readonly Color MaterialShortageColor = new(1f, .44f, .45f);
 
         public void Present(CampaignProgress progress, ItemCatalog.CraftRecipe recipe, bool boosted, Action changeMode)
         {
@@ -107,7 +107,7 @@ namespace Dandelion.Campaign
             string amount = missing ? GameText.Get("workshop.missingQuantity", "{0}/{1} · Missing", owned, required) :
                 $"{owned}/{required}";
             return new ItemListView.Entry(name, amount, icon, rightNote: true,
-                textColor: missing ? shortageColor : sufficientColor, wrapLabel: true);
+                textColor: missing ? MaterialShortageColor : sufficientColor, wrapLabel: true);
         }
     }
 }

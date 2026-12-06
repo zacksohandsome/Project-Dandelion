@@ -216,10 +216,10 @@ namespace Dandelion.Expedition
             if (state.district == CargoDistrict.Trial)
                 return boards[state.configuration * CargoDistricts.Floors + floor];
 
-            int index = ((int)state.district - 1) * CargoDistricts.Floors + floor;
+            int index = CargoDistricts.MainlineIndex(state.district) * CargoDistricts.Floors + floor;
             bool useVariant = state.layoutRevision == 1 && DistrictLayout.UsesAlternate(state.seed, state.district, floor);
             ExpeditionBoard[] layouts = useVariant ? districtVariants : districtBoards;
-            return index < layouts.Length ? layouts[index] : null;
+            return index >= 0 && index < layouts.Length ? layouts[index] : null;
         }
 
         public bool Act(ExpeditionAction action, Vector2Int direction = default, ExpeditionInteraction? interaction = null, int pickupIndex = -1,

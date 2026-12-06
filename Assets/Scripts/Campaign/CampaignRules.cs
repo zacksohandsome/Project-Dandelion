@@ -413,7 +413,6 @@ namespace Dandelion.Campaign
             }
 
             progress.experience += state.experience;
-            progress.bossUnlocked |= state.bossDefeated;
             progress.activeCheckpoint = null;
             progress.dispatchedGear.Clear();
             while (progress.DraftPackUsed > progress.packCapacity &&

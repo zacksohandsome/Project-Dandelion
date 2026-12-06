@@ -29,7 +29,6 @@ namespace Dandelion.Campaign
         public bool retainUnlocked;
         public bool trapPocketUnlocked;
         public bool supplyPocketUnlocked;
-        public bool bossUnlocked;
         public bool evacuatedWithBossTool;
         public int clearedDistricts;
         public int clearCount;
@@ -182,7 +181,7 @@ namespace Dandelion.Campaign
             if (version != 1 || string.IsNullOrEmpty(profileId) || credits < 0 || experience < 0 || cloth < 0 || parts < 0 ||
                 specimens < 0 || straps < 0 || heatCloth < 0 || springs < 0 ||
                 clearCount < 0 || (briefedServices & ~((2 << (int)ServiceRole.Shop) - 1)) != 0 ||
-                (clearedDistricts & ~((2 << CargoDistricts.Count) - 2)) != 0 ||
+                (clearedDistricts & ~CargoDistricts.ClearMask) != 0 ||
                 revision < 0 || craftRandom == 0 || warehouse == null || dispatchedGear == null ||
                 (settlement != null && !settlement.IsValid()))
                 return false;
