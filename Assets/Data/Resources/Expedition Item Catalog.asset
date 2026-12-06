@@ -1561,7 +1561,7 @@ MonoBehaviour:
         chance: 100
         turns: 1
   - kind: 19
-    icon: {fileID: 21300000, guid: 1ac0758b560b1e545bd673032691f61e, type: 3}
+    icon: {fileID: 21300000, guid: 3ef15b8a3609426db4be9ac2ae6e6ad6, type: 3}
     stackLimit: 6
     pickupQuantity: 1
     shopPrice: 0
@@ -1607,7 +1607,7 @@ MonoBehaviour:
         chance: 100
         turns: 1
   - kind: 20
-    icon: {fileID: 21300000, guid: 5f4603d669ed45c4d9a0b964b20dd669, type: 3}
+    icon: {fileID: 21300000, guid: 7f0480c8c3864016b218715876c73ca1, type: 3}
     stackLimit: 6
     pickupQuantity: 1
     shopPrice: 0
@@ -1764,6 +1764,206 @@ MonoBehaviour:
       boostSpecimens: 1
       materials: []
     effects: []
+  - kind: 27
+    icon: {fileID: 21300000, guid: 0738b420fdc74f22a9cbe383e1b65efd, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 0
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    craftedQuantity: 0
+    recipe:
+      available: 0
+      parts: 2
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 0
+      amount: 1
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 28
+    icon: {fileID: 21300000, guid: 2732c9b269584f94a8a061039583ab43, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 0
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    craftedQuantity: 0
+    recipe:
+      available: 0
+      parts: 2
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 4
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 4
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 29
+    icon: {fileID: 21300000, guid: 0a4ddf0e096e4d5790f45cb1a605936c, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 5
+    impactRadius: 0
+    requiresEmptyTarget: 1
+    craftedQuantity: 0
+    recipe:
+      available: 0
+      parts: 2
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 13
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 30
+    icon: {fileID: 21300000, guid: 75b2c5eaf10c4cf182b7cd98fdfc8a77, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 0
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    craftedQuantity: 0
+    recipe:
+      available: 0
+      parts: 2
+      boostSpecimens: 1
+      materials: []
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 14
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 31
+    icon: {fileID: 21300000, guid: 1ac0758b560b1e545bd673032691f61e, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 4
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    craftedQuantity: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials:
+      - kind: 2
+        quantity: 1
+      - kind: 23
+        quantity: 1
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 6
+      amount: 1
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+    - trigger: 0
+      condition: 0
+      effect: 2
+      amount: 20
+      durationTurns: 2
+      status:
+        operation: 0
+        target: 0
+        kind: 0
+        strength: 1
+        chance: 100
+        turns: 1
+  - kind: 32
+    icon: {fileID: 21300000, guid: 50add8a998d54dadb9b5f61821ad35f0, type: 3}
+    stackLimit: 6
+    pickupQuantity: 1
+    shopPrice: 0
+    resalePrice: 0
+    dismantleParts: 0
+    exclusiveDrop: 0
+    throwRange: 4
+    impactRadius: 0
+    requiresEmptyTarget: 0
+    craftedQuantity: 0
+    recipe:
+      available: 0
+      parts: 0
+      boostSpecimens: 1
+      materials:
+      - kind: 1
+        quantity: 1
+      - kind: 22
+        quantity: 1
+    effects:
+    - trigger: 0
+      condition: 0
+      effect: 4
+      amount: 0
+      durationTurns: 1
+      status:
+        operation: 0
+        target: 1
+        kind: 3
+        strength: 2
+        chance: 100
+        turns: 2
   formulas:
   - kind: 0
     icon: {fileID: 21300000, guid: 1f115e562f2e61048bf007b22f04df46, type: 3}

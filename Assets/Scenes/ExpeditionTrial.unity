@@ -96048,6 +96048,7 @@ MonoBehaviour:
   floorArrivalPause: 0.45
   stepSeconds: 0.1
   chargeCellSeconds: 0.055
+  enemyAttackEffect: {fileID: 8006716623851671206, guid: a3cfc5afbc4f4e8792ff0321d13f639f, type: 3}
   thrustFeedback:
     prefab: {fileID: 4840101523968944699, guid: 11b2afeaee6bf95489e7aa01e7df6851, type: 3}
     seconds: 0.2

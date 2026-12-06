@@ -152,6 +152,8 @@ namespace Dandelion.Expedition
         public bool heavyPressUsed;
         public bool enteredBossArea;
         public bool exitRoomRevealed;
+        public int falseExitRoom;
+        public Vector2Int falseExitCell;
         public bool firstHitProtectionUsed;
         public bool potionCleanseUsed;
         public bool conveyorReversed;
@@ -218,11 +220,14 @@ namespace Dandelion.Expedition
         public int specialReadyTurn;
         public bool revealed;
         public bool recovering;
+        public bool recoveringFromStrike;
+        public bool prefersSpecial;
         public bool lootTaken;
         public int patrolIndex;
         public int dazedUntilTurn;
         public int evasionPenalty;
         public Vector2Int warningOrigin;
+        public Vector2Int warningFocus;
         public List<Vector2Int> warning = new();
         public List<ExpeditionStatus> statuses = new();
         public int HealthLimit => maxHealth > 0 ? maxHealth : ExpeditionBoard.Health(kind);

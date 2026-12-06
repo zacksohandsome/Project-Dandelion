@@ -217,11 +217,10 @@ namespace Dandelion.Campaign
                     () => Apply(p => CampaignRules.UnequipStoredGear(p, gear.Slot, true), saved), room);
                 var unequipStock = new Command(GameText.Get("warehouse.unequipStock", "Unequip to warehouse"),
                     () => Apply(p => CampaignRules.UnequipStoredGear(p, gear.Slot, false), saved));
-                if (gear.Slot == GearSlot.Weapon && warehouseAttackDirection == null)
-                    Show("Warehouse", info, unequipPack, unequipStock, AttackPreviewCommand(), Back());
+                if (gear.Slot == GearSlot.Weapon)
+                    Show("Warehouse", info, unequipPack, unequipStock, AttackPreviewCommand(gear), Back());
                 else
                     Show("Warehouse", info, unequipPack, unequipStock, Back());
-                ShowWarehouseAttack(gear);
                 return;
             }
             bool fromRetained = entry.Source == InventorySource.Retained;
@@ -247,9 +246,10 @@ namespace Dandelion.Campaign
                 actions.Add(new Command("Dismantle", () => Confirm(GameText.Get("warehouse.dismantle", "Dismantle {0} for {1} parts?", gear.Label, gear.DismantleYield),
                     () => Apply(p => CampaignRules.Trade(p, gear.id, true), "Parts recovered.", Page.Warehouse))));
             }
+            if (gear.Slot == GearSlot.Weapon)
+                actions.Add(AttackPreviewCommand(gear));
             actions.Add(Back());
             Show("Warehouse", info, actions.ToArray());
-            ShowWarehouseAttack(gear);
         }
 
         private void RenderStorageSupply(InventorySelection entry)

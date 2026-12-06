@@ -11,7 +11,7 @@ namespace Dandelion.Campaign
 {
     public sealed partial class CampaignPanel : MonoBehaviour
     {
-        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopUpgrade, Training, Confirm, AbandonConfirm, Shop, AttackPreview, Service, Expansion, WorkshopSupplies, CharacterStatus, Menu, Collection }
+        private enum Page { Depot, Departure, Warehouse, Insurance, Workshop, WorkshopBlueprints, WorkshopUpgrade, Training, Confirm, AbandonConfirm, Shop, Service, Expansion, WorkshopSupplies, CharacterStatus, Menu, Collection }
 
         [SerializeField] private bool title;
         [SerializeField] private Text facility;
@@ -96,12 +96,7 @@ namespace Dandelion.Campaign
                 previousDistrict.onClick.AddListener(() => ChangeDistrict(-1));
             if (nextDistrict != null)
                 nextDistrict.onClick.AddListener(() => ChangeDistrict(1));
-            if (warehouseAttackDirection != null)
-                warehouseAttackDirection.onClick.AddListener(() =>
-                {
-                    previewDirection = (previewDirection + 1) % PreviewDirections.Length;
-                    Render();
-                });
+            BindAttackPreview();
             if (craftResultConfirm != null)
                 craftResultConfirm.onClick.AddListener(CloseCraftResult);
             Reload();
@@ -112,7 +107,12 @@ namespace Dandelion.Campaign
         private void OnEnable() => GameText.Changed += Render;
         private void OnDisable() => GameText.Changed -= Render;
 
-        private void LateUpdate() => UpdateCommandPreview();
+        private void LateUpdate()
+        {
+            if (previewWeapon != null && UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+                CloseAttackPreview();
+            UpdateCommandPreview();
+        }
 
         private bool HasCommandPreviews => !title && page == Page.Depot && !HasServiceBar;
 
@@ -151,7 +151,7 @@ namespace Dandelion.Campaign
 
         private void Invoke(int index)
         {
-            if (!SettingsOpen && craftedGear == null && index < commands.Length && commands[index].Available)
+            if (!SettingsOpen && craftedGear == null && previewWeapon == null && index < commands.Length && commands[index].Available)
                 commands[index].Execute();
         }
 
@@ -163,6 +163,11 @@ namespace Dandelion.Campaign
 
         private void Render()
         {
+            if (previewWeapon != null)
+            {
+                RenderAttackPreview();
+                return;
+            }
             if (facility != null)
                 facility.text = GameText.Ui("UNDERGROUND RETURNS CENTER");
             ledger.text = title || progress == null ? "" : ledgerZenn == null
@@ -207,7 +212,6 @@ namespace Dandelion.Campaign
                 case Page.Service: RenderService(); break;
                 case Page.Expansion: RenderTraining(true); break;
                 case Page.Departure: RenderDeparture(); break;
-                case Page.AttackPreview: RenderAttackPreview(); break;
                 case Page.Warehouse: if (draftPackList != null) RenderStorage(); else RenderWarehouse(); break;
                 case Page.Insurance: RenderInsurance(); break;
                 case Page.WorkshopBlueprints: RenderBlueprints(); break;
@@ -427,7 +431,8 @@ namespace Dandelion.Campaign
                 progress.FindGear(progress.weaponId)?.Label ?? GameText.Ui("Unarmed"),
                 progress.FindGear(progress.armorId)?.Label ?? GameText.Ui("Empty"),
                 progress.FindGear(progress.charmId)?.Label ?? GameText.Ui("Empty"));
-            Show("Warehouse", summary,
+            var actions = new List<Command>
+            {
                 new Command(equipped ? "Unequip" : "Equip", () => Apply(p => CampaignRules.SelectGear(p, equipped ? null : item.id, item.Slot), "Loadout updated."), item != null),
                 new Command(GameText.Get(packed ? "warehouse.unpackGear" : "warehouse.packGear",
                         packed ? "Put back in warehouse" : "Put in expedition pack"),
@@ -438,8 +443,12 @@ namespace Dandelion.Campaign
                 new Command("Dismantle", () => Confirm(GameText.Get("warehouse.dismantle", "Dismantle {0} for {1} parts?", item.Label, item.DismantleYield),
                     () => Apply(p => CampaignRules.Trade(p, item.id, true), "Parts recovered.", Page.Warehouse)), tradable),
                 new Command("Request basic tool", () => Apply(CampaignRules.IssueBasicTool, "Basic tool issued."),
-                    !progress.warehouse.Exists(gear => gear.kind == GearKind.BasicTool)), Back());
-            ShowWarehouseAttack(item);
+                    !progress.warehouse.Exists(gear => gear.kind == GearKind.BasicTool))
+            };
+            if (item?.Slot == GearSlot.Weapon)
+                actions.Add(AttackPreviewCommand(item));
+            actions.Add(Back());
+            Show("Warehouse", summary, actions.ToArray());
         }
 
         private void RenderSupplyStorage(CargoKind kind)

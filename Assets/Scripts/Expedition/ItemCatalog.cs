@@ -309,6 +309,8 @@ namespace Dandelion.Expedition
             if (!showActual)
                 kind = CargoStack.ApparentKind(kind);
             string description = GameText.Get($"cargo.{kind}.description", "");
+            if (kind is CargoKind.ClipTrap or CargoKind.DullingPowder)
+                description += "\n\n" + GameText.Get($"cargo.{kind}.operation", "");
             string effects = ItemEffectText.Describe(Current.Effects(kind));
             if (description.Length == 0 || effects.Length == 0)
                 return description + effects;

@@ -19,7 +19,9 @@ namespace Dandelion.Expedition
         Gear = 0, Cloth = 1, Parts = 2, Specimen = 3, Strap = 4, HeatCloth = 5, Spring = 6, ClipTrap = 7, DullingPowder = 8, RecoveryPotion = 9,
         CounterfeitRecoveryPotion = 10, PalletDrivePin = 11, RobotControlRelay = 12,
         LifelineTea = 13, LikeNewSpray = 14, ScreamingRabbitHerb = 15, ComplaintTape = 16, ExitLamp = 17, OversizeWeight = 18, BloatedHerring = 19,
-        SofteningPowder = 20, StaticFoamBall = 21, ChickenDown = 22, GreaseproofFilm = 23, InsulatingFilling = 24, AnomalySeal = 25, MisprintedReceipt = 26
+        SofteningPowder = 20, StaticFoamBall = 21, ChickenDown = 22, GreaseproofFilm = 23, InsulatingFilling = 24, AnomalySeal = 25, MisprintedReceipt = 26,
+        CounterfeitLifelineTea = 27, CounterfeitLikeNewSpray = 28, CounterfeitComplaintTape = 29,
+        CounterfeitExitLamp = 30, CounterfeitBloatedHerring = 31, CounterfeitSofteningPowder = 32
     }
 
     [Serializable]
@@ -116,7 +118,19 @@ namespace Dandelion.Expedition
 
         public const int MaximumStoredQuantity = 99;
         public string Label => kind == CargoKind.Gear ? gear.Label : $"{MaterialName(kind)} ×{quantity}";
-        public static CargoKind ApparentKind(CargoKind kind) => kind == CargoKind.CounterfeitRecoveryPotion ? CargoKind.RecoveryPotion : kind;
+        public static CargoKind ApparentKind(CargoKind kind) => kind switch
+        {
+            CargoKind.CounterfeitRecoveryPotion => CargoKind.RecoveryPotion,
+            CargoKind.CounterfeitLifelineTea => CargoKind.LifelineTea,
+            CargoKind.CounterfeitLikeNewSpray => CargoKind.LikeNewSpray,
+            CargoKind.CounterfeitComplaintTape => CargoKind.ComplaintTape,
+            CargoKind.CounterfeitExitLamp => CargoKind.ExitLamp,
+            CargoKind.CounterfeitBloatedHerring => CargoKind.BloatedHerring,
+            CargoKind.CounterfeitSofteningPowder => CargoKind.SofteningPowder,
+            _ => kind
+        };
+
+        public static bool IsCounterfeit(CargoKind kind) => ApparentKind(kind) != kind;
 
         public static string MaterialName(CargoKind material) => GameText.Get($"cargo.{ApparentKind(material)}.name", material switch
         {

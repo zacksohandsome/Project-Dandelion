@@ -185,3 +185,78 @@
 - 替身名牌在據點提供前期販售及補貨，玩家在首次挑戰巨大沙威瑪前就能買到。觸發銷毀及每趟使用上限沿用飾品規則。
 - 活體暫存區補給商店販賣加大杯續命茶。前期補給商店可販賣如新出貨噴霧與緊急出口照明燈。奧客錄音帶也可配置在故障設備區的物資點。
 - 工作台顯示指定素材的掉落來源及所需數量。消耗道具要能在平常出勤與回據點時穩定補充。以可重複購買、一次製作多份或常見掉落提供用量。[掉落與補貨試玩起始值](Balance.md#首批擴充品項的掉落與補貨)
+
+## 品項文案定稿
+
+下列 51 則繁中文案已確認。執行里程碑的文案項目時，將定稿和英文對譯寫入 `Dandelion` 的繁中及英文字串表，補齊共用鍵表缺少的 `.description` 鍵。文案與從遊戲資料產生的數值、效果和條件一起顯示。原說明中仍有用的操作資訊一併保留，例如夾式陷阱放在相鄰格、遲鈍粉指定看得見的相鄰敵人。仿冒回復藥水的短文只用於圖鑑的仿冒品條目。
+
+### 武器、盔甲與飾品
+
+| 品項 | 說明鍵 | 繁中文案 |
+| --- | --- | --- |
+| 雪豹催單爪 | `gear.SnowLeopardClaw.description` | 催單守則第一條：人在原地，爪先到。 |
+| 果凍泡沫噴頭 | `gear.JellyFoamNozzle.description` | 清潔部說，等泡沫消了再擦。沒說泡沫裡的人該怎麼辦。 |
+| 活體回收網 | `gear.LiveRecoveryNet.description` | 網口印著「請勿掙扎」。據回收部統計，識字的活體也不太配合。 |
+| 報廢品全壘打棒 | `gear.ScrapBat.description` | 上次有人把貨打進隔壁區，兩邊都堅持那筆算對方的庫存。 |
+| 逾期退貨章 | `gear.OverdueStamp.description` | 蓋完章，離遠一點。 |
+| 定海伸縮桿 | `gear.DualExtendingPole.description` | 上手前記得喊兩次借過。一次喊給前面，一次喊給身後。 |
+| 易碎品泡泡衣 | `gear.BubbleSuit.description` | 挨第一下時，泡泡會替你先叫一聲。 |
+| 盤點石像服 | `gear.StocktakeStatue.description` | 上次穿著它盤點，午休回來，盤點表上多了一尊石像。 |
+| 原箱出勤服 | `gear.OriginalBoxSuit.description` | 穿著休息時，聽見堆高機的倒車聲就起來。上次有人睡醒已經在三樓。 |
+| 清倉紅標背心 | `gear.ClearanceVest.description` | 剩餘狀況低於五成，請加速出貨。 |
+| 閃身步護膝 | `gear.SidestepKneepads.description` | 左膝上寫「往旁邊」，右膝上寫「現在」。 |
+| 泡菜罈防漏裝 | `gear.KimchiSuit.description` | 品管測試：倒放十分鐘，泡菜汁一滴沒漏。試穿員出來後也一句話沒說。 |
+| 超材積絨偶裝 | `gear.OversizePlushSuit.description` | 裡頭塞了三隻退貨熊的棉。挨打時很有安全感，轉身時很有存在感。 |
+| 小確幸時刻 | `gear.LittleJoy.description` | 墜子裡的汽水還冒著泡。那天的午休只有五分鐘，這一口留得比較久。 |
+| 異常收容匣・補給券 | `gear.VoucherCase.description` | 測試紀錄 04　投入補給券一張，取出兩張。複核結果相同。因帳目無法結清，停止複核。 |
+| 連打集點卡 | `gear.PunchCard.description` | 印章沒墨了。夜班說，打得夠實，卡上自然會留印子。 |
+| 「您在這裡」羅盤 | `gear.HereCompass.description` | 定位成功。您還站在原地。 |
+| 替身名牌 | `gear.SubstituteBadge.description` | 名牌替你簽收了致命一擊。人事系統顯示你還在出勤。 |
+| 連鎖墜飾 | `gear.LinkCharm.description` | 壓機一響，墜飾就跟著喀啦作響。夜班拿它來猜哪條走道又得重排。 |
+
+### 消耗道具與仿冒品
+
+| 品項 | 說明鍵 | 繁中文案 |
+| --- | --- | --- |
+| 夾式陷阱 | `cargo.ClipTrap.description` | 佈置前請數一遍手指。佈置完再數一遍。 |
+| 遲鈍粉 | `cargo.DullingPowder.description` | 包裝上說「請在對方看清之前使用」。字印得特別小。 |
+| 回復藥水 | `cargo.RecoveryPotion.description` | 瓶蓋底下印著「還能上班」。喝完那口才看得到。 |
+| 加大杯續命茶 | `cargo.LifelineTea.description` | 冰塊照常，甜度隨便。備註欄寫著「人要撐到下班」。 |
+| 如新出貨噴霧 | `cargo.LikeNewSpray.description` | 一噴恢復出貨狀態。前一手填的退貨理由請自行撕除。 |
+| 怪叫兔子草 | `cargo.ScreamingRabbitHerb.description` | 「噫嘰——呀哈呃！」聲音是從葉子底下冒出來的。 |
+| 奧客錄音帶 | `cargo.ComplaintTape.description` | 新人訓練教材第三卷。聽完還能用正常音量說「我幫您確認」，就算及格。 |
+| 緊急出口照明燈 | `cargo.ExitLamp.description` | 能指出出口在哪一間。至於中間那幾間，燈表示它只負責指路。 |
+| 超材積砝碼 | `cargo.OversizeWeight.description` | 貼紙寫著「本品超重」。分揀秤第一次看到它時也這麼說。 |
+| 膨罐臭鯡魚 | `cargo.BloatedHerring.description` | 顧客反映：還沒開就知道壞了。 |
+| 綿綿軟筋散 | `cargo.SofteningPowder.description` | 雙腿照常上班，拳頭提前下班。 |
+| 靜電泡棉球 | `cargo.StaticFoamBall.description` | 摸過它的人下次交班都用點頭。握手出了兩次火花，夠了。 |
+| 仿冒回復藥水（圖鑑） | `cargo.CounterfeitRecoveryPotion.description` | 退貨理由原本寫「喝完比喝之前更需要回復藥水」。品管批示：成立。 |
+
+### 素材
+
+| 品項 | 說明鍵 | 繁中文案 |
+| --- | --- | --- |
+| 布料 | `cargo.Cloth.description` | 擴充出勤背包用的回收布。縫到第六格時才發現，舊標籤寫著「請勿超裝」。 |
+| 零件 | `cargo.Parts.description` | 工作臺通用的金屬零件。拆之前少一顆，裝回去多一顆。維修單只能勾一個。 |
+| 檢體 | `cargo.Specimen.description` | 強化製作用的密封檢體。今天的觀察紀錄寫「未見活動」。瓶底另外貼了一張「你走了以後有」。 |
+| 貨物束帶 | `cargo.Strap.description` | 收貨區回收的束帶，能固定貨箱、綁工具，還能把斷掉的提把接回去。班長的工具箱有三條，其中兩條正綁著工具箱。 |
+| 耐熱布料 | `cargo.HeatCloth.description` | 活體暫存區回收的製作素材。洗滌標籤只有一句「等它不再冒煙」。 |
+| 彈簧 | `cargo.Spring.description` | 設備拆下來的製作素材。領料請拿兩根，通常只有一根會跟你走到工作臺。 |
+| 棧板拖車驅動銷 | `cargo.PalletDrivePin.description` | 從棧板拖車拆下的驅動零件。拆到這根，拖車才終於肯留在維修區。 |
+| 搬運機控制繼電器 | `cargo.RobotControlRelay.description` | 從搬運機回收的控制零件。移交單的故障描述只有四個字：「太有主見」。 |
+| 四腿雞絨羽 | `cargo.ChickenDown.description` | 四腿雞身上回收的細絨。羽尖又軟又蓬，吹一下就浮起來，落下來時卻總是根部朝前，扎得像有人拿草梗戳你。 |
+| 耐油捲膜 | `cargo.GreaseproofFilm.description` | 從活體沙威瑪回收的製作素材。耐油測試合格，去味測試仍在進行。 |
+| 保冷填棉 | `cargo.InsulatingFilling.description` | 從冷鏈退貨品回收的填充素材。拆箱時不冷，夾在裡面的笑話比較冷。 |
+| 異常封條 | `cargo.AnomalySeal.description` | 從封存庫回收的製作素材。背面印著「請確認封條內外各有幾人」。 |
+| 錯印回執 | `cargo.MisprintedReceipt.description` | 從無人簽收件拆下的製作素材。收件人、寄件人和代收人都簽了同一個名字。你的。 |
+
+### 研究試用品
+
+| 品項 | 說明鍵 | 繁中文案 |
+| --- | --- | --- |
+| 借心分期飲 | `formula.BorrowedHeart.description` | 核准額度請見金色區段。到期由系統收回，櫃檯不受理展延。 |
+| 互相傷害果凍 | `formula.MutualHarmJelly.description` | 雙方均同意接受更大的傷害。另一方的簽名欄由研究員先填好了。 |
+| 關掉再開錠 | `formula.RebootTablet.description` | 研究員問我有沒有試過關掉再開。我說有，他就把藥錠遞過來了。 |
+| 酸到縮殼糖 | `formula.SourShellCandy.description` | 縮起來以後再拆第二顆。取用困難屬正常現象。 |
+| 地板是岩漿鞋套 | `formula.FloorIsLavaCovers.description` | 原型試走成功。休息室少了兩塊沙發坐墊，原因待查。 |
+| 回聲定位糖 | `formula.EchoCandy.description` | 試吃員問：「如果我聽得見牠，牠也聽得見我嗎？」研究員在表上勾了「雙向通訊正常」。 |

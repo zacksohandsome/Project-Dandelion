@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Dandelion.Prototype;
 using UnityEngine;
@@ -28,6 +29,7 @@ namespace Dandelion.Expedition
         [SerializeField, Min(0f)] private float floorArrivalPause = .45f;
         [SerializeField, Min(.01f)] private float stepSeconds = .10f;
         [SerializeField, Min(.01f)] private float chargeCellSeconds = .055f;
+        [SerializeField] private SpriteRenderer enemyAttackEffect;
         [SerializeField] private AttackFeedback thrustFeedback = new();
         [SerializeField] private AttackFeedback sweepFeedback = new();
         [SerializeField] private AttackFeedback shoveFeedback = new();
@@ -84,7 +86,17 @@ namespace Dandelion.Expedition
                     board.PresentWarning(entry.actorIndex, entry.warning);
                 if (entry.cue == RoomCue.Plate && tuning != null)
                     board.PresentSidePress(tuning.field.sidePressClosed);
-                PlayCueSound(entry);
+                PlayCueSound(board, entry);
+                if (entry.enemyBait is CargoKind bait)
+                {
+                    yield return PresentCabinetBait(board, entry, bait);
+                    continue;
+                }
+                if (entry.enemyStrike || entry.enemySpecialArea != null)
+                {
+                    yield return PresentEnemyAttack(board, entry);
+                    continue;
+                }
                 if (entry.attackVisual != ExpeditionAttackVisual.None)
                 {
                     AttackFeedback effect = PlayerAttackFeedback(entry.attackVisual);
@@ -103,6 +115,8 @@ namespace Dandelion.Expedition
                     nextFeedback = index + 1;
                     if (entry.travel == ExpeditionTravel.Contact)
                     {
+                        if (board.Enemies[entry.actorIndex].kind == EnemyKind.GiantShawarma)
+                            PlayEnemyAttackSound(EnemyKind.GiantShawarma);
                         float resultDelay = PlayAttackEffect(board, entry, impactFeedback);
                         if (resultDelay > 0f)
                             yield return new WaitForSecondsRealtime(resultDelay);
@@ -118,7 +132,7 @@ namespace Dandelion.Expedition
                     events[index + 1].cue == RoomCue.Damage && events[index + 1].cell == entry.cell)
                 {
                     ExpeditionEvent hit = events[++index];
-                    PlayCueSound(hit);
+                    PlayCueSound(board, hit);
                     yield return PresentCue(board, hit);
                 }
                 else
@@ -230,6 +244,11 @@ namespace Dandelion.Expedition
             motions.Clear();
             ExpeditionTravel travel = events[first].travel;
             bool charge = travel == ExpeditionTravel.Charge;
+            if (charge && board.Enemies[events[first].actorIndex].kind == EnemyKind.GiantShawarma)
+            {
+                yield return PresentShawarmaCharge(board, events, first, last, motions);
+                yield break;
+            }
             for (int index = first; index <= last; index++)
             {
                 ExpeditionEvent entry = events[index];
@@ -248,6 +267,30 @@ namespace Dandelion.Expedition
                     motion.Actor.position = motion.Destination;
             for (int index = charge ? last : first; index <= last; index++)
                 FinishTravel(board, events[index]);
+        }
+
+        // 沙威瑪逐格播出突進，越過一格才留下油星。快速演出沿用同一條結算路徑。
+        private IEnumerator PresentShawarmaCharge(ExpeditionBoard board, ExpeditionEvent[] events, int first, int last,
+            List<(Transform Actor, Vector3 Origin, Vector3 Destination)> motions)
+        {
+            float seconds = TravelSeconds(ExpeditionTravel.Charge);
+            Sprite oil = EnemyAttackSprite(EnemyKind.GiantShawarma);
+            PresentActorMotion(board, events[first], fastFeedback);
+            for (int index = first; index <= last; index++)
+            {
+                ExpeditionEvent step = events[index];
+                board.ShowEnemyApproach(step.actorIndex, step.cell);
+                motions.Clear();
+                AddTravel(board, step, motions);
+                if (motions.Exists(motion => motion.Actor.gameObject.activeInHierarchy))
+                    yield return Interpolate(motions, seconds);
+                else
+                    foreach (var motion in motions)
+                        motion.Actor.position = motion.Destination;
+                FinishTravel(board, step);
+                if (oil != null)
+                    SpawnEnemyEffect(board, oil, step.cell, step.direction, .70f, fastFeedback ? .08f : .18f);
+            }
         }
 
         private float TravelSeconds(ExpeditionTravel travel) => travel switch
@@ -308,11 +351,138 @@ namespace Dandelion.Expedition
                 board.PresentEnemyArrival(entry.actorIndex, entry.cell);
         }
 
-        private void PlayCueSound(ExpeditionEvent entry)
+        private void PlayCueSound(ExpeditionBoard board, ExpeditionEvent entry)
         {
+            if (!entry.silent && entry.enemySpecialArea != null &&
+                PlayEnemyAttackSound(board.Enemies[entry.actorIndex].kind))
+                return;
             int index = (int)entry.cue;
             if (!entry.silent && roomAudio != null && index < roomClips.Length && roomClips[index] != null)
                 roomAudio.PlayOneShot(roomClips[index], GamePreferences.EffectsVolume);
+        }
+
+        private bool PlayEnemyAttackSound(EnemyKind kind)
+        {
+            AudioClip clip = tuning == null ? null : tuning.ForEnemy(kind)?.attackSound;
+            if (clip == null || roomAudio == null)
+                return false;
+            roomAudio.PlayOneShot(clip, GamePreferences.EffectsVolume);
+            return true;
+        }
+
+        // 攻擊事件早於命中或迴避結果。快速演出同樣保留出手方向和實際作用格。
+        private IEnumerator PresentEnemyAttack(ExpeditionBoard board, ExpeditionEvent entry)
+        {
+            EnemyKind kind = board.Enemies[entry.actorIndex].kind;
+            bool seenSource = board.IsPresented(entry.enemyAttackOrigin);
+            float timing = fastFeedback ? .045f : .095f;
+            Sprite sprite = EnemyAttackSprite(kind);
+            Vector2Int visualDirection = kind switch
+            {
+                EnemyKind.ReverseExitLight => -entry.direction,
+                EnemyKind.FreezerKing => Vector2Int.up,
+                _ => entry.direction
+            };
+            if (entry.enemyStrike)
+            {
+                Transform actor = ActorTransform(board, entry);
+                Vector3 origin = actor.position;
+                Vector3 approach = origin + (board.Center(entry.cell) - board.Center(entry.enemyAttackOrigin)) * .24f;
+                if (seenSource)
+                    yield return Interpolate(new List<(Transform, Vector3, Vector3)> { (actor, origin, approach) }, timing);
+                PlayEnemyMeleeEffect(board, entry, timing);
+                if (sprite != null)
+                    SpawnEnemyEffect(board, sprite, entry.cell, entry.direction, .54f, timing * 2f);
+                if (seenSource)
+                    yield return Interpolate(new List<(Transform, Vector3, Vector3)> { (actor, approach, origin) }, timing);
+                yield break;
+            }
+
+            board.PresentEnemyAppearance(entry.actorIndex, entry.motion, entry.direction);
+            PresentActorMotion(board, entry, fastFeedback);
+            if (sprite != null && seenSource)
+            {
+                SpriteRenderer source = SpawnEnemyEffect(board, sprite, entry.enemyAttackOrigin, visualDirection, .62f, timing * 2f);
+                if (source != null && kind is (EnemyKind.JokeVendor or EnemyKind.SecondReturnCabinet) &&
+                    board.IsPresented(entry.cell))
+                    yield return Interpolate(new List<(Transform, Vector3, Vector3)>
+                        { (source.transform, source.transform.position, board.Center(entry.cell)) }, timing);
+                else
+                    yield return new WaitForSecondsRealtime(timing);
+            }
+
+            bool visibleArea = false;
+            if (sprite != null)
+                foreach (Vector2Int cell in entry.enemySpecialArea)
+                    visibleArea |= SpawnEnemyEffect(board, sprite, cell, visualDirection, .86f, timing * 2f) != null;
+            else if (board.IsPresented(entry.cell))
+                PlayEnemyMeleeEffect(board, entry, timing);
+
+            if (entry.enemyTerrainIce != null)
+            {
+                if (kind == EnemyKind.SortingMainframe && entry.enemyTerrainConveyor.Length > 1)
+                    yield return PresentConveyorReversal(board, entry, timing);
+                board.PresentTerrain(entry.enemyTerrainIce, entry.enemyTerrainConveyor, entry.enemyTerrainReversed);
+            }
+            if (visibleArea)
+                yield return new WaitForSecondsRealtime(timing);
+        }
+
+        // 誘餌演出沿實際落地的格子飛行，隨後才顯示該回合的地格預警。
+        private IEnumerator PresentCabinetBait(ExpeditionBoard board, ExpeditionEvent entry, CargoKind kind)
+        {
+            if (!board.IsPresented(entry.cell))
+                yield break;
+            Sprite sprite = ItemCatalog.Current.Icon(kind);
+            if (sprite == null)
+                yield break;
+            float timing = fastFeedback ? .055f : .13f;
+            SpriteRenderer bait = SpawnEnemyEffect(board, sprite, entry.enemyAttackOrigin, Vector2Int.up, .56f, timing * 2f);
+            if (bait == null)
+                yield break;
+            yield return Interpolate(new List<(Transform, Vector3, Vector3)>
+                { (bait.transform, bait.transform.position, board.Center(entry.cell)) }, timing);
+        }
+
+        // 警示燈先跳向新方向，箭頭依新輸送方向分段翻轉，再播放已結算的位移。
+        private IEnumerator PresentConveyorReversal(ExpeditionBoard board, ExpeditionEvent entry, float timing)
+        {
+            Vector2Int[] ordered = entry.enemyTerrainConveyor
+                .OrderBy(cell => cell.x * entry.direction.x).ToArray();
+            var flipped = new HashSet<Vector2Int>();
+            int sectionSize = Mathf.CeilToInt(ordered.Length / 3f);
+            for (int index = 0; index < ordered.Length; index += sectionSize)
+            {
+                for (int part = index; part < Mathf.Min(index + sectionSize, ordered.Length); part++)
+                    flipped.Add(ordered[part]);
+                board.PresentConveyor(ordered, entry.enemyTerrainReversed, flipped);
+                if (flipped.Count < ordered.Length)
+                    yield return new WaitForSecondsRealtime(timing / 2f);
+            }
+        }
+
+        private Sprite EnemyAttackSprite(EnemyKind kind) => tuning == null ? null : tuning.ForEnemy(kind)?.attackSprite;
+
+        private SpriteRenderer SpawnEnemyEffect(ExpeditionBoard board, Sprite sprite, Vector2Int cell, Vector2Int direction,
+            float size, float seconds)
+        {
+            if (enemyAttackEffect == null || !board.IsPresented(cell))
+                return null;
+            float angle = Mathf.Atan2(-direction.x, direction.y) * Mathf.Rad2Deg;
+            SpriteRenderer effect = Instantiate(enemyAttackEffect, board.Center(cell), Quaternion.Euler(0f, 0f, angle), board.transform);
+            effect.sprite = sprite;
+            effect.transform.localScale = Vector3.one * (size / Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y));
+            Destroy(effect.gameObject, seconds);
+            return effect;
+        }
+
+        private void PlayEnemyMeleeEffect(ExpeditionBoard board, ExpeditionEvent entry, float timing)
+        {
+            if (sweepFeedback.prefab == null || !board.IsPresented(entry.cell))
+                return;
+            float angle = Mathf.Atan2(-entry.direction.x, entry.direction.y) * Mathf.Rad2Deg;
+            GameObject effect = Instantiate(sweepFeedback.prefab, board.Center(entry.cell), Quaternion.Euler(0f, 0f, angle), board.transform);
+            Destroy(effect, timing * 2f);
         }
 
         private IEnumerator PresentCue(ExpeditionBoard board, ExpeditionEvent entry)

@@ -40,7 +40,7 @@ namespace Dandelion.Campaign
             foreach (Gear item in progress.warehouse)
                 Register(new ExpeditionItemChange(item.kind));
             foreach (CargoKind kind in ItemCatalog.Current.CargoKinds)
-                if (CampaignProgress.IsMaterial(kind) && progress.MaterialQuantity(kind) > 0)
+                if (!CargoStack.IsCounterfeit(kind) && CampaignProgress.IsMaterial(kind) && progress.MaterialQuantity(kind) > 0)
                     Register(new ExpeditionItemChange(kind, 1));
             foreach (CargoStack stack in progress.StoredSupplies)
                 RegisterStack(stack);
@@ -61,8 +61,16 @@ namespace Dandelion.Campaign
 
         private void RegisterStack(CargoStack stack)
         {
-            if (stack != null)
+            if (stack != null && !CargoStack.IsCounterfeit(stack.kind))
                 Register(stack.gear != null ? new ExpeditionItemChange(stack.gear.kind) : new ExpeditionItemChange(stack.kind, 1));
+        }
+
+        private void RegisterItemEvent(ExpeditionItemChange item)
+        {
+            // 一般品項拾取時登錄。仿冒品只在成功消耗的回合寫入圖鑑。
+            bool counterfeit = item.type == ExpeditionItemType.Material && CargoStack.IsCounterfeit((CargoKind)item.itemId);
+            if (counterfeit ? item.amount < 0 : item.amount > 0)
+                Register(item);
         }
 
         // 出勤寫檔成功時，收藏與回合進度一併寫入。裝備或試用品之後消耗、丟棄或回收都不移除收藏。
@@ -76,8 +84,7 @@ namespace Dandelion.Campaign
                 ExpeditionEvent entry = state.recentEvents[index];
                 if (entry.turn != state.turn)
                     break;
-                if (entry.item.amount > 0)
-                    Register(entry.item);
+                RegisterItemEvent(entry.item);
             }
         }
 
@@ -100,8 +107,7 @@ namespace Dandelion.Campaign
                         CatalogDiscovery.Add((int)enemy.kind, ref collection.enemies, ref collection.enemyIds);
             foreach (ExpeditionEvent entry in active.recentEvents ?? new List<ExpeditionEvent>())
             {
-                if (entry.item.amount > 0)
-                    collection.Register(entry.item);
+                collection.RegisterItemEvent(entry.item);
                 // 舊版停用的敵人也會是零生命。只有留有該位置受擊紀錄的才補登。
                 if (entry.phrase.kind != JournalPhraseKind.Hit || entry.phrase.target.kind != JournalSubjectKind.Enemy ||
                     entry.damage <= 0 || entry.floor < 0 || entry.floor >= active.floors.Count)

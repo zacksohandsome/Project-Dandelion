@@ -165,6 +165,11 @@ namespace Dandelion.Expedition
                 ExpeditionBoard board = BoardFor(candidate, floor);
                 if (board == null)
                     return false;
+                FloorProgress progress = candidate.floors[floor];
+                if (progress.falseExitRoom != 0 && (board.Blocks(progress.falseExitCell) ||
+                    board.DiscoveryMask(progress.falseExitCell) != progress.falseExitRoom ||
+                    progress.falseExitRoom == board.DiscoveryMask(board.Exit)))
+                    return false;
                 if (candidate.floors[floor].groundCargo != null && candidate.floors[floor].groundCargo.Exists(cargo => board.Blocks(cargo.cell)))
                     return false;
                 FloorMechanisms mechanisms = candidate.floors[floor].mechanisms;
@@ -425,7 +430,14 @@ namespace Dandelion.Expedition
             State.player = cell;
             int previousRooms = Current.discoveredRooms;
             bool previouslyVisitedRefuge = Current.refugeVisited;
-            Current.discoveredRooms |= Board.DiscoveryMask(cell);
+            int room = Board.DiscoveryMask(cell);
+            Current.discoveredRooms |= room;
+            if (Current.falseExitRoom != 0 && Current.falseExitRoom == room)
+            {
+                Current.falseExitRoom = 0;
+                Message = GameText.Get("field.falseExitCleared", "There is no exit here.");
+                Emit(RoomCue.Status, cell, Message, silent: true);
+            }
             Current.sightedRooms |= Board.VisibleRooms(cell);
             DiscoverRefuge();
             if (previousRooms != Current.discoveredRooms || previouslyVisitedRefuge != Current.refugeVisited)
@@ -616,7 +628,7 @@ namespace Dandelion.Expedition
                     Charge(enemy);
                 return;
             }
-            if (ConfusedEnemyAction(enemy))
+            if (!enemy.recoveringFromStrike && ConfusedEnemyAction(enemy))
                 return;
 
             Vector2Int nearest = EnemyFootprint.ClosestCell(enemy, State.player);
@@ -627,6 +639,26 @@ namespace Dandelion.Expedition
             {
                 enemy.chasing = true;
                 enemy.lastSeen = State.player;
+            }
+            // 首領普攻後留一回合追近或轉向，玩家能先補給或往出口移動。
+            if (enemy.recoveringFromStrike)
+            {
+                enemy.recoveringFromStrike = false;
+                if (range > 1)
+                    Pursue(enemy);
+                else
+                    Emit(RoomCue.Recover, enemy.position, "", silent: true, motion: ActorMotion.Recover,
+                        actorIndex: enemy.placement, direction: GridGeometry.Direction(State.player - nearest));
+                return;
+            }
+            if (State.layoutRevision == 2 && IsBoss(enemy.kind) && seesPlayer && range == 1 &&
+                (enemy.kind == EnemyKind.GiantShawarma || !enemy.prefersSpecial))
+            {
+                StrikePlayer(enemy);
+                enemy.recoveringFromStrike = true;
+                if (enemy.kind != EnemyKind.GiantShawarma)
+                    enemy.prefersSpecial = true;
+                return;
             }
             if (InvestigateNoise(enemy))
                 return;
@@ -696,7 +728,8 @@ namespace Dandelion.Expedition
                     if (cell == State.player)
                     {
                         Travel(cell, direction, ExpeditionTravel.Contact, enemy.placement);
-                        HurtPlayerDirect(enemy, enemy.kind == EnemyKind.GiantShawarma ? 4 : 3);
+                        HurtPlayerDirect(enemy, enemy.kind == EnemyKind.GiantShawarma
+                            ? FieldBalance.shawarmaChargeDamage : FieldBalance.palletChargeDamage);
                         Travel(enemy.position, direction, ExpeditionTravel.Recoil, enemy.placement);
                         break;
                     }

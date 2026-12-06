@@ -233,6 +233,15 @@ namespace Dandelion.Expedition
                     case ItemEffectKind.RevealExit:
                         Current.exitRoomRevealed = true;
                         break;
+                    case ItemEffectKind.RecallInvestigators:
+                        Emit(RoomCue.Switch, target, GameText.Get("field.backToPosts", "Return to your stations."));
+                        foreach (EnemyProgress investigator in Current.enemies)
+                            if (investigator.health > 0 && !investigator.chasing && investigator.investigateUntil > 0)
+                                investigator.investigateUntil = 0;
+                        break;
+                    case ItemEffectKind.RevealFalseExit:
+                        MarkFalseExit();
+                        break;
                     case ItemEffectKind.TemporaryHealth:
                         State.temporaryHealth = Mathf.Max(State.temporaryHealth, Mathf.Clamp(effect.amount, 0, 999));
                         State.temporaryHealthUntil = EffectExpires(effect);

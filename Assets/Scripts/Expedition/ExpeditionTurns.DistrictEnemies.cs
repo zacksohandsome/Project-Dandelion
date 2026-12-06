@@ -8,6 +8,13 @@ namespace Dandelion.Expedition
 {
     public sealed partial class ExpeditionTurns
     {
+        private static readonly CargoKind[] CabinetBait =
+        {
+            CargoKind.CounterfeitRecoveryPotion, CargoKind.CounterfeitLifelineTea, CargoKind.CounterfeitLikeNewSpray,
+            CargoKind.CounterfeitComplaintTape, CargoKind.CounterfeitExitLamp, CargoKind.CounterfeitBloatedHerring,
+            CargoKind.CounterfeitSofteningPowder
+        };
+
         public static bool IsBoss(EnemyKind kind) => kind is EnemyKind.GiantShawarma or EnemyKind.SortingMainframe or
             EnemyKind.FreezerKing or EnemyKind.SecondReturnCabinet;
 
@@ -42,18 +49,23 @@ namespace Dandelion.Expedition
                         !HasCrate(cell) && !GroundLootAt(cell).Any()).Select(cell => (Vector2Int?)cell).FirstOrDefault();
                     if (bait is Vector2Int origin)
                     {
+                        CargoKind kind = CabinetBait[State.Roll(CabinetBait.Length)];
                         GroundItems.Add(new GroundCargo
                         {
                             cell = origin,
-                            stack = new CargoStack { kind = CargoKind.CounterfeitRecoveryPotion, quantity = 1 }
+                            stack = new CargoStack { kind = kind, quantity = 1 }
                         });
-                        WarnSpecial(enemy, SpecialArea(origin, 1), GridGeometry.Direction(origin - enemy.position));
+                        Vector2Int aim = GridGeometry.Direction(origin - enemy.position);
+                        ExpeditionEvent release = Emit(RoomCue.PickUp, origin, "", actorIndex: enemy.placement, direction: aim);
+                        release.enemyBait = kind;
+                        release.enemyAttackOrigin = enemy.position;
+                        WarnSpecial(enemy, SpecialArea(origin, 1), aim, origin);
                     }
                     return true;
                 case EnemyKind.RepairSpider:
                     return RepairFriend(enemy);
                 case EnemyKind.JokeVendor when seesPlayer:
-                    WarnSpecial(enemy, SpecialArea(State.player, 1), GridGeometry.Direction(State.player - enemy.position));
+                    WarnSpecial(enemy, SpecialArea(State.player, 1), GridGeometry.Direction(State.player - enemy.position), State.player);
                     return true;
                 case EnemyKind.ReverseExitLight when seesPlayer:
                     Vector2Int direction = GridGeometry.Direction(State.player - enemy.position);
@@ -90,12 +102,13 @@ namespace Dandelion.Expedition
                 }
         }
 
-        private void WarnSpecial(EnemyProgress enemy, IEnumerable<Vector2Int> cells, Vector2Int direction)
+        private void WarnSpecial(EnemyProgress enemy, IEnumerable<Vector2Int> cells, Vector2Int direction, Vector2Int? focus = null)
         {
             enemy.warningOrigin = enemy.position;
             enemy.warning.AddRange(cells);
             if (enemy.warning.Count == 0)
                 return;
+            enemy.warningFocus = focus ?? enemy.warning[enemy.warning.Count / 2];
             Emit(RoomCue.Warning, enemy.position, GameText.Get("field.specialWarning", "{0} is preparing an action.", Name(enemy.kind)),
                 motion: ActorMotion.Windup, actorIndex: enemy.placement, direction: direction).warning = enemy.warning.ToArray();
         }
@@ -136,8 +149,25 @@ namespace Dandelion.Expedition
             enemy.warning.Clear();
             Vector2Int direction = enemy.kind == EnemyKind.FreezerKing
                 ? (enemy.specialPhase % 2 == 0 ? Vector2Int.left : Vector2Int.right) : Vector2Int.zero;
-            Emit(RoomCue.Recover, enemy.position, "", silent: true, motion: ActorMotion.Recover,
-                actorIndex: enemy.placement, direction: direction).warning = Array.Empty<Vector2Int>();
+            if (enemy.kind == EnemyKind.SortingMainframe)
+                direction = Current.conveyorReversed ? Vector2Int.right : Vector2Int.left;
+            else if (direction == Vector2Int.zero && area.Length > 0)
+                direction = GridGeometry.Direction(area[area.Length / 2] - enemy.position);
+            // 以這次結算使用的實際格子播放落點，預警取消時不會留下攻擊特效。
+            RoomCue cue = enemy.kind switch
+            {
+                EnemyKind.SortingMainframe => RoomCue.Switch,
+                EnemyKind.RepairSpider => RoomCue.Recover,
+                _ => RoomCue.Attack
+            };
+            Vector2Int focus = area.Contains(enemy.warningFocus) ? enemy.warningFocus : area[area.Length / 2];
+            ExpeditionEvent action = Emit(cue, focus, "", silent: enemy.kind == EnemyKind.RepairSpider,
+                motion: ActorMotion.Recover, actorIndex: enemy.placement, direction: direction);
+            action.enemyAttackOrigin = enemy.position;
+            action.warning = Array.Empty<Vector2Int>();
+            enemy.prefersSpecial = false;
+            if (enemy.kind != EnemyKind.RepairSpider)
+                action.enemySpecialArea = area;
 
             switch (enemy.kind)
             {
@@ -149,17 +179,20 @@ namespace Dandelion.Expedition
                         HurtPlayer(JournalSubject.Enemy(enemy.kind), FieldBalance.sortingPulseDamage, environment: true);
                     Current.conveyorReversed = !Current.conveyorReversed;
                     MoveConveyor(Conveyor.ToArray());
+                    CaptureTerrain(action);
                     break;
                 case EnemyKind.FreezerKing:
                     if (area.Contains(State.player))
                         HurtPlayer(JournalSubject.Enemy(enemy.kind), FieldBalance.freezerBreathDamage, environment: true);
                     Current.frost.RemoveAll(frost => Board.InBossArea(frost.cell));
                     Freeze(area);
+                    CaptureTerrain(action);
                     enemy.specialPhase ^= 1;
                     enemy.recovering = true;
                     break;
                 case EnemyKind.JokeVendor:
                     Freeze(area);
+                    CaptureTerrain(action);
                     break;
                 case EnemyKind.ReverseExitLight:
                     if (area.Contains(State.player) && GridGeometry.ClearLine(enemy.position, State.player, BlocksPursuit))
@@ -167,15 +200,23 @@ namespace Dandelion.Expedition
                     break;
                 case EnemyKind.UnclaimedParcel:
                     if (area.Contains(State.player))
-                        HurtPlayerDirect(enemy, 2);
+                        HurtPlayerDirect(enemy, FieldBalance.parcelStrikeDamage);
                     break;
                 case EnemyKind.SecondReturnCabinet:
                     if (area.Contains(State.player))
-                        DamageAt(State.player, 3, 0, Name(enemy.kind));
+                        HurtPlayer(JournalSubject.Enemy(enemy.kind), FieldBalance.cabinetBaitDamage, environment: true);
                     enemy.specialReadyTurn = State.turn + 2;
+                    enemy.recovering = true;
                     break;
             }
             return true;
+        }
+
+        private void CaptureTerrain(ExpeditionEvent action)
+        {
+            action.enemyTerrainIce = Ice.ToArray();
+            action.enemyTerrainConveyor = Conveyor.ToArray();
+            action.enemyTerrainReversed = Current.conveyorReversed;
         }
 
         private bool RepairFriend(EnemyProgress spider)

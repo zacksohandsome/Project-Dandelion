@@ -14,6 +14,7 @@ namespace Dandelion.Campaign
         [SerializeField] private Sprite collectionPalletTug;
         [SerializeField] private Sprite collectionRobot;
         [SerializeField] private Image collectionPortrait;
+        [SerializeField] private Image collectionCounterfeitPortrait;
         [SerializeField] private GameObject collectionDetails;
         [SerializeField] private ScrollRect collectionScroll;
         [SerializeField] private Text collectionText;
@@ -66,6 +67,16 @@ namespace Dandelion.Campaign
                 actions.Add(new Command(GameText.Get("collection.nextDistrict", "Next district"), () => ChangeCollectionDistrict(1),
                     collectionDistrict < CollectionDistricts.Length - 1));
             }
+            else if (selectedCollectionItem >= 0)
+            {
+                ExpeditionItemChange selectedItem = CollectionItems[selectedCollectionItem];
+                if (selectedItem.type == ExpeditionItemType.Gear && collection.Has(selectedItem))
+                {
+                    var gear = new Gear { kind = (GearKind)selectedItem.itemId };
+                    if (gear.Slot == GearSlot.Weapon)
+                        actions.Add(AttackPreviewCommand(gear));
+                }
+            }
             actions.Add(new Command(GameText.Get("collection.backToMenu", "Back to menu"), () => Navigate(Page.Menu)));
             Show(titleText, "", actions.ToArray());
             collectionDetails.SetActive(true);
@@ -103,9 +114,10 @@ namespace Dandelion.Campaign
                 ExpeditionItemChange item = items[index];
                 if (!collection.Has(item))
                     return;
+                float scroll = itemList.ScrollPosition;
                 selectedCollectionItem = index;
-                itemList.Select(index);
-                ShowCollectionItem(item, catalog);
+                RenderCollection();
+                itemList.ScrollPosition = scroll;
             }, true);
             if (selectedCollectionItem < 0)
                 ShowCollectionDetails(null, GameText.Get("collection.chooseItem", "Select a discovered item to read its entry."));
@@ -122,7 +134,15 @@ namespace Dandelion.Campaign
                     ResearchSamples.Describe((ResearchFormula)item.itemId) + "\n\n" + ResearchSamples.RecoveryNotice,
                 _ => ItemCatalog.Description((CargoKind)item.itemId, showActual: true)
             };
-            ShowCollectionDetails(item.Icon(catalog), CollectionItemName(item) + "\n\n" + description);
+            Sprite actual = item.Icon(catalog);
+            string text = CollectionItemName(item) + "\n\n" + description;
+            if (item.type == ExpeditionItemType.Material && CargoStack.IsCounterfeit((CargoKind)item.itemId))
+            {
+                text = GameText.Get("collection.counterfeitComparison", "Genuine (left) · Counterfeit (right)") + "\n\n" + text;
+                ShowCollectionDetails(catalog.Icon(CargoStack.ApparentKind((CargoKind)item.itemId)), text, actual);
+                return;
+            }
+            ShowCollectionDetails(actual, text);
         }
 
         private static string CollectionGearDescription(GearKind kind)
@@ -133,8 +153,8 @@ namespace Dandelion.Campaign
         }
 
         private static string CollectionItemName(ExpeditionItemChange item) =>
-            item.type == ExpeditionItemType.Material && item.itemId == (int)CargoKind.CounterfeitRecoveryPotion
-                ? GameText.Get("collection.counterfeit", "Counterfeit recovery potion") : item.Name;
+            item.type == ExpeditionItemType.Material && CargoStack.IsCounterfeit((CargoKind)item.itemId)
+                ? GameText.Get($"cargo.{(CargoKind)item.itemId}.name", item.Name) : item.Name;
 
         private static string CollectionItemCategory(ExpeditionItemChange item) => item.type switch
         {
@@ -215,9 +235,16 @@ namespace Dandelion.Campaign
         private ItemListView.Entry LockedCollectionRow() =>
             new(GameText.Get("collection.locked", "Undiscovered"), "", collectionUnknown, isAction: true);
 
-        private void ShowCollectionDetails(Sprite sprite, string value)
+        private void ShowCollectionDetails(Sprite sprite, string value, Sprite counterfeit = null)
         {
             ItemCatalog.ShowIcon(collectionPortrait, sprite);
+            ItemCatalog.ShowIcon(collectionCounterfeitPortrait, counterfeit);
+            if (collectionCounterfeitPortrait != null)
+            {
+                RectTransform portrait = collectionPortrait.rectTransform;
+                portrait.sizeDelta = Vector2.one * (counterfeit == null ? 128f : 64f);
+                portrait.anchoredPosition = new Vector2(counterfeit == null ? 80f : 48f, -76f);
+            }
             if (collectionText.text == value)
                 return;
             collectionText.text = value;

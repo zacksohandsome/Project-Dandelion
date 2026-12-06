@@ -502,7 +502,7 @@ namespace Dandelion.Expedition
             return available.Length > 0;
         }
 
-        private static HashSet<Vector2Int> Reachable(Vector2Int entry, Func<Vector2Int, bool> blocked)
+        internal static HashSet<Vector2Int> Reachable(Vector2Int entry, Func<Vector2Int, bool> blocked)
         {
             var visited = new HashSet<Vector2Int> { entry };
             var queue = new Queue<Vector2Int>();

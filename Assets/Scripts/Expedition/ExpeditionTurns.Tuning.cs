@@ -40,8 +40,18 @@ namespace Dandelion.Expedition
                 return Warn(enemy);
             if (range != 1)
                 return false;
-            HurtPlayerDirect(enemy, tuning != null ? tuning.StrikeDamage(enemy.kind) : enemy.kind == EnemyKind.TestRobot ? 3 : 1);
+            StrikePlayer(enemy);
             return true;
+        }
+
+        private void StrikePlayer(EnemyProgress enemy)
+        {
+            Vector2Int origin = EnemyFootprint.ClosestCell(enemy, State.player);
+            ExpeditionEvent attack = Emit(RoomCue.Attack, State.player, "", motion: ActorMotion.Strike,
+                actorIndex: enemy.placement, direction: GridGeometry.Direction(State.player - origin));
+            attack.enemyStrike = true;
+            attack.enemyAttackOrigin = origin;
+            HurtPlayerDirect(enemy, tuning != null ? tuning.StrikeDamage(enemy.kind) : enemy.kind == EnemyKind.TestRobot ? 3 : 1);
         }
 
         private bool Patrol(EnemyProgress enemy)

@@ -62,6 +62,10 @@ namespace Dandelion.Expedition
         public Sprite sidePressClosed;
         [Min(1)] public int freezerBreathDamage = 4;
         [Min(1)] public int sortingPulseDamage = 3;
+        [Min(1)] public int palletChargeDamage = 3;
+        [Min(1)] public int shawarmaChargeDamage = 4;
+        [Min(1)] public int cabinetBaitDamage = 6;
+        [Min(1)] public int parcelStrikeDamage = 2;
         [Min(0)] public float chainIncreasePerLink = .25f;
         [Min(1)] public float chainMultiplierCap = 2f;
     }
@@ -92,6 +96,8 @@ namespace Dandelion.Expedition
         public Sprite warnLeft;
         [Tooltip("Optional sprite for a left-facing action. It is mirrored for the right-facing action.")]
         public Sprite actLeft;
+        public Sprite attackSprite;
+        public AudioClip attackSound;
     }
 
 }

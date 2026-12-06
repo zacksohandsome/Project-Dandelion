@@ -37,14 +37,15 @@ namespace Dandelion.Expedition
                 return false;
             string label = CargoStack.MaterialName(kind);
             Message = GameText.Get("field.usedSupply", "Used {0}.", label);
-            Emit(RoomCue.PickUp, target, Message, item: new ExpeditionItemChange(kind, -1));
+            ExpeditionEvent use = Emit(RoomCue.PickUp, target, Message, item: new ExpeditionItemChange(kind, -1));
             ItemEffect[] effects = ItemCatalog.Current.Effects(kind);
+            int before = State.health;
             if (ItemCatalog.Current.ThrowRange(kind) == 0)
                 ApplyItemEffects(effects, ItemEffectTrigger.Use, State.player, label);
             else
             {
-                ItemEffect[] onEnemies = effects.Where(effect => effect != null && effect.effect != ItemEffectKind.InvestigateNoise).ToArray();
-                ItemEffect[] atLanding = effects.Where(effect => effect != null && effect.effect == ItemEffectKind.InvestigateNoise).ToArray();
+                ItemEffect[] onEnemies = effects.Where(effect => effect != null && !ActsAtLanding(effect)).ToArray();
+                ItemEffect[] atLanding = effects.Where(effect => effect != null && ActsAtLanding(effect)).ToArray();
                 ApplyItemEffects(atLanding, ItemEffectTrigger.Use, target, label);
                 var hit = new HashSet<EnemyProgress>();
                 foreach (Vector2Int cell in ConsumableArea(kind, target))
@@ -54,7 +55,41 @@ namespace Dandelion.Expedition
                         ApplyItemEffects(onEnemies, ItemEffectTrigger.Use, enemy.position, label);
                 }
             }
+            if (State.health > before)
+            {
+                use.playerHealth = State.health;
+                use.phrase = new JournalPhrase(JournalPhraseKind.HealthRecovered, amount: State.health - before);
+            }
+            if (CargoStack.IsCounterfeit(kind))
+            {
+                Message = GameText.Get("field.counterfeitUsed", "The {0} was counterfeit.", label);
+                Emit(RoomCue.Status, target, Message, silent: true);
+            }
             return true;
+        }
+
+        private static bool ActsAtLanding(ItemEffect effect) =>
+            effect.effect is ItemEffectKind.InvestigateNoise or ItemEffectKind.RecallInvestigators;
+
+        // 假燈只標記同層可到達的其他房間。把標記另存，進房時清除且保留真出口。
+        private void MarkFalseExit()
+        {
+            int currentRoom = Board.DiscoveryMask(State.player);
+            int exitRoom = Board.DiscoveryMask(Board.Exit);
+            HashSet<Vector2Int> reachable = DistrictLayout.Reachable(State.player,
+                cell => Board.Blocks(cell) || (ReturnRouteSealed && !Board.InBossArea(cell)));
+            Vector2Int[] candidates = reachable.Select(cell => (Cell: cell, Room: Board.DiscoveryMask(cell)))
+                .Where(candidate => candidate.Cell != Board.Exit && candidate.Room != 0 &&
+                    candidate.Room != currentRoom && candidate.Room != exitRoom)
+                .GroupBy(candidate => candidate.Room).OrderBy(room => room.Key)
+                .Select(room => room.OrderBy(candidate => candidate.Cell.y).ThenBy(candidate => candidate.Cell.x).First().Cell)
+                .ToArray();
+            if (candidates.Length == 0)
+                return;
+            Vector2Int[] unexplored = candidates.Where(cell => !Board.IsDiscovered(Current, cell)).ToArray();
+            Vector2Int[] rooms = unexplored.Length > 0 ? unexplored : candidates;
+            Current.falseExitCell = rooms[State.Roll(rooms.Length)];
+            Current.falseExitRoom = Board.DiscoveryMask(Current.falseExitCell);
         }
 
         private void StartNoiseInvestigation(Vector2Int target, int turns)

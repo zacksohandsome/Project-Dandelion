@@ -178,6 +178,28 @@ namespace Dandelion.Tests
         }
 
         [Test]
+        public void CounterfeitCollectionUnlocksOnlyWhenUseIsSaved()
+        {
+            ExpeditionState run = Depart(out CampaignDispatchSave adapter);
+            const CargoKind kind = CargoKind.CounterfeitExitLamp;
+            var pickup = new ExpeditionItemChange(kind, 1);
+            run.turn = 1;
+            Assert.That(run.loadout.AddMaterial(kind, 1), Is.True);
+            run.recentEvents.Add(new ExpeditionEvent { turn = run.turn, item = pickup });
+            Assert.That(adapter.Save(run), Is.True);
+            Assert.That(Read().collection.Has(pickup), Is.False);
+
+            run.turn++;
+            Assert.That(run.loadout.SpendMaterial(kind), Is.True);
+            run.recentEvents.Add(new ExpeditionEvent { turn = run.turn, item = new ExpeditionItemChange(kind, -1) });
+            using (LockProfile())
+                Assert.That(adapter.Save(run), Is.False);
+            Assert.That(Read().collection.Has(pickup), Is.False);
+            Assert.That(adapter.Save(run), Is.True);
+            Assert.That(Read().collection.Has(pickup), Is.True);
+        }
+
+        [Test]
         public void CollectionMigratesExistingStockAndKeepsBoughtSuppliesAfterSale()
         {
             CampaignProgress legacy = Read();

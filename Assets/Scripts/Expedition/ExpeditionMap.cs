@@ -54,11 +54,15 @@ namespace Dandelion.Expedition
                     var cell = new Vector2Int(x, y);
                     var index = new Vector2Int(x - bounds.xMin, y - bounds.yMin);
                     bool known = board.HasGround(cell) && board.IsDiscovered(progress, cell);
-                    bool marked = !known && markedRoom != 0 && board.DiscoveryMask(cell) == markedRoom;
+                    int room = board.DiscoveryMask(cell);
+                    bool falseExit = progress.falseExitRoom != 0 && cell == progress.falseExitCell;
+                    bool marked = !known && room != 0 && (room == markedRoom || room == progress.falseExitRoom);
                     Color baseColor = marked ? Color.Lerp(UnknownColor, ExitColor, .22f) : CellColor(board, cell, known);
                     surface.Add(index, Vector2.zero, Vector2.one, baseColor);
                     if (!known && echoed.Contains(cell))
                         PaintEnemyOutline(surface, index);
+                    if (known && falseExit)
+                        surface.Add(index, new Vector2(.30f, .30f), new Vector2(.70f, .70f), state.OnFinalFloor ? EvacuationColor : ExitColor);
                     if (!known || board.Blocks(cell))
                         continue;
 
@@ -115,7 +119,7 @@ namespace Dandelion.Expedition
             if (progress.mechanisms != null)
                 text.AppendLine(GameText.Get("map.sidePress", "<color=#ffb25c>Ⅱ</color> Side press"));
             int known = progress.sightedRooms | progress.discoveredRooms;
-            if (progress.exitRoomRevealed)
+            if (progress.exitRoomRevealed || progress.falseExitRoom != 0)
                 text.AppendLine(GameText.Get("map.exitRoomMarked", "Exit room marked"));
             for (int room = 0; room < board.RoomCount; room++)
             {

@@ -70,7 +70,7 @@ namespace Dandelion.Expedition
             Upload();
         }
 
-        internal void DrawConveyors(IEnumerable<Vector2Int> cells, bool reversed)
+        internal void DrawConveyors(IEnumerable<Vector2Int> cells, bool reversed, HashSet<Vector2Int> reversedSoFar = null)
         {
             positions.Clear();
             colors.Clear();
@@ -82,8 +82,9 @@ namespace Dandelion.Expedition
                 Quad(cell, .07f, .19f, .93f, .24f, stripe);
                 Quad(cell, .07f, .76f, .93f, .81f, stripe);
                 Quad(cell, .26f, .46f, .74f, .54f, stripe);
-                float end = reversed ? .26f : .74f;
-                float sign = reversed ? 1f : -1f;
+                bool facesLeft = reversedSoFar == null || reversedSoFar.Contains(cell) ? reversed : !reversed;
+                float end = facesLeft ? .26f : .74f;
+                float sign = facesLeft ? 1f : -1f;
                 for (int part = 0; part < 3; part++)
                 {
                     float x = end + sign * part * .075f;

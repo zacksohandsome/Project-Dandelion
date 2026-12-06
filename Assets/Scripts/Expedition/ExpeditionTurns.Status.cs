@@ -54,7 +54,8 @@ namespace Dandelion.Expedition
                     StatusOperation.ClearAll => true,
                     _ => false
                 });
-                if (removed > 0)
+                bool clearedTemporary = enemy == null && effect.operation == StatusOperation.ClearAll && ClearTemporaryEffects();
+                if (removed > 0 || clearedTemporary)
                     StatusCue(enemy, GameText.Get("status.cleared", "{0}: statuses cleared", StatusSubject(enemy).Name));
                 return;
             }
@@ -80,6 +81,21 @@ namespace Dandelion.Expedition
             }
             ExpeditionStatus.Merge(statuses, effect.kind, effect.strength, effect.turns);
             StatusCue(enemy, GameText.Get("status.applied", "{0}: {1}", StatusSubject(enemy).Name, ExpeditionStatus.NameOf(effect.kind)));
+        }
+
+        // 重啟與仿冒噴霧也清除試用品和地形造成的暫時效果。裝備提供的常駐能力值仍隨配裝生效。
+        private bool ClearTemporaryEffects()
+        {
+            bool hadEffects = State.temporaryHealth > 0 || DirectDamageModifier != 0 || ResistsTerrain ||
+                EchoActive || State.slideTurns > 0;
+            State.temporaryHealth = 0;
+            State.temporaryHealthUntil = 0;
+            State.directDamageChange = 0;
+            State.directDamageUntil = 0;
+            State.terrainResistanceUntil = 0;
+            State.echoUntil = 0;
+            State.slideTurns = 0;
+            return hadEffects;
         }
 
         private bool Chance(int percent) => percent >= 100 || (percent > 0 && State.Roll(100) < percent);

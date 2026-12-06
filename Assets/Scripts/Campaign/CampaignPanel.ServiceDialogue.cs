@@ -9,7 +9,6 @@ namespace Dandelion.Campaign
         [SerializeField] private ServicePortraitPanel servicePortrait;
         private ServicePortraitPanel serviceView;
         private Page servicePage;
-        private Page attackPreviewFrom;
         private readonly int[] dialogueLines = new int[(int)ServiceRole.Shop + 1];
 
         private void OpenService(Page destination)
@@ -95,11 +94,5 @@ namespace Dandelion.Campaign
             Present();
         }
 
-        private Command AttackPreviewCommand() =>
-            new(GameText.Get("depot.attackOpen", "Attack range preview"), () =>
-            {
-                attackPreviewFrom = page;
-                Navigate(Page.AttackPreview);
-            });
     }
 }

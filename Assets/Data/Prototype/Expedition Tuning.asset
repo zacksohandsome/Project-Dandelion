@@ -35,14 +35,19 @@ MonoBehaviour:
     dropPlateDamage: 3
     sidePressOpen: {fileID: -824467362, guid: b3f9e1ccf16d4644eb84aee8085b6ff4, type: 3}
     sidePressClosed: {fileID: -1941520012, guid: b3f9e1ccf16d4644eb84aee8085b6ff4, type: 3}
-    freezerBreathDamage: 4
-    sortingPulseDamage: 3
+    freezerBreathDamage: 7
+    sortingPulseDamage: 4
+    palletChargeDamage: 3
+    shawarmaChargeDamage: 4
+    cabinetBaitDamage: 9
+    parcelStrikeDamage: 4
     chainIncreasePerLink: 0.25
     chainMultiplierCap: 2
   playerEvasion: 0
   enemies:
   - kind: 0
     health: 0
+    strikeDamage: 2
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -61,6 +66,7 @@ MonoBehaviour:
     actLeft: {fileID: 0}
   - kind: 2
     health: 0
+    strikeDamage: 2
     defense: 0
     evasion: 40
     behaviorOrder: 000000000100000002000000
@@ -69,7 +75,8 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 3
-    health: 0
+    health: 10
+    strikeDamage: 3
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -77,8 +84,11 @@ MonoBehaviour:
     idleSprite: {fileID: 21300000, guid: 0c5db8ef87b7ba740a463a4405dcd200, type: 3}
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
+    attackSprite: {fileID: 21300000, guid: 34c3fc8d75504452895feeb35c65fa53, type: 3}
+    attackSound: {fileID: 8300000, guid: ef53fde85a594a838ddaf2724029e9e3, type: 3}
   - kind: 4
     health: 0
+    strikeDamage: 3
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -88,6 +98,7 @@ MonoBehaviour:
     actLeft: {fileID: 0}
   - kind: 5
     health: 7
+    strikeDamage: 3
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -96,7 +107,8 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 6
-    health: 15
+    health: 20
+    strikeDamage: 5
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -104,8 +116,11 @@ MonoBehaviour:
     idleSprite: {fileID: 21300000, guid: ee0e722f0217e464e9560be87484bbc8, type: 3}
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
+    attackSprite: {fileID: 21300000, guid: eb74e1c6a75b4b00a5b3bc3daa301883, type: 3}
+    attackSound: {fileID: 8300000, guid: e995beaf597149198ec03dfefaf3ef9b, type: 3}
   - kind: 7
     health: 6
+    strikeDamage: 4
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -122,8 +137,10 @@ MonoBehaviour:
     idleSprite: {fileID: 21300000, guid: 1fd1487d1b448e24a8fc2054fcde9cdf, type: 3}
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
+    attackSprite: {fileID: 21300000, guid: 79a08f9e5a044742a1886be1e015e934, type: 3}
   - kind: 9
-    health: 16
+    health: 39
+    strikeDamage: 6
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -131,6 +148,8 @@ MonoBehaviour:
     idleSprite: {fileID: 21300000, guid: ba42d3bc13d634445af70b9d82519c0d, type: 3}
     warnLeft: {fileID: 21300000, guid: 3eb53904b05fcb04ab09af0c86ebfe8d, type: 3}
     actLeft: {fileID: 21300000, guid: 71132e992bfbff743beb20400209c17d, type: 3}
+    attackSprite: {fileID: 21300000, guid: ec358e2c96b94fc6a19c9a9ad13652a7, type: 3}
+    attackSound: {fileID: 8300000, guid: d97ca8562f0f44df8de7ebc78f9b7db5, type: 3}
   - kind: 10
     health: 6
     defense: 0
@@ -140,8 +159,10 @@ MonoBehaviour:
     idleSprite: {fileID: 21300000, guid: 55c6ebdf60b5a9446ada2ac228d00f8a, type: 3}
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
+    attackSprite: {fileID: 21300000, guid: fc454ce38a1e403e8b881a395848571e, type: 3}
   - kind: 11
     health: 9
+    strikeDamage: 5
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -159,7 +180,8 @@ MonoBehaviour:
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
   - kind: 13
-    health: 17
+    health: 65
+    strikeDamage: 8
     defense: 0
     evasion: 0
     behaviorOrder: 000000000100000002000000
@@ -167,3 +189,5 @@ MonoBehaviour:
     idleSprite: {fileID: 21300000, guid: e097593ddaac0d847ad8065f3f9db719, type: 3}
     warnLeft: {fileID: 0}
     actLeft: {fileID: 0}
+    attackSprite: {fileID: 21300000, guid: 83f0fda90e3d438abfc43707ef67a782, type: 3}
+    attackSound: {fileID: 8300000, guid: 9b5383c58cdb4c3b8f994c15c1d15b17, type: 3}

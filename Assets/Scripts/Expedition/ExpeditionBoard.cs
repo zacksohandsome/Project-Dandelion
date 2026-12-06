@@ -735,7 +735,11 @@ namespace Dandelion.Expedition
                 if (!paintedIce.Contains(cell))
                     PaintGround(cell, new Color(.56f, .85f, 1f));
             paintedIce = frozen;
+            PresentConveyor(conveyor, reversed);
+        }
 
+        internal void PresentConveyor(IEnumerable<Vector2Int> conveyor, bool reversed, HashSet<Vector2Int> reversedSoFar = null)
+        {
             var visibleConveyor = new List<Vector2Int>();
             foreach (Vector2Int cell in conveyor)
                 if (IsPresented(cell))
@@ -746,7 +750,7 @@ namespace Dandelion.Expedition
                 return;
             }
             conveyorGeometry ??= new ExpeditionAimOverlay(ground, GetComponent<Grid>());
-            conveyorGeometry.DrawConveyors(visibleConveyor, reversed);
+            conveyorGeometry.DrawConveyors(visibleConveyor, reversed, reversedSoFar);
         }
 
         private void PaintGround(Vector2Int cell, Color color)

@@ -10,14 +10,14 @@ namespace Dandelion.Expedition
             CargoKind.ExitLamp, CargoKind.OversizeWeight, CargoKind.BloatedHerring, CargoKind.SofteningPowder, CargoKind.StaticFoamBall
         };
 
-        private const int AuthoredActionBase = 1000000;
+        private const int CatalogActionBase = 1000000;
 
         public static CargoKind? Cargo(ExpeditionAction action)
         {
-            if ((int)action >= AuthoredActionBase)
+            if ((int)action >= CatalogActionBase)
             {
-                var kind = (CargoKind)((int)action - AuthoredActionBase);
-                return ItemCatalog.Current.IsAuthoredConsumable(kind) ? kind : null;
+                var kind = (CargoKind)((int)action - CatalogActionBase);
+                return UsesCatalogAction(kind) ? kind : null;
             }
             int index = (int)action - (int)ExpeditionAction.UseLifelineTea;
             return index >= 0 && index < Kinds.Length ? Kinds[index] : null;
@@ -25,11 +25,15 @@ namespace Dandelion.Expedition
 
         public static ExpeditionAction? Action(CargoKind kind)
         {
-            if (ItemCatalog.IsAuthored((int)kind))
-                return ItemCatalog.Current.IsAuthoredConsumable(kind) ? (ExpeditionAction)(AuthoredActionBase + (int)kind) : null;
+            if (UsesCatalogAction(kind))
+                return (ExpeditionAction)(CatalogActionBase + (int)kind);
             int index = Array.IndexOf(Kinds, kind);
             return index < 0 ? null : ExpeditionAction.UseLifelineTea + index;
         }
+
+        private static bool UsesCatalogAction(CargoKind kind) =>
+            (CargoStack.IsCounterfeit(kind) && kind != CargoKind.CounterfeitRecoveryPotion) ||
+            ItemCatalog.Current.IsAuthoredConsumable(kind);
 
         public static bool IsAimed(ExpeditionAction action) => action is ExpeditionAction.PlaceTrap or ExpeditionAction.UsePowder ||
             (Cargo(action) is CargoKind kind && ItemCatalog.Current.ThrowRange(kind) > 0);

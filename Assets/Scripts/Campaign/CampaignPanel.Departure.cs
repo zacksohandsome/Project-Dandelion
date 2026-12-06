@@ -12,8 +12,15 @@ namespace Dandelion.Campaign
     {
         [SerializeField] private ItemListView departureItems;
         [SerializeField] private ItemListView expansionCosts;
+        [SerializeField] private GameObject attackPreviewModal;
+        [SerializeField] private Text attackPreviewTitle;
         [SerializeField] private Text attackPreview;
-        [SerializeField] private Button warehouseAttackDirection;
+        [SerializeField] private Button attackPreviewClose;
+        [SerializeField] private Button attackPreviewRotate;
+        private Gear previewWeapon;
+        private GameObject previewPreviousSelection;
+        private float previewListScroll;
+        private float previewPackScroll;
         [SerializeField] private AttackPattern unarmedPattern;
         private int previewDirection;
 
@@ -24,16 +31,14 @@ namespace Dandelion.Campaign
         };
         private static readonly string[] DirectionArrows = { "↑", "↗", "→", "↘", "↓", "↙", "←", "↖" };
 
-        private string AttackPreviewText(Gear weapon, bool warehouse = false)
+        private string AttackPreviewText(Gear weapon)
         {
             AttackPattern pattern = weapon == null ? unarmedPattern : ItemCatalog.Current.Pattern(weapon.kind);
             if (pattern == null)
                 pattern = unarmedPattern;
             Vector2Int direction = PreviewDirections[previewDirection];
-            string heading = warehouse
-                ? GameText.Get("warehouse.rangeHeading", "Attack range {0}", DirectionArrows[previewDirection])
-                : GameText.Get("depot.attackPreview", "Attack pattern · {0} {1}",
-                    weapon?.ColoredName ?? GameText.Ui("Unarmed"), DirectionArrows[previewDirection]);
+            string heading = GameText.Get("depot.attackPreview", "Attack pattern · {0} {1}",
+                weapon.ColoredName, DirectionArrows[previewDirection]);
             ItemCatalog.GearBalance balance = weapon == null ? null : ItemCatalog.Current.Balance(weapon.kind);
             bool timed = balance?.timedTrapDamage > 0;
             if (pattern == null && !timed)
@@ -66,48 +71,64 @@ namespace Dandelion.Campaign
             return text.ToString();
         }
 
-        // 倉庫的選取事件已拿到品項。預覽這把武器，切換朝向不影響目前配裝。
-        private void ShowWarehouseAttack(Gear gear)
+        private void BindAttackPreview()
         {
-            if (gear?.Slot != GearSlot.Weapon || attackPreview == null || warehouseAttackDirection == null)
+            if (attackPreviewModal == null)
                 return;
-            SetWarehousePackWidth(.727f);
-            attackPreview.text = AttackPreviewText(gear, warehouse: true);
-            attackPreview.gameObject.SetActive(true);
-            warehouseAttackDirection.gameObject.SetActive(true);
-            warehouseAttackDirection.GetComponentInChildren<Text>(true).text =
-                GameText.Get("depot.turnAttack", "Turn attack preview");
+            attackPreviewRotate.onClick.AddListener(() =>
+            {
+                previewDirection = (previewDirection + 1) % PreviewDirections.Length;
+                RenderAttackPreview();
+            });
+            attackPreviewClose.onClick.AddListener(CloseAttackPreview);
         }
 
-        private void SetWarehousePackWidth(float rightEdge)
+        private Command AttackPreviewCommand(Gear weapon) =>
+            new(GameText.Get("warehouse.viewAttackRange", "View attack range"), () => OpenAttackPreview(weapon));
+
+        // 倉庫與圖鑑傳入選取的武器。彈窗獨立更新方向，底下的清單和捲動位置留在原處。
+        private void OpenAttackPreview(Gear weapon)
         {
-            if (page != Page.Warehouse || draftPackList == null)
+            if (attackPreviewModal == null || weapon?.Slot != GearSlot.Weapon)
                 return;
-            var rect = (RectTransform)draftPackList.transform;
-            rect.anchorMax = new Vector2(rightEdge, rect.anchorMax.y);
-            if (warehouseDetailsScroll != null)
-            {
-                var description = (RectTransform)warehouseDetailsScroll.transform;
-                description.anchorMax = new Vector2(rightEdge, description.anchorMax.y);
-            }
+            previewWeapon = weapon;
+            previewDirection = 0;
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            previewPreviousSelection = events == null ? null : events.currentSelectedGameObject;
+            previewListScroll = itemList == null ? 1f : itemList.ScrollPosition;
+            previewPackScroll = draftPackList == null ? 1f : draftPackList.ScrollPosition;
+            RenderAttackPreview();
+            attackPreviewModal.SetActive(true);
+            attackPreviewRotate.Select();
         }
 
         private void RenderAttackPreview()
         {
-            Show(GameText.Get("depot.attackOpen", "Attack range preview"),
-                AttackPreviewText(progress.PrepareLoadout().weapon) + "\n\n" +
-                    GameText.Get("depot.attackLegend", "● Your position    ■ Tiles hit"),
-                new Command(GameText.Get("depot.turnAttack", "Turn attack preview"),
-                    () => { previewDirection = (previewDirection + 1) % PreviewDirections.Length; Render(); }),
-                new Command(GameText.Get("service.back", "Back to service"), () => Navigate(attackPreviewFrom)));
+            attackPreviewTitle.text = GameText.Get("warehouse.viewAttackRange", "View attack range");
+            attackPreview.text = AttackPreviewText(previewWeapon) + "\n\n" +
+                GameText.Get("depot.attackLegend", "● Your position    ■ Tiles hit");
+            attackPreviewRotate.GetComponentInChildren<Text>(true).text = GameText.Get("depot.turnAttack", "Turn attack preview");
+            attackPreviewClose.GetComponentInChildren<Text>(true).text = GameText.Get("warehouse.closeAttackRange", "Close");
+        }
+
+        private void CloseAttackPreview()
+        {
+            attackPreviewModal.SetActive(false);
+            previewWeapon = null;
+            var events = UnityEngine.EventSystems.EventSystem.current;
+            if (events != null && previewPreviousSelection != null)
+                events.SetSelectedGameObject(previewPreviousSelection);
+            previewPreviousSelection = null;
+            Canvas.ForceUpdateCanvases();
+            if (itemList != null)
+                itemList.ScrollPosition = previewListScroll;
+            if (page == Page.Warehouse && draftPackList != null)
+                draftPackList.ScrollPosition = previewPackScroll;
         }
 
         private void HideDepartureSurfaces()
         {
-            SetWarehousePackWidth(1f);
             if (page != Page.Departure && departureItems != null) departureItems.Hide();
-            if (attackPreview != null) attackPreview.gameObject.SetActive(false);
-            if (warehouseAttackDirection != null) warehouseAttackDirection.gameObject.SetActive(false);
             if (page is not (Page.Training or Page.Expansion) && expansionCosts != null)
                 expansionCosts.Hide();
         }

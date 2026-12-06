@@ -339,11 +339,231 @@ namespace Dandelion.Tests
                 .Select(catalog.Icon).ToArray();
             Sprite[] formulas = Enum.GetValues(typeof(ResearchFormula)).Cast<ResearchFormula>().Select(catalog.Icon).ToArray();
             Assert.That(gear.Length, Is.EqualTo(25));
-            Assert.That(cargo.Length, Is.EqualTo(26));
+            Assert.That(cargo.Length, Is.EqualTo(32));
             Assert.That(formulas.Length, Is.EqualTo(9));
             Assert.That(gear.Concat(cargo).Concat(formulas), Is.All.Not.Null);
             Assert.That(catalog.Icon(CargoKind.RobotControlRelay).name, Is.EqualTo("RobotControlRelay"));
             Assert.That(catalog.Icon(CargoKind.PalletDrivePin).name, Is.EqualTo("PalletDrivePin"));
+        }
+
+        [TestCase(CargoKind.CounterfeitLifelineTea, CargoKind.LifelineTea)]
+        [TestCase(CargoKind.CounterfeitLikeNewSpray, CargoKind.LikeNewSpray)]
+        [TestCase(CargoKind.CounterfeitComplaintTape, CargoKind.ComplaintTape)]
+        [TestCase(CargoKind.CounterfeitExitLamp, CargoKind.ExitLamp)]
+        [TestCase(CargoKind.CounterfeitBloatedHerring, CargoKind.BloatedHerring)]
+        [TestCase(CargoKind.CounterfeitSofteningPowder, CargoKind.SofteningPowder)]
+        public void CounterfeitsUseGenuineTargetingWithDistinctIconsAndEffects(CargoKind counterfeit, CargoKind original)
+        {
+            ItemCatalog catalog = ItemCatalog.Current;
+            ExpeditionAction fakeAction = FieldConsumable.Action(counterfeit).Value;
+            Assert.That(FieldConsumable.Cargo(fakeAction), Is.EqualTo(counterfeit));
+            Assert.That(CargoStack.ApparentKind(counterfeit), Is.EqualTo(original));
+            Assert.That(catalog.Icon(counterfeit), Is.Not.SameAs(catalog.Icon(original)));
+            Assert.That(catalog.ThrowRange(counterfeit), Is.EqualTo(catalog.ThrowRange(original)));
+            Assert.That(catalog.RequiresEmptyTarget(counterfeit), Is.EqualTo(catalog.RequiresEmptyTarget(original)));
+            Assert.That(ItemEffectText.Describe(catalog.Effects(counterfeit)),
+                Is.Not.EqualTo(ItemEffectText.Describe(catalog.Effects(original))));
+        }
+
+        [Test]
+        public void CounterfeitTeaHealsOnceAndCounterfeitSprayRemovesBothStatusKinds()
+        {
+            var loadout = new ExpeditionLoadout();
+            Assert.That(loadout.AddMaterial(CargoKind.CounterfeitLifelineTea, 1), Is.True);
+            Assert.That(loadout.AddMaterial(CargoKind.CounterfeitLikeNewSpray, 1), Is.True);
+            WithExpedition(loadout, turns =>
+            {
+                turns.State.health = 5;
+                Assert.That(turns.Act(FieldConsumable.Action(CargoKind.CounterfeitLifelineTea).Value), Is.True);
+                Assert.That(turns.State.health, Is.EqualTo(6));
+                Assert.That(turns.Act(ExpeditionAction.Wait), Is.True);
+                Assert.That(turns.State.health, Is.EqualTo(6));
+                turns.State.statuses.Add(new ExpeditionStatus { kind = StatusKind.AttackUp, strength = 2, remaining = 4 });
+                turns.State.statuses.Add(new ExpeditionStatus { kind = StatusKind.EvasionDown, strength = 20, remaining = 4 });
+                turns.State.temporaryHealth = 2;
+                turns.State.temporaryHealthUntil = turns.State.turn + 4;
+                Assert.That(turns.Act(FieldConsumable.Action(CargoKind.CounterfeitLikeNewSpray).Value), Is.True);
+                Assert.That(turns.State.statuses, Is.Empty);
+                Assert.That(turns.State.temporaryHealth, Is.Zero);
+                Assert.That(loadout.HasMaterial(CargoKind.CounterfeitLikeNewSpray), Is.False);
+            });
+        }
+
+        [Test]
+        public void CounterfeitThrowsApplyTheirOwnLandingEffects()
+        {
+            var loadout = new ExpeditionLoadout { weapon = new Gear { kind = GearKind.BasicTool } };
+            foreach (CargoKind kind in new[]
+            {
+                CargoKind.CounterfeitRecoveryPotion, CargoKind.CounterfeitComplaintTape,
+                CargoKind.CounterfeitBloatedHerring, CargoKind.CounterfeitSofteningPowder
+            })
+                Assert.That(loadout.AddMaterial(kind, 1), Is.True);
+
+            WithGeneratedExpedition(CargoDistrict.AnomalyArchive, loadout, turns =>
+            {
+                EnemyProgress investigator = turns.Current.enemies.First();
+                foreach (EnemyProgress enemy in turns.Current.enemies.Where(enemy => enemy != investigator))
+                    enemy.health = 0;
+                // 固定靶子的行動時點，驗證落地結算本身，避免同一回合的敵人移動干擾下一次投擲。
+                investigator.room = 0;
+                turns.State.health = 6;
+                Assert.That(turns.Act(ExpeditionAction.UseCounterfeitPotion), Is.True);
+                Assert.That(turns.State.health, Is.EqualTo(3));
+
+                investigator.investigateUntil = turns.State.turn + 4;
+                Vector2Int[] walkable = turns.State.generatedLayout[0].walkable;
+                Vector2Int tapeTarget = walkable.First(cell => turns.CanUseConsumable(CargoKind.CounterfeitComplaintTape, cell));
+                Assert.That(turns.Act(FieldConsumable.Action(CargoKind.CounterfeitComplaintTape).Value,
+                    tapeTarget - turns.State.player), Is.True);
+                Assert.That(investigator.investigateUntil, Is.Zero);
+                Assert.That(turns.TakeFeedback().Any(entry => entry.cell == tapeTarget && entry.DisplayLabel ==
+                    GameText.Get("field.backToPosts", "Return to your stations.")), Is.True);
+
+                Vector2Int enemyCell = walkable.First(cell => turns.CanUseConsumable(CargoKind.CounterfeitBloatedHerring, cell));
+                investigator.position = enemyCell;
+                investigator.health = investigator.HealthLimit;
+                int before = investigator.health;
+                Assert.That(turns.Act(FieldConsumable.Action(CargoKind.CounterfeitBloatedHerring).Value,
+                    enemyCell - turns.State.player), Is.True);
+                Assert.That(investigator.health, Is.EqualTo(before - 1));
+                Assert.That(investigator.statuses.Any(status => status.kind == StatusKind.EvasionDown), Is.True);
+
+                Assert.That(turns.Act(FieldConsumable.Action(CargoKind.CounterfeitSofteningPowder).Value,
+                    enemyCell - turns.State.player), Is.True);
+                Assert.That(investigator.statuses.Any(status => status.kind == StatusKind.AttackUp), Is.True);
+                Assert.That(investigator.statuses.Any(status => status.kind == StatusKind.AttackDown), Is.False);
+            });
+        }
+
+        [Test]
+        public void MainlineBossesMeetTheirEffectiveHitBaselines()
+        {
+            ExpeditionTuning tuning = ItemCatalog.Current.Enemies;
+            var starter = new ExpeditionLoadout { weapon = new Gear { kind = GearKind.BasicTool } };
+            var coldChain = new ExpeditionLoadout
+            {
+                weapon = new Gear { kind = GearKind.ServiceTool },
+                armor = new Gear { kind = GearKind.WorkVest },
+                attackRank = 1,
+                healthRank = 1
+            };
+            var archive = new ExpeditionLoadout
+            {
+                weapon = new Gear { kind = GearKind.SnowLeopardClaw },
+                armor = new Gear { kind = GearKind.WorkVest },
+                attackRank = 1,
+                healthRank = 2,
+                defenseRank = 1
+            };
+            int EffectiveHits(EnemyKind kind, ExpeditionLoadout loadout) => Mathf.CeilToInt(
+                tuning.BaseEnemyHealth(kind) / (float)ExpeditionDamage.Resolve(loadout.Attack, tuning.BaseEnemyDefense(kind)));
+            int PlayerDamage(ExpeditionLoadout loadout, int damage, bool environment = false) =>
+                ExpeditionDamage.Resolve(damage, loadout.Defense, loadout.Mitigation(environment));
+
+            Assert.That(EffectiveHits(EnemyKind.GiantShawarma, starter), Is.EqualTo(5));
+            int shawarmaStrike = PlayerDamage(starter, tuning.StrikeDamage(EnemyKind.GiantShawarma));
+            int shawarmaCharge = PlayerDamage(starter, tuning.field.shawarmaChargeDamage);
+            Assert.That(shawarmaStrike + shawarmaCharge, Is.LessThan(starter.MaxHealth));
+            Assert.That(2 * shawarmaStrike + shawarmaCharge, Is.GreaterThanOrEqualTo(starter.MaxHealth));
+            Assert.That(EffectiveHits(EnemyKind.SortingMainframe, starter), Is.EqualTo(10));
+            int mainframeStrike = PlayerDamage(starter, tuning.StrikeDamage(EnemyKind.SortingMainframe));
+            Assert.That(mainframeStrike, Is.LessThan(starter.MaxHealth));
+            Assert.That(2 * mainframeStrike, Is.GreaterThanOrEqualTo(starter.MaxHealth));
+            Assert.That(EffectiveHits(EnemyKind.FreezerKing, coldChain), Is.InRange(10, 15));
+            Assert.That(PlayerDamage(coldChain, tuning.field.freezerBreathDamage, environment: true), Is.LessThan(coldChain.MaxHealth));
+            Assert.That(EffectiveHits(EnemyKind.SecondReturnCabinet, archive), Is.InRange(13, 18));
+            Assert.That(tuning.field.cabinetBaitDamage, Is.LessThan(archive.MaxHealth));
+        }
+
+        [Test]
+        public void ShawarmaStrikeLeavesAnOpportunityAfterCheckpointRestore()
+        {
+            var loadout = new ExpeditionLoadout { weapon = new Gear { kind = GearKind.BasicTool } };
+            Assert.That(loadout.AddMaterial(CargoKind.RecoveryPotion, 1), Is.True);
+            WithGeneratedExpedition(CargoDistrict.LiveHolding, loadout, turns =>
+            {
+                turns.State.floor = 1;
+                EnemyProgress boss = turns.Current.enemies.Single(enemy => enemy.kind == EnemyKind.GiantShawarma);
+                foreach (EnemyProgress enemy in turns.Current.enemies.Where(enemy => enemy != boss))
+                    enemy.health = 0;
+                Vector2Int playerCell = turns.State.generatedLayout[1].walkable.First(cell =>
+                    cell != turns.Board.Exit && turns.Board.InBossArea(cell) && GridGeometry.Distance(cell, boss.position) == 1 &&
+                    GridGeometry.ClearLine(boss.position, cell, turns.Board.Blocks));
+                turns.State.player = playerCell;
+                turns.Current.enteredBossArea = true;
+                turns.Current.discoveredRooms |= turns.Board.DiscoveryMask(playerCell);
+
+                Assert.That(turns.Act(ExpeditionAction.Wait), Is.True);
+                Assert.That(turns.State.health, Is.EqualTo(7));
+                Assert.That(turns.TakeFeedback().Any(entry => entry.cue == RoomCue.Attack && entry.cell == playerCell), Is.True);
+                ExpeditionState saved = JsonUtility.FromJson<ExpeditionState>(JsonUtility.ToJson(turns.State));
+                Assert.That(turns.TryRestore(saved), Is.True);
+                Assert.That(turns.Act(ExpeditionAction.UseRecoveryPotion), Is.True);
+                Assert.That(turns.State.health, Is.EqualTo(10));
+                Assert.That(turns.TakeFeedback().Any(entry => entry.cue == RoomCue.Attack), Is.False);
+            });
+        }
+
+        [Test]
+        public void FalseExitMarksAnotherRoomAndClearsOnArrivalAfterReload()
+        {
+            var loadout = new ExpeditionLoadout { weapon = new Gear { kind = GearKind.BasicTool } };
+            Assert.That(loadout.AddMaterial(CargoKind.CounterfeitExitLamp, 1), Is.True);
+            WithGeneratedExpedition(CargoDistrict.AnomalyArchive, loadout, turns =>
+            {
+                int startRoom = turns.Board.DiscoveryMask(turns.State.player);
+                Assert.That(turns.Act(FieldConsumable.Action(CargoKind.CounterfeitExitLamp).Value), Is.True);
+                int markedRoom = turns.Current.falseExitRoom;
+                Assert.That(markedRoom, Is.Not.Zero.And.Not.EqualTo(startRoom).And.Not.EqualTo(turns.Board.DiscoveryMask(turns.Board.Exit)));
+                ExpeditionState saved = JsonUtility.FromJson<ExpeditionState>(JsonUtility.ToJson(turns.State));
+                Assert.That(turns.TryRestore(saved), Is.True);
+                Assert.That(turns.Current.falseExitRoom, Is.EqualTo(markedRoom));
+                foreach (EnemyProgress enemy in turns.Current.enemies)
+                    enemy.health = 0;
+                Vector2Int[] ground = turns.State.generatedLayout[0].walkable;
+                Vector2Int step = ground.First(cell => turns.Board.DiscoveryMask(cell) == markedRoom &&
+                    ground.Any(previous => GridGeometry.Distance(previous, cell) == 1 &&
+                        turns.Board.DiscoveryMask(previous) != markedRoom && GridGeometry.CanStep(previous, cell, turns.Board.Blocks)));
+                Vector2Int origin = ground.First(cell => GridGeometry.Distance(cell, step) == 1 &&
+                    turns.Board.DiscoveryMask(cell) != markedRoom && GridGeometry.CanStep(cell, step, turns.Board.Blocks));
+                turns.State.player = origin;
+                Assert.That(turns.Act(ExpeditionAction.Move, step - origin), Is.True);
+                Assert.That(turns.Current.falseExitRoom, Is.Zero);
+                Assert.That(turns.Current.exitRoomRevealed, Is.False);
+                Assert.That(turns.TakeFeedback().Any(entry => entry.DisplayLabel ==
+                    GameText.Get("field.falseExitCleared", "There is no exit here.")), Is.True);
+            });
+        }
+
+        private static void WithGeneratedExpedition(CargoDistrict district, ExpeditionLoadout loadout, Action<ExpeditionTurns> check)
+        {
+            var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/ExpeditionTrial.unity");
+            try
+            {
+                ExpeditionController controller = scene.GetRootGameObjects().SelectMany(root =>
+                    root.GetComponentsInChildren<ExpeditionController>(true)).Single();
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                T ReadField<T>(string name) => (T)typeof(ExpeditionController).GetField(name, flags).GetValue(controller);
+                var boards = ReadField<ExpeditionBoard[]>("boards");
+                var districtBoards = ReadField<ExpeditionBoard[]>("districtBoards");
+                var variants = ReadField<ExpeditionBoard[]>("districtVariants");
+                foreach (ExpeditionBoard board in boards.Concat(districtBoards).Concat(variants))
+                    board.RememberSpawnCells();
+                DistrictDefinition definition = DistrictDefinition.Load(district);
+                Assert.That(DistrictLayout.TryGenerate(definition, 1749, out DistrictFloorLayout[] layout, out string error), Is.True, error);
+                typeof(ExpeditionController).GetField("district", flags).SetValue(controller, district);
+                typeof(ExpeditionController).GetMethod("InitialiseGeneratedBoards", flags).Invoke(controller, new object[] { layout });
+                var turns = new ExpeditionTurns(boards, ReadField<AttackPattern>("attack"), 0,
+                    districtBoards, variants, ReadField<ExpeditionTuning>("tuning"), ReadField<ExpeditionBoard[]>("generatedBoards"));
+                loadout.weapon.id = "m24-test-weapon";
+                turns.Start(0, ExpeditionDifficulty.Standard, 1749, "m24-test-dispatch", loadout, district, layout);
+                check(turns);
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
         }
 
         private static void WithExpedition(ExpeditionLoadout loadout, Action<ExpeditionTurns> check)

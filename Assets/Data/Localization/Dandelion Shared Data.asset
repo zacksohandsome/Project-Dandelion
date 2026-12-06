@@ -4136,6 +4136,226 @@ MonoBehaviour:
     m_Key: collection.backToMenu
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906562
+    m_Key: gear.SnowLeopardClaw.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906563
+    m_Key: gear.JellyFoamNozzle.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906564
+    m_Key: gear.LiveRecoveryNet.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906565
+    m_Key: gear.ScrapBat.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906566
+    m_Key: gear.OverdueStamp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906567
+    m_Key: gear.DualExtendingPole.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906568
+    m_Key: gear.BubbleSuit.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906569
+    m_Key: gear.StocktakeStatue.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906570
+    m_Key: gear.OriginalBoxSuit.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906571
+    m_Key: gear.ClearanceVest.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906572
+    m_Key: gear.SidestepKneepads.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906573
+    m_Key: gear.KimchiSuit.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906574
+    m_Key: gear.OversizePlushSuit.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906575
+    m_Key: gear.LittleJoy.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906576
+    m_Key: gear.VoucherCase.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906577
+    m_Key: gear.PunchCard.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906578
+    m_Key: gear.HereCompass.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906579
+    m_Key: gear.SubstituteBadge.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906580
+    m_Key: cargo.LifelineTea.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906581
+    m_Key: cargo.LikeNewSpray.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906582
+    m_Key: cargo.ScreamingRabbitHerb.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906583
+    m_Key: cargo.ComplaintTape.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906584
+    m_Key: cargo.ExitLamp.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906585
+    m_Key: cargo.OversizeWeight.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906586
+    m_Key: cargo.BloatedHerring.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906587
+    m_Key: cargo.SofteningPowder.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906588
+    m_Key: cargo.StaticFoamBall.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906589
+    m_Key: cargo.ChickenDown.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906590
+    m_Key: cargo.GreaseproofFilm.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906591
+    m_Key: cargo.InsulatingFilling.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906592
+    m_Key: cargo.AnomalySeal.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906593
+    m_Key: cargo.MisprintedReceipt.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906594
+    m_Key: formula.BorrowedHeart.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906595
+    m_Key: formula.MutualHarmJelly.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906596
+    m_Key: formula.RebootTablet.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906597
+    m_Key: formula.SourShellCandy.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906598
+    m_Key: formula.FloorIsLavaCovers.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906599
+    m_Key: formula.EchoCandy.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906600
+    m_Key: cargo.ClipTrap.operation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906601
+    m_Key: cargo.DullingPowder.operation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906602
+    m_Key: warehouse.viewAttackRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906603
+    m_Key: cargo.CounterfeitRecoveryPotion.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906604
+    m_Key: cargo.CounterfeitLifelineTea.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906605
+    m_Key: cargo.CounterfeitLikeNewSpray.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906606
+    m_Key: cargo.CounterfeitComplaintTape.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906607
+    m_Key: cargo.CounterfeitExitLamp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906608
+    m_Key: cargo.CounterfeitBloatedHerring.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906609
+    m_Key: cargo.CounterfeitSofteningPowder.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906610
+    m_Key: collection.counterfeitComparison
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906611
+    m_Key: field.falseExitCleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906612
+    m_Key: item.effect.recallInvestigators
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906613
+    m_Key: item.effect.revealFalseExit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906614
+    m_Key: warehouse.closeAttackRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906615
+    m_Key: field.backToPosts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906616
+    m_Key: field.counterfeitUsed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

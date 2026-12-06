@@ -10,7 +10,7 @@ namespace Dandelion.Expedition
     public enum ItemEffectKind
     {
         HealPlayer, Slide, ReduceEnemyEvasion, DamageTile, Status, HealOverTime, DirectDamage, InvestigateNoise, RevealExit,
-        TemporaryHealth, DirectDamageChange, TerrainResistance, EchoLocation
+        TemporaryHealth, DirectDamageChange, TerrainResistance, EchoLocation, RecallInvestigators, RevealFalseExit
     }
     public enum ItemEffectCondition { Always, PlayerWounded, PlayerBelowHalfHealth }
 
@@ -46,6 +46,7 @@ namespace Dandelion.Expedition
         public StatusEffect status = new();
 
         public bool HasEffect => effect is ItemEffectKind.Status or ItemEffectKind.RevealExit or
+            ItemEffectKind.RecallInvestigators or ItemEffectKind.RevealFalseExit or
             ItemEffectKind.TerrainResistance or ItemEffectKind.EchoLocation ||
             (effect == ItemEffectKind.DirectDamageChange ? amount != 0 : amount > 0);
     }
@@ -84,6 +85,8 @@ namespace Dandelion.Expedition
                     ItemEffectKind.DirectDamage => GameText.Get("item.effect.directDamage", "{0} direct damage", effect.amount),
                     ItemEffectKind.InvestigateNoise => GameText.Get("item.effect.investigate", "Patrolling enemies investigate for up to {0} turns", effect.amount),
                     ItemEffectKind.RevealExit => GameText.Get("item.effect.revealExit", "Mark the exit room on the floor map"),
+                    ItemEffectKind.RecallInvestigators => GameText.Get("item.effect.recallInvestigators", "Enemies investigating a sound return to patrol if they have not detected you"),
+                    ItemEffectKind.RevealFalseExit => GameText.Get("item.effect.revealFalseExit", "Mark a reachable room as the exit. The marker disappears when you enter the room"),
                     ItemEffectKind.TemporaryHealth => GameText.Get("item.effect.temporaryHealth", "+{0} temporary HP for {1} turns", effect.amount, effect.durationTurns),
                     ItemEffectKind.DirectDamageChange => GameText.Get("item.effect.directDamageChange", "{0:+0;-0} outgoing and incoming direct damage for {1} turns", effect.amount, effect.durationTurns),
                     ItemEffectKind.TerrainResistance => GameText.Get("item.effect.terrainResistance", "Resist ice and conveyor movement for {0} turns", effect.durationTurns),

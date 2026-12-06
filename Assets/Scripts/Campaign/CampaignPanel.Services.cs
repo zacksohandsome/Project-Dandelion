@@ -72,7 +72,6 @@ namespace Dandelion.Campaign
                 Page.Expansion => Page.Training,
                 Page.Service => servicePage,
                 Page.Warehouse when servicePage == Page.Departure => Page.Departure,
-                Page.AttackPreview => Page.Departure,
                 Page.Depot when progress.HasDispatch => Page.Departure,
                 Page.AbandonConfirm => Page.Departure,
                 _ => current
