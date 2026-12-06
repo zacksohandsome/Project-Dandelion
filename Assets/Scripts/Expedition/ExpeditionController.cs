@@ -176,6 +176,8 @@ namespace Dandelion.Expedition
                 RenderInteractions();
             else if (fieldPanel == FieldPanel.PickupReplacement)
                 RenderPickupReplacement();
+            else if (fieldPanel == FieldPanel.DepartureConfirm)
+                RenderDepartureConfirmation();
             else if (fieldPanel == FieldPanel.Sign)
                 RenderSign();
             else if (fieldPanel == FieldPanel.Shortcuts)
@@ -699,6 +701,8 @@ namespace Dandelion.Expedition
 
         private string ContextHint(ExpeditionState state)
         {
+            if (turns.CanUseExit)
+                return GameText.Get("field.departurePrompt", "E: {0}", turns.InteractionLabel(ExpeditionInteraction.Departure));
             if (!turns.Current.enteredBossArea && turns.Board.AtOneWayEntrance(state.player))
                 return GameText.Get("field.oneWayEntrance", "One-way gate ahead. You cannot return after entering.");
             if (turns.RecentHeavyPress is ExpeditionEvent press)
@@ -712,7 +716,7 @@ namespace Dandelion.Expedition
             if (!string.IsNullOrEmpty(turns.Message))
                 return turns.Message;
             if (turns.BossReward is Vector2Int reward && GridGeometry.Distance(reward, state.player) <= 1)
-                return "The salvage tool is on the boss's last tile. Stand there and press E to recover it.";
+                return GameText.Get("field.salvageNearby", "The salvage tool is nearby. Stand on its tile and press E to recover it.");
             if (turns.Board.Shop == state.player)
                 return GameText.Get("supply.browseHint", "{0}: E to view supplies.", FieldShopSpeaker(FindFieldService(ExpeditionInteraction.Trade)));
             if (state.hasTrialDrink)

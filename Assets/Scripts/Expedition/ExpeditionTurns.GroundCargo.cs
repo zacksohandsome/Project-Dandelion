@@ -10,11 +10,94 @@ namespace Dandelion.Expedition
     public sealed partial class ExpeditionTurns
     {
         private List<GroundCargo> GroundItems => Current.groundCargo ??= new List<GroundCargo>();
+        private bool pendingDropRelocation;
+        private static readonly Vector2Int[] DropSearchSteps =
+        {
+            Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left,
+            Vector2Int.one, new(1, -1), -Vector2Int.one, new(-1, 1)
+        };
 
-        private GroundCargo GroundCargoHere() => GroundItems.Find(item => item.cell == State.player);
+        private GroundCargo GroundCargoHere() => Board.ReservesDropCell(State.player) ? null :
+            GroundItems.Find(item => item.cell == State.player);
+
+        private static Vector2Int EnemyLootCell(EnemyProgress enemy) => enemy.lootRelocated ? enemy.lootCell : enemy.position;
+
+        private bool CanUseGroundDropCell(Vector2Int cell) =>
+            !Board.Blocks(cell) && !Board.ReservesDropCell(cell) && !HasCrate(cell) && EnemyAt(cell) == null;
+
+        private Vector2Int? GroundDropCell(Vector2Int origin) => CanUseGroundDropCell(origin) ? origin :
+            FindReachableDropCell(origin, avoidTraffic: true) ?? FindReachableDropCell(origin, avoidTraffic: false);
+
+        // 從玩家格開始走訪，每個距離相同的候選格先取玩家較容易到達的一側。
+        private Vector2Int? FindReachableDropCell(Vector2Int origin, bool avoidTraffic)
+        {
+            var visited = new HashSet<Vector2Int> { State.player };
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(State.player);
+            Vector2Int? nearest = null;
+            int closest = int.MaxValue;
+            while (queue.Count > 0)
+            {
+                Vector2Int cell = queue.Dequeue();
+                int distance = GridGeometry.Distance(origin, cell);
+                if (distance < closest && cell != Board.Hazard && !Current.Traps.Contains(cell) &&
+                    Current.timedTrap?.cell != cell && CanUseGroundDropCell(cell))
+                {
+                    if (distance <= 1)
+                        return cell;
+                    nearest = cell;
+                    closest = distance;
+                }
+                foreach (Vector2Int step in DropSearchSteps)
+                {
+                    Vector2Int next = cell + step;
+                    if (!visited.Contains(next) && (!ReturnRouteSealed || Board.InBossArea(next)) &&
+                        (!avoidTraffic || (!HasCrate(next) && EnemyAt(next) == null)) &&
+                        GridGeometry.CanStep(cell, next, Board.Blocks))
+                    {
+                        visited.Add(next);
+                        queue.Enqueue(next);
+                    }
+                }
+            }
+            return nearest;
+        }
+
+        // 讀取舊存檔及進入樓層時移開互動格上的貨物。暫時沒有空間時等下回合再找。
+        private void RelocateReservedLoot()
+        {
+            pendingDropRelocation = false;
+            foreach (GroundCargo cargo in GroundItems)
+                if (Board.ReservesDropCell(cargo.cell))
+                    cargo.cell = RelocateLoot(cargo.cell);
+            foreach (EnemyProgress enemy in Current.enemies)
+            {
+                if (!HasEnemyLoot(enemy) && !(State.layoutRevision != 2 && State.bossDefeated && !State.bossToolTaken &&
+                    enemy.kind == EnemyKind.GiantShawarma && enemy.health == 0))
+                    continue;
+                Vector2Int origin = EnemyLootCell(enemy);
+                if (Board.ReservesDropCell(origin))
+                {
+                    enemy.lootCell = RelocateLoot(origin);
+                    enemy.lootRelocated = true;
+                }
+            }
+        }
+
+        private Vector2Int RelocateLoot(Vector2Int origin)
+        {
+            Vector2Int? cell = GroundDropCell(origin);
+            pendingDropRelocation |= !cell.HasValue;
+            return cell ?? origin;
+        }
 
         private void DropEnemyMaterials(EnemyProgress enemy)
         {
+            if (State.loadout == null && enemy.kind != EnemyKind.GiantShawarma)
+                return;
+            Vector2Int cell = RelocateLoot(enemy.position);
+            enemy.lootRelocated = cell != enemy.position;
+            enemy.lootCell = cell;
             if (State.loadout == null)
                 return;
             ItemCatalog catalog = ItemCatalog.Current;
@@ -24,7 +107,7 @@ namespace Dandelion.Expedition
                     $"{State.dispatchId}-boss-{State.floor}-{enemy.placement}";
                 GroundItems.Add(new GroundCargo
                 {
-                    cell = enemy.position,
+                    cell = cell,
                     stack = CargoStack.ForGear(new Gear { id = id, kind = reward, rarity = GearRarity.Uncommon })
                 });
             }
@@ -38,7 +121,7 @@ namespace Dandelion.Expedition
                     continue;
                 GroundItems.Add(new GroundCargo
                 {
-                    cell = enemy.position,
+                    cell = cell,
                     stack = new CargoStack { kind = drop.kind, quantity = System.Math.Min(drop.quantity, CargoStack.MaximumStoredQuantity) }
                 });
             }
@@ -96,8 +179,10 @@ namespace Dandelion.Expedition
 
         private bool DropAvailableCargo(ExpeditionLoadout loadout, FieldCargoSlot source, int index)
         {
+            if (GroundDropCell(State.player) is not Vector2Int dropCell)
+                return NoGroundDropSpace();
             var previouslyEquipped = new HashSet<string>(EquippedGear().Select(item => item.id));
-            var ground = new GroundCargo { cell = State.player, wasCarried = true };
+            var ground = new GroundCargo { cell = dropCell, wasCarried = true };
             if (source == FieldCargoSlot.TrialDrink)
             {
                 ground.isFormula = true;
@@ -111,7 +196,7 @@ namespace Dandelion.Expedition
                     return false;
             }
             GroundItems.Add(ground);
-            CompleteInventoryChange(previouslyEquipped, "Cargo placed on the ground.", announceDrop: true);
+            CompleteInventoryChange(previouslyEquipped, "Cargo placed on the ground.", droppedAt: dropCell);
             return true;
         }
 
@@ -140,13 +225,19 @@ namespace Dandelion.Expedition
             return item;
         }
 
-        private void CompleteInventoryChange(HashSet<string> previouslyEquipped, string message, bool announceDrop = false)
+        private void CompleteInventoryChange(HashSet<string> previouslyEquipped, string message, Vector2Int? droppedAt = null)
         {
             State.loadout.LimitHealth(State);
             EquipNewGear(previouslyEquipped);
             Message = message;
-            if (announceDrop)
-                Emit(RoomCue.Box, State.player, message);
+            if (droppedAt.HasValue)
+                Emit(RoomCue.Box, droppedAt.Value, message);
+        }
+
+        private bool NoGroundDropSpace()
+        {
+            Message = GameText.Get("field.noGroundDropSpace", "There is no reachable space to leave cargo here.");
+            return false;
         }
 
         private bool CollectGroundCargo(GroundCargo item = null)
@@ -202,6 +293,15 @@ namespace Dandelion.Expedition
             if (replacement is { } target && !PickupReplacements(item).Any(option => (option.Slot, option.Index) == target))
                 return false;
 
+            Vector2Int dropCell = State.player;
+            int remainder = offer.Dropped == null && item.type == ExpeditionItemType.Material ? PickupRemainder(item) : 0;
+            if (replacement.HasValue || (remainder > 0 && remainder < item.amount))
+            {
+                if (GroundDropCell(State.player) is not Vector2Int legal)
+                    return NoGroundDropSpace();
+                dropCell = legal;
+            }
+
             Gear gear = item.type != ExpeditionItemType.Gear ? null : offer.Dropped?.stack.gear ?? new Gear
             {
                 id = State.dispatchId + "-salvage",
@@ -213,7 +313,7 @@ namespace Dandelion.Expedition
             if (packed < item.amount && replacement is { } slot)
             {
                 CargoStack removed = TakeCargo(loadout, slot.Slot, slot.Index);
-                GroundItems.Add(new GroundCargo { cell = State.player, stack = removed, wasCarried = true });
+                GroundItems.Add(new GroundCargo { cell = dropCell, stack = removed, wasCarried = true });
                 if (gear != null)
                 {
                     loadout.AddGear(gear);
@@ -241,7 +341,7 @@ namespace Dandelion.Expedition
                     offer.Dropped.stack.quantity -= packed;
             }
             else if (packed < item.amount)
-                GroundItems.Add(new GroundCargo { cell = State.player, stack = new CargoStack { kind = kind, quantity = item.amount - packed } });
+                GroundItems.Add(new GroundCargo { cell = dropCell, stack = new CargoStack { kind = kind, quantity = item.amount - packed } });
 
             switch (offer.Kind)
             {

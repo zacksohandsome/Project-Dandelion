@@ -134,7 +134,7 @@ namespace Dandelion.Expedition
             }
             foreach (Button button in dialogButtons)
                 button.gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts or FieldPanel.Log or FieldPanel.Controls or
-                    FieldPanel.EnemyDetails or FieldPanel.PlayerDetails or FieldPanel.PickupReplacement);
+                    FieldPanel.EnemyDetails or FieldPanel.PlayerDetails or FieldPanel.PickupReplacement or FieldPanel.DepartureConfirm);
             dialogButtons[0].interactable = ViewingSupplies ? turns.State.vouchers >= turns.SupplyVoucherCost :
                 !fieldServiceDetails || interactionChoices[selectedInteraction].Kind != ExpeditionInteraction.Researcher || turns.TrialClaimBlock == null;
             if (supplyPrice != null)
@@ -143,11 +143,12 @@ namespace Dandelion.Expedition
                 if (ViewingSupplies)
                     supplyPriceAmount.text = turns.SupplyVoucherCost.ToString();
             }
-            dialogButtons[0].gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts or FieldPanel.PickupReplacement ||
+            dialogButtons[0].gameObject.SetActive(fieldPanel is FieldPanel.Interactions or FieldPanel.Shortcuts or FieldPanel.PickupReplacement or FieldPanel.DepartureConfirm ||
                 (fieldPanel == FieldPanel.Sign && signConfirm == null));
             if (signConfirm != null)
                 signConfirm.gameObject.SetActive(fieldPanel == FieldPanel.Sign);
             string cancel = fieldPanel == FieldPanel.PickupReplacement ? GameText.Get("field.cancelReplacement", "Keep what fits") :
+                fieldPanel == FieldPanel.DepartureConfirm ? GameText.Ui("Cancel") :
                 fieldServiceDetails ? GameText.Get("service.back", "Back to service") : GameText.Get("mouse.close", "Close");
             LabelButton(dialogButtons[1], cancel);
         }
@@ -245,7 +246,7 @@ namespace Dandelion.Expedition
             for (int step = 1; step <= steps; step++)
             {
                 Vector2Int next = start + Vector2Int.RoundToInt((Vector2)delta * step / steps);
-                if ((next == board.Exit && next != end) || !turns.CanRouteStep(previous, next, next == end))
+                if (!turns.CanRouteStep(previous, next, next == end))
                     break;
                 mousePath.Enqueue(next);
                 previous = next;
@@ -381,6 +382,12 @@ namespace Dandelion.Expedition
                 case FieldPanel.Interactions: ConfirmInteraction(); break;
                 case FieldPanel.PickupReplacement: FinishPickup(true); break;
                 case FieldPanel.Sign: CloseFieldPanel(); Refresh(); break;
+                case FieldPanel.DepartureConfirm:
+                    if (!FieldReady || interactionConfirmFrame == Time.frameCount)
+                        break;
+                    CloseFieldPanel();
+                    ApplyPlayerAction(ExpeditionAction.Interact, interaction: ExpeditionInteraction.Departure);
+                    break;
                 case FieldPanel.Shortcuts:
                     quickBindings[shortcutEditSlot] = shortcutEditChoice;
                     SaveQuickBinding(shortcutEditSlot);

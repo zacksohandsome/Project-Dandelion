@@ -4408,6 +4408,38 @@ MonoBehaviour:
     m_Key: fieldMenu.openWithEscape
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906641
+    m_Key: field.evacuateAction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906642
+    m_Key: field.liftAction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906643
+    m_Key: field.confirmEvacuation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906644
+    m_Key: field.confirmLift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906645
+    m_Key: field.confirmDepartureControls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906646
+    m_Key: field.departurePrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906647
+    m_Key: field.salvageNearby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906648
+    m_Key: field.noGroundDropSpace
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

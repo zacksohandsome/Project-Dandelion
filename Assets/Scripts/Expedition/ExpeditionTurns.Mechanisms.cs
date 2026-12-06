@@ -299,7 +299,7 @@ namespace Dandelion.Expedition
         {
             Vector2Int prior = enemy.position;
             // 迷霧中的普通移動只更新資料。踏上機關或陷阱時仍照常結算。
-            if (travel != ExpeditionTravel.Step || Board.IsDiscovered(Current, prior) || Board.IsDiscovered(Current, target))
+            if (travel != ExpeditionTravel.Step || Board.IsVisible(Current, prior) || Board.IsVisible(Current, target))
             {
                 ExpeditionEvent step = Travel(target, target - prior, travel, enemy.placement);
                 if (travel == ExpeditionTravel.Shove)

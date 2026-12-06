@@ -225,6 +225,8 @@ namespace Dandelion.Expedition
         public bool recoveringFromStrike;
         public bool prefersSpecial;
         public bool lootTaken;
+        public bool lootRelocated;
+        public Vector2Int lootCell;
         public int patrolIndex;
         public int dazedUntilTurn;
         public int evasionPenalty;

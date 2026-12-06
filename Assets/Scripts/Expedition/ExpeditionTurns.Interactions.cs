@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Dandelion.Expedition
 {
-    public enum ExpeditionInteraction { FieldSupply, SalvageReward, Vouchers, Cloth, RegionalCargo, EncounterLoot, Trade, Researcher, GroundCargo, HeavyPress }
+    public enum ExpeditionInteraction { FieldSupply, SalvageReward, Vouchers, Cloth, RegionalCargo, EncounterLoot, Trade, Researcher, GroundCargo, HeavyPress, Departure }
 
     public sealed partial class ExpeditionTurns
     {
@@ -75,6 +75,7 @@ namespace Dandelion.Expedition
         private int VoucherPickupQuantity => FieldBalance.vouchersPerPickup + (CharmBalance?.extraVouchers ?? 0);
 
         public bool CanTalkToResearcher => Board.Researcher == State.player;
+        public bool CanUseExit => State.result == ExpeditionResult.Exploring && State.health > 0 && State.player == Board.Exit;
 
         public string TrialClaimBlock => State.sampleClaimed || State.floors.Any(floor => floor.trialTaken)
             ? GameText.Get("service.sampleClaimed", "The researcher has already given you a sample on this visit.")
@@ -92,12 +93,14 @@ namespace Dandelion.Expedition
                 yield return ExpeditionInteraction.Researcher;
             if (CanActivateHeavyPress)
                 yield return ExpeditionInteraction.HeavyPress;
+            if (CanUseExit)
+                yield return ExpeditionInteraction.Departure;
         }
 
         public IEnumerable<FieldPickup> GroundLootAt(Vector2Int cell)
         {
             foreach (GroundCargo cargo in GroundItems)
-                if (cargo.cell == cell)
+                if (cargo.cell == cell && !Board.ReservesDropCell(cell))
                     yield return new FieldPickup(ExpeditionInteraction.GroundCargo, DropChange(cargo), cargo);
             if (Mechanisms != null)
             {
@@ -119,7 +122,7 @@ namespace Dandelion.Expedition
                 yield break;
             foreach (EnemyProgress enemy in Current.enemies)
             {
-                if (enemy.position != cell || !HasEnemyLoot(enemy))
+                if (EnemyLootCell(enemy) != cell || !HasEnemyLoot(enemy) || Board.ReservesDropCell(cell))
                     continue;
                 CargoKind kind = enemy.kind == EnemyKind.GiantShawarma ? CargoKind.Specimen : CargoKind.Parts;
                 yield return MaterialPickup(ExpeditionInteraction.EncounterLoot, kind, enemy);
@@ -131,7 +134,7 @@ namespace Dandelion.Expedition
             var cells = new HashSet<Vector2Int>(GroundItems.Select(item => item.cell));
             foreach (EnemyProgress enemy in Current.enemies)
                 if (HasEnemyLoot(enemy))
-                    cells.Add(enemy.position);
+                    cells.Add(EnemyLootCell(enemy));
             foreach (Vector2Int? cell in new[] { Board.Vouchers, Board.TrapSupply, Board.PowderSupply, Board.DecoySupply, Board.RecoverySupply, BossReward })
                 if (cell.HasValue)
                     cells.Add(cell.Value);
@@ -173,13 +176,15 @@ namespace Dandelion.Expedition
             ExpeditionInteraction.GroundCargo => GameText.Get("field.collectGroundCargo", "Pick up ground cargo"),
             ExpeditionInteraction.HeavyPress => GameText.Get("field.activatePress", "Activate heavy press"),
             ExpeditionInteraction.Trade => GameText.Get("service.viewSupplies", "View supplies"),
+            ExpeditionInteraction.Departure => State.OnFinalFloor
+                ? GameText.Get("field.evacuateAction", "Evacuate") : GameText.Get("field.liftAction", "Take the freight lift"),
             _ => GameText.Get("service.talkResearcher", "Talk to researcher")
         });
 
         private bool CanAttemptInteraction(ExpeditionInteraction? selection, int pickupIndex)
         {
             if (pickupIndex < 0)
-                return AvailableInteractions().Any(kind => !selection.HasValue || selection == kind);
+                return AvailableInteractions().Any(kind => selection.HasValue ? selection == kind : kind != ExpeditionInteraction.Departure);
             FieldPickup[] offers = GroundLootAt(State.player).ToArray();
             return pickupIndex < offers.Length && selection == offers[pickupIndex].Kind;
         }
@@ -198,7 +203,7 @@ namespace Dandelion.Expedition
             }
             foreach (ExpeditionInteraction interaction in AvailableInteractions())
             {
-                if (selection.HasValue && selection.Value != interaction)
+                if (interaction == ExpeditionInteraction.Departure || (selection.HasValue && selection.Value != interaction))
                     continue;
                 if (ExecuteInteraction(interaction))
                     return true;
@@ -221,7 +226,8 @@ namespace Dandelion.Expedition
             ExpeditionInteraction.GroundCargo => CollectGroundCargo(),
             ExpeditionInteraction.Trade => BuySupplyPack(),
             ExpeditionInteraction.HeavyPress => HeavyPress(),
-            _ => AcceptTrial()
+            ExpeditionInteraction.Researcher => AcceptTrial(),
+            _ => false
         };
 
         private bool PickedUp(string summary, ExpeditionItemChange item = default, bool silent = false, JournalPhrase phrase = default)
@@ -282,7 +288,8 @@ namespace Dandelion.Expedition
 
         private bool CollectLoot(EnemyProgress enemy = null)
         {
-            enemy ??= Current.enemies.Find(entry => entry.position == State.player && HasEnemyLoot(entry));
+            enemy ??= Current.enemies.Find(entry => EnemyLootCell(entry) == State.player && HasEnemyLoot(entry) &&
+                !Board.ReservesDropCell(State.player));
             if (enemy == null)
                 return NoCargoSpace();
             CargoKind cargo = enemy.kind == EnemyKind.GiantShawarma ? CargoKind.Specimen : CargoKind.Parts;

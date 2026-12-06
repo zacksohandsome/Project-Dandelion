@@ -179,14 +179,15 @@ namespace Dandelion.Expedition
                     statuses.Remove(status);
         }
 
-        private bool PlayerOpportunity(Func<bool> perform, bool canAttempt)
+        private bool PlayerOpportunity(Func<bool> perform, bool canAttempt, bool leaveFloor = false)
         {
             feedback.Clear();
             waitedThisTurn = false;
             chain = new ReactionChain();
             ExpeditionStatus[] startingStatuses = Statuses(null).ToArray();
             int randomBefore = State.randomState;
-            if (!(canAttempt && Paralyzed(null)) && !perform())
+            bool interrupted = canAttempt && Paralyzed(null);
+            if (!interrupted && !perform())
             {
                 State.randomState = randomBefore;
                 return false;
@@ -194,7 +195,7 @@ namespace Dandelion.Expedition
             if (State.health > 0)
                 TriggerGearEffects(GearEffectTrigger.TurnEnd);
             EndStatusOpportunity(null, startingStatuses);
-            EndTurn();
+            EndTurn(leaveFloor && !interrupted);
             return true;
         }
 
@@ -215,7 +216,7 @@ namespace Dandelion.Expedition
             if (!enemy.chasing && enemy.investigateUntil == 0 && enemy.warning.Count == 0 &&
                 !enemy.recovering && !enemy.recoveringFromStrike && (enemy.statuses == null || enemy.statuses.Count == 0) &&
                 GridGeometry.Distance(EnemyFootprint.ClosestCell(enemy, State.player), State.player) > DetectionRange(enemy) &&
-                !Board.IsDiscovered(Current, enemy.position))
+                !Board.IsVisible(Current, enemy.position))
             {
                 if (Array.IndexOf(Behaviors(enemy), EnemyBehavior.Patrol) >= 0)
                     Patrol(enemy);

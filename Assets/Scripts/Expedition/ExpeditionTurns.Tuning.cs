@@ -78,7 +78,7 @@ namespace Dandelion.Expedition
         public EnemyProgress VisibleEnemyAt(Vector2Int cell)
         {
             EnemyProgress enemy = EnemyAt(cell);
-            return enemy != null && Board.IsDiscovered(Current, cell) && Board.IsDiscovered(Current, enemy.position) ? enemy : null;
+            return enemy != null && Board.IsVisible(Current, cell) && Board.IsVisible(Current, enemy.position) ? enemy : null;
         }
 
         private bool EnemyDodged(EnemyProgress enemy) => Tuned || enemy.kind == EnemyKind.Shawarma

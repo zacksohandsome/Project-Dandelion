@@ -12,7 +12,7 @@ namespace Dandelion.Expedition
 {
     public sealed partial class ExpeditionController
     {
-        private enum FieldPanel { None, Interactions, Controls, Log, Sign, Shortcuts, EnemyDetails, PickupReplacement, PlayerDetails }
+        private enum FieldPanel { None, Interactions, Controls, Log, Sign, Shortcuts, EnemyDetails, PickupReplacement, PlayerDetails, DepartureConfirm }
 
         [SerializeField] private Text fieldHeader;
         [SerializeField] private ServiceRoster serviceRoster;
@@ -313,6 +313,11 @@ namespace Dandelion.Expedition
                 OpenSign(choices[0].SignIndex);
                 return;
             }
+            if (choices.Length == 1 && choices[0].Kind == ExpeditionInteraction.Departure)
+            {
+                OpenDepartureConfirmation();
+                return;
+            }
             if (!forceChoice && choices.Length == 1 && !IsServiceInteraction(choices[0].Kind))
             {
                 if (choices[0].PickupIndex >= 0)
@@ -331,7 +336,8 @@ namespace Dandelion.Expedition
             int sign = turns.Board.SignAt(turns.State.player, turns.State.player, true);
             IEnumerable<InteractionChoice> choices = turns.GroundLootAt(turns.State.player)
                 .Select((pickup, index) => new InteractionChoice(pickup.Kind, pickup.Item, index))
-                .Concat(turns.AvailableInteractions().Where(kind => IsServiceInteraction(kind) || kind == ExpeditionInteraction.HeavyPress)
+                .Concat(turns.AvailableInteractions().Where(kind => IsServiceInteraction(kind) ||
+                    kind is ExpeditionInteraction.HeavyPress or ExpeditionInteraction.Departure)
                     .Select(kind => new InteractionChoice(kind, default, -1)));
             return (sign >= 0 ? choices.Append(new InteractionChoice(default, default, -1, sign)) : choices).ToArray();
         }
@@ -401,6 +407,7 @@ namespace Dandelion.Expedition
             choice.Kind == ExpeditionInteraction.Trade ? GameText.Get("service.viewSupplies", "View supplies") :
             choice.Kind == ExpeditionInteraction.Researcher ? GameText.Get("service.talkResearcher", "Talk to researcher") :
             choice.Kind == ExpeditionInteraction.HeavyPress ? GameText.Get("field.activatePress", "Activate heavy press") :
+            choice.Kind == ExpeditionInteraction.Departure ? turns.InteractionLabel(choice.Kind) :
             GameText.Get("mouse.pickup", "Pick up");
 
         private static bool IsServiceInteraction(ExpeditionInteraction kind) => kind is ExpeditionInteraction.Researcher or ExpeditionInteraction.Trade;
@@ -640,6 +647,12 @@ namespace Dandelion.Expedition
                     FinishPickup(true);
                 return true;
             }
+            if (fieldPanel == FieldPanel.DepartureConfirm)
+            {
+                if (keyboard.eKey.wasPressedThisFrame)
+                    ConfirmFieldDialog();
+                return true;
+            }
             if (fieldPanel is FieldPanel.Sign or FieldPanel.Shortcuts)
             {
                 if (fieldPanel == FieldPanel.Shortcuts)
@@ -701,6 +714,12 @@ namespace Dandelion.Expedition
                 PickUp(choice);
                 return;
             }
+            if (choice.Kind == ExpeditionInteraction.Departure && choice.SignIndex < 0)
+            {
+                CloseFieldPanel();
+                OpenDepartureConfirmation();
+                return;
+            }
             CloseFieldPanel();
             if (choice.SignIndex >= 0)
             {
@@ -709,6 +728,24 @@ namespace Dandelion.Expedition
             }
             Refresh();
             PickUp(choice);
+        }
+
+        private void OpenDepartureConfirmation()
+        {
+            interactionConfirmFrame = Time.frameCount;
+            OpenFieldPanel(FieldPanel.DepartureConfirm);
+            RenderDepartureConfirmation();
+            // 滑鼠與鍵盤共用確認視窗，開啟時以取消為焦點。
+            dialogButtons[1].Select();
+        }
+
+        private void RenderDepartureConfirmation()
+        {
+            menuText.text = turns.State.OnFinalFloor
+                ? GameText.Get("field.confirmEvacuation", "Evacuate now?")
+                : GameText.Get("field.confirmLift", "Take the freight lift to the next floor?");
+            guidance.text = GameText.Get("field.confirmDepartureControls", "E confirm  •  Esc cancel");
+            LabelButton(dialogButtons[0], turns.InteractionLabel(ExpeditionInteraction.Departure));
         }
 
         private void PickUp(InteractionChoice choice)

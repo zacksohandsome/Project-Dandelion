@@ -86,6 +86,10 @@ namespace Dandelion.Expedition
         public Vector2Int? DecoySupply => OptionalCell(decoySupply);
         public Vector2Int? RecoverySupply => OptionalCell(recoverySupply);
         public Vector2Int? PowderSupply => OptionalCell(powderSupply);
+        internal bool ReservesDropCell(Vector2Int cell) => cell == Exit || cell == Shop || cell == Researcher ||
+            cell == Vouchers || cell == HeavySwitch || cell == CrateSwitch || cell == DropPlate ||
+            cell == TrapSupply || cell == DecoySupply || cell == RecoverySupply || cell == PowderSupply ||
+            cell == gateCell || SignAt(cell, cell, exact: true) >= 0;
         public bool HasMechanisms => crate != null && crateSwitch != null && dropPlate != null;
         public bool SupportsTraps => placedTraps != null && placedTrapTile != null;
         public ExpeditionEnemyPlacement[] Enemies => enemyPlacements;
@@ -573,15 +577,15 @@ namespace Dandelion.Expedition
                 vouchers.gameObject.SetActive(!showLootBags && (!progress.voucherTaken || (hasSpecialty && (!progress.specialtyTaken || !progress.clothTaken))));
             hideUndiscoveredWarnings = exploration;
             this.trapWarning = trapWarning ?? Array.Empty<Vector2Int>();
+            UpdateFog(progress);
             renderedWarnings.Clear();
             foreach (EnemyProgress enemy in progress.enemies)
             {
-                PresentEnemy(progress, enemy, syncPosition: true);
+                PresentEnemy(enemy, syncPosition: true);
                 if (enemy.warning.Count > 0)
                     renderedWarnings.Add(enemy.placement, enemy.warning.ToArray());
             }
             DrawOverlays(targets, route, pressArea, inspectionArea);
-            UpdateFog(progress);
             DrawOneWayGate(progress);
             DrawWarnings();
             DrawTimedTrapMarker(progress.timedTrap);
@@ -666,15 +670,15 @@ namespace Dandelion.Expedition
             UpdateFog(arrival);
             RedrawMechanisms(arrival, showLootBags);
             foreach (EnemyProgress enemy in arrival.enemies)
-                PresentEnemy(arrival, enemy, syncPosition: false);
+                PresentEnemy(enemy, syncPosition: false);
             UpdateIcePaint();
             DrawWarnings();
         }
 
-        private void PresentEnemy(FloorProgress progress, EnemyProgress enemy, bool syncPosition)
+        private void PresentEnemy(EnemyProgress enemy, bool syncPosition)
         {
             Transform actor = enemyPlacements[enemy.placement].actor;
-            bool visible = enemy.health > 0 && IsDiscovered(progress, enemy.position);
+            bool visible = enemy.health > 0 && IsPresented(enemy.position);
             if (visible && (syncPosition || !actor.gameObject.activeSelf))
             {
                 actor.position = EnemyCenter(enemy.placement, enemy.position);
@@ -690,7 +694,8 @@ namespace Dandelion.Expedition
                 actor.gameObject.SetActive(visible);
         }
 
-        internal bool IsPresented(Vector2Int cell) => renderedDiscovery is { } discovery && IsDiscovered(discovery.Rooms, discovery.Refuge, cell);
+        internal bool IsPresented(Vector2Int cell) =>
+            renderedDiscovery.HasValue && HasGround(cell) && !coveredCells.Contains((Vector3Int)cell);
 
         internal void ShowEnemyApproach(int index, Vector2Int cell, Vector2Int origin)
         {
@@ -828,8 +833,7 @@ namespace Dandelion.Expedition
             changedFogTiles.Clear();
             foreach (Vector3Int cell in ground.cellBounds.allPositionsWithin)
             {
-                bool covered = !IsDiscovered(progress, (Vector2Int)cell) && ground.HasTile(cell) &&
-                    !IsExposedBorder(progress, (Vector2Int)cell);
+                bool covered = ground.HasTile(cell) && !IsVisible(progress, (Vector2Int)cell);
                 if (!(covered ? coveredCells.Add(cell) : coveredCells.Remove(cell)))
                     continue;
                 changedFogCells.Add(cell);
@@ -839,6 +843,10 @@ namespace Dandelion.Expedition
                 fog.SetTiles(changedFogCells.ToArray(), changedFogTiles.ToArray());
             renderedDiscovery = revealed;
         }
+
+        // 門口預先露出一圈地格。畫迷霧、敵人演出及游標辨識共用這個可見範圍。
+        internal bool IsVisible(FloorProgress progress, Vector2Int cell) =>
+            IsDiscovered(progress, cell) || IsExposedBorder(progress, cell);
 
         public bool IsExposedBorder(FloorProgress progress, Vector2Int cell)
         {

@@ -567,6 +567,110 @@ namespace Dandelion.Tests
             });
         }
 
+        [Test]
+        public void LiftAndEvacuationRequireExplicitInteraction()
+        {
+            var loadout = new ExpeditionLoadout { weapon = new Gear { kind = GearKind.BasicTool } };
+            WithGeneratedExpedition(CargoDistrict.LiveHolding, loadout, turns =>
+            {
+                foreach (EnemyProgress enemy in turns.State.floors.SelectMany(floor => floor.enemies))
+                    enemy.health = 0;
+                for (int floor = 0; floor < turns.State.floors.Count; floor++)
+                {
+                    ExpeditionBoard board = turns.Board;
+                    Vector2Int exit = board.Exit;
+                    turns.State.player = turns.State.generatedLayout[floor].walkable.First(cell =>
+                        GridGeometry.Distance(cell, exit) == 1 && GridGeometry.CanStep(cell, exit, board.Blocks));
+                    Assert.That(turns.Act(ExpeditionAction.Move, exit - turns.State.player), Is.True);
+                    Assert.That(turns.State.player, Is.EqualTo(exit));
+                    Assert.That(turns.Act(ExpeditionAction.Wait), Is.True);
+                    Assert.That(turns.Act(ExpeditionAction.Interact), Is.False);
+                    Assert.That(turns.State.floor, Is.EqualTo(floor));
+                    Assert.That(turns.State.result, Is.EqualTo(ExpeditionResult.Exploring));
+                    Assert.That(turns.Act(ExpeditionAction.Interact, interaction: ExpeditionInteraction.Departure), Is.True);
+                }
+                Assert.That(turns.State.result, Is.EqualTo(ExpeditionResult.Evacuated));
+            });
+        }
+
+        [TestCase("exit")]
+        [TestCase("shop")]
+        [TestCase("researcher")]
+        public void DropsAndResumedCargoAvoidInteractionCells(string marker)
+        {
+            var loadout = new ExpeditionLoadout { weapon = new Gear { kind = GearKind.BasicTool } };
+            WithGeneratedExpedition(CargoDistrict.LiveHolding, loadout, turns =>
+            {
+                ExpeditionBoard board = turns.Board;
+                Vector2Int reserved = marker switch
+                {
+                    "shop" => board.Shop.Value,
+                    "researcher" => board.Researcher.Value,
+                    _ => board.Exit
+                };
+                EnemyProgress target = turns.Current.enemies.First(enemy => enemy.kind == EnemyKind.Chicken);
+                foreach (EnemyProgress enemy in turns.Current.enemies.Where(enemy => enemy != target))
+                    enemy.health = 0;
+                Vector2Int originalPosition = target.position;
+                target.position = reserved;
+                int existingCargo = turns.Current.groundCargo.Count;
+                typeof(ExpeditionTurns).GetMethod("HurtEnemy", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(turns, new object[] { target, target.health, 1f, "Test" });
+                GroundCargo[] drops = turns.Current.groundCargo.Skip(existingCargo).ToArray();
+                Assert.That(drops, Is.Not.Empty);
+                Assert.That(drops.All(cargo => cargo.cell != reserved &&
+                    GridGeometry.Distance(cargo.cell, reserved) <= 1), Is.True);
+
+                turns.State.player = reserved;
+                Assert.That(turns.DropCargo(FieldCargoSlot.Equipped, (int)GearSlot.Weapon), Is.True);
+                Assert.That(turns.Current.groundCargo.Single(cargo => cargo.stack.gear?.kind == GearKind.BasicTool).cell,
+                    Is.Not.EqualTo(reserved));
+
+                target.position = originalPosition;
+                ExpeditionState saved = JsonUtility.FromJson<ExpeditionState>(JsonUtility.ToJson(turns.State));
+                saved.floors[saved.floor].groundCargo.Add(new GroundCargo
+                {
+                    cell = reserved,
+                    stack = new CargoStack { kind = CargoKind.Parts, quantity = 21 }
+                });
+                Assert.That(turns.TryRestore(saved), Is.True);
+                Assert.That(turns.Current.groundCargo.All(cargo => cargo.cell != reserved), Is.True);
+                Assert.That(turns.Current.groundCargo.Any(cargo => cargo.stack.kind == CargoKind.Parts && cargo.stack.quantity == 21), Is.True);
+            });
+        }
+
+        [Test]
+        public void BossRewardAndMaterialsLandTogetherBesideTheExit()
+        {
+            var loadout = new ExpeditionLoadout { weapon = new Gear { kind = GearKind.BasicTool } };
+            WithGeneratedExpedition(CargoDistrict.LiveHolding, loadout, turns =>
+            {
+                turns.State.floor = 1;
+                Vector2Int exit = turns.Board.Exit;
+                EnemyProgress boss = turns.Current.enemies.Single(enemy => enemy.kind == EnemyKind.GiantShawarma);
+                foreach (EnemyProgress enemy in turns.Current.enemies.Where(enemy => enemy != boss))
+                    enemy.health = 0;
+                boss.position = exit;
+                turns.State.player = turns.State.generatedLayout[1].walkable.First(cell =>
+                    GridGeometry.Distance(cell, exit) == 1 && turns.Board.InBossArea(cell) &&
+                    GridGeometry.CanStep(cell, exit, turns.Board.Blocks));
+                turns.Current.enteredBossArea = true;
+                typeof(ExpeditionTurns).GetMethod("HurtEnemy", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(turns, new object[] { boss, boss.health, 1f, "Test" });
+                GroundCargo reward = turns.Current.groundCargo.Single(cargo => cargo.stack.gear?.kind == GearKind.SalvageTool);
+                Assert.That(reward.cell, Is.Not.EqualTo(exit));
+                Assert.That(GridGeometry.Distance(reward.cell, exit), Is.EqualTo(1));
+                Assert.That(turns.Current.groundCargo.Any(cargo => cargo.cell == reward.cell && cargo.stack.kind == CargoKind.Specimen), Is.True);
+                turns.State.player = reward.cell;
+                var pickups = turns.GroundLootAt(reward.cell).ToArray();
+                int index = Array.FindIndex(pickups, pickup => pickup.Item.type == ExpeditionItemType.Gear);
+                Assert.That(index, Is.GreaterThanOrEqualTo(0));
+                Assert.That(turns.Act(ExpeditionAction.Interact, interaction: ExpeditionInteraction.GroundCargo, pickupIndex: index), Is.True);
+                Assert.That(turns.State.bossToolTaken, Is.True);
+                Assert.That(turns.State.result, Is.EqualTo(ExpeditionResult.Exploring));
+            });
+        }
+
         private static void WithGeneratedExpedition(CargoDistrict district, ExpeditionLoadout loadout, Action<ExpeditionTurns> check)
         {
             var scene = EditorSceneManager.OpenPreviewScene("Assets/Scenes/ExpeditionTrial.unity");

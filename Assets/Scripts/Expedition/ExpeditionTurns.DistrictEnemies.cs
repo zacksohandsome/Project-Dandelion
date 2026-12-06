@@ -45,8 +45,8 @@ namespace Dandelion.Expedition
                     if (enemy.specialReadyTurn > State.turn)
                         return true;
                     Vector2Int? bait = SpecialArea(State.player, 1).Where(cell =>
-                        cell != State.player && Board.InBossArea(cell) && cell != Board.Exit && EnemyAt(cell) == null &&
-                        !HasCrate(cell) && !GroundLootAt(cell).Any()).Select(cell => (Vector2Int?)cell).FirstOrDefault();
+                        cell != State.player && Board.InBossArea(cell) && CanUseGroundDropCell(cell) &&
+                        !GroundLootAt(cell).Any()).Select(cell => (Vector2Int?)cell).FirstOrDefault();
                     if (bait is Vector2Int origin)
                     {
                         CargoKind kind = CabinetBait[State.Roll(CabinetBait.Length)];

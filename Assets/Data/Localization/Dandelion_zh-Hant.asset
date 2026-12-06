@@ -4457,6 +4457,38 @@ MonoBehaviour:
     m_Localized: "選單 [Esc]"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906641
+    m_Localized: "撤離"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906642
+    m_Localized: "搭乘貨梯"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906643
+    m_Localized: "確認撤離？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906644
+    m_Localized: "前往下一層？"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906645
+    m_Localized: "E 確認  •  Esc 取消"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906646
+    m_Localized: "按 E：{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906647
+    m_Localized: "清運工具掉在附近。站到物品所在格，按 E 拾取。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906648
+    m_Localized: "附近沒有可到達的空格可放下物品。"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

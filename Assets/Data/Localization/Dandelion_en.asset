@@ -4462,6 +4462,38 @@ MonoBehaviour:
     m_Localized: "Menu [Esc]"
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906641
+    m_Localized: "Evacuate"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906642
+    m_Localized: "Take the freight lift"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906643
+    m_Localized: "Evacuate now?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906644
+    m_Localized: "Take the freight lift to the next floor?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906645
+    m_Localized: "E confirm  •  Esc cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906646
+    m_Localized: "E: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906647
+    m_Localized: "The salvage tool is nearby. Stand on its tile and press E to recover it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906648
+    m_Localized: "There is no reachable space to leave cargo here."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

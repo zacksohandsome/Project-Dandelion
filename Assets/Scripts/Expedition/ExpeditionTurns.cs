@@ -107,7 +107,10 @@ namespace Dandelion.Expedition
                 foreach (EnemyProgress enemy in Current.enemies)
                 {
                     if (enemy.kind == EnemyKind.GiantShawarma && enemy.health == 0)
-                        return enemy.position;
+                    {
+                        Vector2Int cell = EnemyLootCell(enemy);
+                        return Board.ReservesDropCell(cell) ? null : cell;
+                    }
                 }
                 return null;
             }
@@ -203,6 +206,7 @@ namespace Dandelion.Expedition
             candidate.loadout?.LimitHealth(candidate);
             State = candidate;
             DiscoverRefuge();
+            RelocateReservedLoot();
             RestoreItemEffects();
             RestoreStatuses();
             feedback.Clear();
@@ -230,6 +234,10 @@ namespace Dandelion.Expedition
                 return false;
 
             Message = "";
+            // 出口只接受由確認視窗送出的明確互動，走到出口、等待或一般拾取都不會換層。
+            if (action == ExpeditionAction.Interact && interaction == ExpeditionInteraction.Departure)
+                return pickupIndex < 0 && CanUseExit && PlayerOpportunity(() => true, true, leaveFloor: true);
+
             bool adjacent = direction != Vector2Int.zero && GridGeometry.Distance(Vector2Int.zero, direction) == 1;
             bool couldBeInterrupted = ExpeditionStatus.Strength(State.statuses, StatusKind.Paralysis) > 0 ||
                 ExpeditionStatus.Strength(State.statuses, StatusKind.Confusion) > 0;
@@ -292,21 +300,21 @@ namespace Dandelion.Expedition
 
         private static readonly ProfilerMarker EnemyTurnMarker = new("Dandelion.Enemies.Turn");
 
-        private void EndTurn()
+        private void EndTurn(bool leaveFloor)
         {
             State.turn++;
             if (State.turn > State.temporaryHealthUntil)
                 State.temporaryHealth = 0;
             Current.frost.RemoveAll(frost => frost.expires < State.turn);
             TriggerTimedTrap();
-            if (State.health > 0 && !Current.enemies.Any(enemy => enemy.kind == EnemyKind.SortingMainframe))
+            if (!leaveFloor && State.health > 0 && !Current.enemies.Any(enemy => enemy.kind == EnemyKind.SortingMainframe))
             {
                 Vector2Int[] belt = Conveyor.ToArray();
                 if (belt.Length > 0)
                     MoveConveyor(belt);
             }
             State.gearEffects.RemoveAll(active => !active.IsActive(State.turn));
-            if (State.health > 0 && State.player == Board.Exit)
+            if (leaveFloor && CanUseExit)
             {
                 AdvanceFloor();
                 RecordEvents();
@@ -325,8 +333,6 @@ namespace Dandelion.Expedition
                     EnemyOpportunity(enemy);
                 }
             }
-            if (State.health > 0 && State.player == Board.Exit)
-                AdvanceFloor();
             if (State.health == 0)
             {
                 State.result = ExpeditionResult.Defeated;
@@ -334,6 +340,8 @@ namespace Dandelion.Expedition
                 State.hasTrialDrink = false;
                 State.slideTurns = 0;
             }
+            if (pendingDropRelocation)
+                RelocateReservedLoot();
             RecordEvents();
         }
 
@@ -344,6 +352,7 @@ namespace Dandelion.Expedition
             Current.discoveredRooms = Board.DiscoveryMask(State.player);
             Current.sightedRooms = Board.VisibleRooms(State.player);
             DiscoverRefuge();
+            RelocateReservedLoot();
         }
 
         private void DiscoverRefuge()
