@@ -254,7 +254,7 @@ namespace Dandelion.Expedition
             {
                 ExpeditionEvent entry = events[index];
                 if (MovesEnemy(entry))
-                    board.ShowEnemyApproach(entry.actorIndex, entry.cell);
+                    board.ShowEnemyApproach(entry.actorIndex, entry.cell, entry.cell - entry.direction);
                 if (!charge || index == first)
                     PresentActorMotion(board, entry, travel != ExpeditionTravel.Step && fastFeedback);
                 if (!charge || index == last)
@@ -280,7 +280,7 @@ namespace Dandelion.Expedition
             for (int index = first; index <= last; index++)
             {
                 ExpeditionEvent step = events[index];
-                board.ShowEnemyApproach(step.actorIndex, step.cell);
+                board.ShowEnemyApproach(step.actorIndex, step.cell, step.cell - step.direction);
                 motions.Clear();
                 AddTravel(board, step, motions);
                 if (motions.Exists(motion => motion.Actor.gameObject.activeInHierarchy))
@@ -325,6 +325,8 @@ namespace Dandelion.Expedition
             Vector3 destination = entry.actorIndex < 0 ? board.Center(entry.cell) : board.EnemyCenter(entry.actorIndex, entry.cell);
             if (entry.travel == ExpeditionTravel.Contact)
                 destination = Vector3.Lerp(board.EnemyCenter(entry.actorIndex, entry.cell - entry.direction), destination, .42f);
+            if (MovesEnemy(entry) && actor.position == destination)
+                return;
             motions.Add((actor, actor.position, destination));
         }
 

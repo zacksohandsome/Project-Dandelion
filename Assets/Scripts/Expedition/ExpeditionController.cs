@@ -68,6 +68,8 @@ namespace Dandelion.Expedition
 
         public bool MenuTurnBusy => savingTurn != null || feedbackBoard != null;
         public bool MenuSaveFailed => pendingSave && !MenuTurnBusy;
+        public bool CanOpenMenuWithEscape => FieldReady && !cargoOpen && map == null && !aimed &&
+            fieldPanel == FieldPanel.None && mousePath.Count == 0;
 
         public void EnableCampaignMenu() => campaignMenuAvailable = true;
 
@@ -653,7 +655,7 @@ namespace Dandelion.Expedition
                     CargoDistricts.Name(state.district), state.floor + 1, state.health, state.HealthLimit, state.vouchers, state.turn);
             guidance.text = aimed ? AimGuidance() : state.loadout == null
                 ? GameText.Ui("WASD / arrows / keypad move  •  Space wait  •  F aim  •  E interact  •  1 trial drink  •  Q menu")
-                : GameText.Get("fieldMenu.controls", "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Q menu");
+                : GameText.Get("fieldMenu.controls", "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Esc menu");
             RefreshFieldStatus();
             RefreshMouseControls();
             history.text = state.result switch

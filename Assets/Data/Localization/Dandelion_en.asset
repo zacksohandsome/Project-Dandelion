@@ -4147,7 +4147,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906560
-    m_Localized: "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Q menu"
+    m_Localized: "WASD move  •  F / click aim  •  E interact  •  M map  •  L log  •  Tab backpack  •  F1 controls  •  Esc menu"
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906561
@@ -4456,6 +4456,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 171148955906639
     m_Localized: "Your shift ended early. The reason exceeds the space provided."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906640
+    m_Localized: "Menu [Esc]"
     m_Metadata:
       m_Items: []
   references:

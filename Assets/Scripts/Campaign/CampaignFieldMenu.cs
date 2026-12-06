@@ -83,9 +83,15 @@ namespace Dandelion.Campaign
             Keyboard keyboard = Keyboard.current;
             if (!Application.isFocused || keyboard == null || view == View.Settings)
                 return;
-            if (!IsOpen && keyboard.qKey.wasPressedThisFrame)
+            HandleMenuKeys(keyboard.qKey.wasPressedThisFrame, keyboard.escapeKey.wasPressedThisFrame);
+        }
+
+        private void HandleMenuKeys(bool shortcutPressed, bool escapePressed)
+        {
+            // 迷宮本身優先處理 Esc 取消。只有一般探索時才由這裡開啟主選單。
+            if (!IsOpen && (shortcutPressed || (escapePressed && expedition != null && expedition.CanOpenMenuWithEscape)))
                 Open();
-            else if (IsOpen && keyboard.escapeKey.wasPressedThisFrame)
+            else if (IsOpen && escapePressed)
             {
                 if (view == View.Menu)
                     Close();
@@ -215,7 +221,8 @@ namespace Dandelion.Campaign
             if (blockInput == null)
                 return;
             open.gameObject.SetActive(view == View.Closed);
-            SetLabel(open, GameText.Get("menu.title", "Menu"));
+            SetLabel(open, expedition == null ? GameText.Get("menu.title", "Menu") :
+                GameText.Get("fieldMenu.openWithEscape", "Menu [Esc]"));
             bool main = view == View.Menu;
             bool question = view is View.Quit or View.Return;
             shade.SetActive(view != View.Closed);

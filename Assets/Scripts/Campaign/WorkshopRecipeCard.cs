@@ -42,6 +42,19 @@ namespace Dandelion.Campaign
             ShowMaterials(progress, recipe.Requirements(false), showSource: true);
         }
 
+        public void PresentConfirmation(IEnumerable<ItemCatalog.MaterialAmount> requirements)
+        {
+            heading.text = GameText.Get("workshop.supplyMaterials", "Required materials");
+            odds.text = "";
+            ConfigureMode(null);
+            var rows = requirements.Select(material => new ItemListView.Entry(CargoStack.MaterialName(material.kind),
+                $"×{material.quantity}", ItemCatalog.Current.Icon(material.kind), rightNote: true, wrapLabel: true)).ToList();
+            if (rows.Count == 0)
+                rows.Add(new ItemListView.Entry(GameText.Get("workshop.noMaterials", "No materials needed"), "", null, isSection: true));
+            materials.Show("", rows, -1, null, false);
+            materials.ScrollPosition = 1f;
+        }
+
         public void PresentUpgrade(CampaignProgress progress, Gear item, Sprite zenn)
         {
             heading.text = GameText.Get("workshop.upgradeMaterials", "Upgrade materials");

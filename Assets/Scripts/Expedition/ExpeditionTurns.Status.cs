@@ -204,10 +204,23 @@ namespace Dandelion.Expedition
             {
                 enemy.warning.Clear();
                 enemy.chasing = false;
+                if (!IsBoss(enemy.kind) && !Paralyzed(enemy) && Array.IndexOf(Behaviors(enemy), EnemyBehavior.Patrol) >= 0)
+                    Patrol(enemy);
                 return;
             }
             if (IsBoss(enemy.kind) && !Current.enteredBossArea)
                 return;
+
+            // 遠處未揭露的敵人只走既有巡邏路線。已開始的追擊、預警及狀態仍要依回合結算。
+            if (!enemy.chasing && enemy.investigateUntil == 0 && enemy.warning.Count == 0 &&
+                !enemy.recovering && !enemy.recoveringFromStrike && (enemy.statuses == null || enemy.statuses.Count == 0) &&
+                GridGeometry.Distance(EnemyFootprint.ClosestCell(enemy, State.player), State.player) > DetectionRange(enemy) &&
+                !Board.IsDiscovered(Current, enemy.position))
+            {
+                if (Array.IndexOf(Behaviors(enemy), EnemyBehavior.Patrol) >= 0)
+                    Patrol(enemy);
+                return;
+            }
             ExpeditionStatus[] startingStatuses = Statuses(enemy).ToArray();
             if (!Paralyzed(enemy))
                 ActEnemy(enemy);

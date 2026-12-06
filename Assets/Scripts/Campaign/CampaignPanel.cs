@@ -38,6 +38,9 @@ namespace Dandelion.Campaign
         private Page confirmFrom;
         private string confirmationText;
         private Action confirmation;
+        private ItemCatalog.MaterialAmount[] confirmationMaterials;
+        private float noticeExpiresAt = float.PositiveInfinity;
+        private Color noticeColor;
         private Command[] commands = Array.Empty<Command>();
         private string depotPreviewFooter;
         private int previewIndex = -1;
@@ -62,6 +65,7 @@ namespace Dandelion.Campaign
 
         private void Awake()
         {
+            noticeColor = notice.color;
             ConfigureServiceLayout();
             BindSettings();
             detailsRightEdge = details.rectTransform.offsetMax.x;
@@ -111,6 +115,8 @@ namespace Dandelion.Campaign
 
         private void LateUpdate()
         {
+            if (Time.unscaledTime >= noticeExpiresAt)
+                ShowNotice("");
             if (previewWeapon != null && UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 CloseAttackPreview();
             UpdateCommandPreview();
@@ -196,6 +202,7 @@ namespace Dandelion.Campaign
                     return;
                 }
                 Show("Confirm", confirmationText, new Command("Confirm", confirmation), new Command("Cancel", () => Navigate(confirmFrom)));
+                ShowConfirmationMaterials();
                 return;
             }
             if (title)
@@ -261,7 +268,7 @@ namespace Dandelion.Campaign
             if (CampaignFlow.Store.RestorePrevious())
                 Continue();
             else
-                notice.text = GameText.Ui("Recovery could not be saved. You can retry.");
+                ShowNotice("Recovery could not be saved. You can retry.", failure: true);
         }
 
         private void NewGame()
@@ -283,7 +290,7 @@ namespace Dandelion.Campaign
                 CampaignFlow.BeginOrientation(progress.profileId, false);
                 return;
             }
-            notice.text = GameText.Ui("The new campaign could not be saved.");
+            ShowNotice("The new campaign could not be saved.", failure: true);
             Render();
         }
 
@@ -392,7 +399,7 @@ namespace Dandelion.Campaign
         {
             string failure = CampaignFlow.Depart(progress, district, difficulty);
             if (failure != null)
-                notice.text = GameText.Ui(failure);
+                ShowNotice(failure, failure: true);
         }
 
         private Gear Selected => progress.warehouse.Count > 0 ? progress.warehouse[selected] : null;
@@ -543,7 +550,7 @@ namespace Dandelion.Campaign
             string product = $"{new Gear { kind = kind }.Name} ×1";
             Show(title, product + "\n" + GearBlueprintDetails(kind),
                 new Command(GameText.Get("workshop.craftNow", "Craft equipment"),
-                    () => Confirm(ConfirmRecipeText(product, definition, boosted, includeOdds: true), () => CraftGear(kind, boosted)),
+                    () => ConfirmRecipe(product, definition, boosted, includeOdds: true, () => CraftGear(kind, boosted)),
                     CampaignRules.CanCraft(progress, definition, boosted)), Back());
             PresentCraftCard(catalog.Icon(kind), definition, boosted, gear: true);
         }
@@ -707,22 +714,31 @@ namespace Dandelion.Campaign
             Reload();
             if (target.HasValue) page = target.Value;
             if (selectNew && result == CampaignChange.Applied) selected = progress.warehouse.Count - 1;
-            notice.text = GameText.Ui(result switch
+            ShowNotice(result switch
             {
                 CampaignChange.Applied => success,
                 CampaignChange.SaveFailed => "Save failed. Choose the action again to retry.",
                 _ => "That action is unavailable."
-            });
+            }, failure: result != CampaignChange.Applied);
             Render();
             return result;
         }
 
-        private void Confirm(string message, Action action, bool quit = false)
+        private void ShowNotice(string message, bool failure = false)
+        {
+            notice.text = GameText.Ui(message);
+            notice.color = !title && failure ? new Color(1f, .54f, .54f) : noticeColor;
+            // 成功提示只留兩秒，錯誤等到下一次操作或離開頁面再清除。
+            noticeExpiresAt = title || failure || string.IsNullOrEmpty(message) ? float.PositiveInfinity : Time.unscaledTime + 2f;
+        }
+
+        private void Confirm(string message, Action action, bool quit = false, ItemCatalog.MaterialAmount[] materials = null)
         {
             confirmingQuit = quit;
             confirmFrom = page;
             confirmationText = message;
             confirmation = action;
+            confirmationMaterials = materials;
             Navigate(Page.Confirm);
         }
 
@@ -738,7 +754,9 @@ namespace Dandelion.Campaign
             if (destination == Page.WorkshopBlueprints && page is not (Page.Confirm or Page.WorkshopBlueprints))
                 boostedCraft = false;
             page = destination;
-            notice.text = "";
+            if (destination != Page.Confirm)
+                confirmationMaterials = null;
+            ShowNotice("");
             Render();
             SelectFirstAvailable();
         }

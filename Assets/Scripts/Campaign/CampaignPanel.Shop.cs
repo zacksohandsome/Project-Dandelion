@@ -102,14 +102,22 @@ namespace Dandelion.Campaign
             itemList.ScrollPosition = scroll;
         }
 
-        private static string ConfirmRecipeText(string product, ItemCatalog.CraftRecipe recipe, bool boosted, bool includeOdds)
+        private void ConfirmRecipe(string product, ItemCatalog.CraftRecipe recipe, bool boosted, bool includeOdds, Action craft)
         {
             string mode = GameText.Get(boosted ? "workshop.boostedRecipe" : "workshop.ordinaryRecipe",
                 boosted ? "Boosted recipe" : "Ordinary recipe");
             string question = GameText.Get("workshop.confirmCurrentRecipe", "Craft {0} using {1}?", product, mode);
-            string costs = string.Join("\n", recipe.Requirements(boosted)
-                .Select(item => $"{CargoStack.MaterialName(item.kind)} ×{item.quantity}"));
-            return question + (includeOdds ? "\n" + CampaignRules.Odds(boosted) : "") + "\n\n" + costs;
+            Confirm(question + (includeOdds ? "\n\n" + CampaignRules.Odds(boosted) : ""), craft,
+                materials: recipe.Requirements(boosted).ToArray());
+        }
+
+        private void ShowConfirmationMaterials()
+        {
+            if (confirmationMaterials == null || ordinaryRecipe == null)
+                return;
+            SetRecipeBounds((RectTransform)ordinaryRecipe.transform, .44f, 1f, 10f, -28f, 438f);
+            ordinaryRecipe.gameObject.SetActive(true);
+            ordinaryRecipe.PresentConfirmation(confirmationMaterials);
         }
 
         private void SetRecipeBounds(RectTransform card, float left, float right, float paddingLeft, float paddingRight, float top)
@@ -132,6 +140,14 @@ namespace Dandelion.Campaign
                 rect.anchorMin = new Vector2(.44f, 0f);
                 rect.offsetMin = new Vector2(64f, ExpandedRecipeTop + 10f);
                 rect.offsetMax = new Vector2(-28f, -81f);
+                return;
+            }
+            if (page == Page.Confirm && confirmationMaterials != null)
+            {
+                rect.anchorMin = new Vector2(.05f, .28f);
+                rect.anchorMax = new Vector2(.40f, .77f);
+                rect.offsetMin = Vector2.zero;
+                rect.offsetMax = Vector2.zero;
                 return;
             }
             if (page == Page.Departure)
@@ -234,7 +250,7 @@ namespace Dandelion.Campaign
             ItemCatalog.CraftRecipe recipe = catalog.Recipe(selected);
             string product = $"{CargoStack.MaterialName(selected)} ×{catalog.CraftedQuantity(selected)}";
             Show(title, product, new Command(GameText.Get("workshop.craftSupply", "Craft into warehouse"),
-                () => Confirm(ConfirmRecipeText(product, recipe, false, includeOdds: false),
+                () => ConfirmRecipe(product, recipe, false, includeOdds: false,
                     () => Apply(p => CampaignRules.CraftSupply(p, selected), GameText.Get("workshop.supplyCrafted", "Supplies crafted."), Page.WorkshopSupplies)),
                 CampaignRules.CanCraft(progress, recipe, false)), Back());
             PresentCraftCard(catalog.Icon(selected), recipe, boosted: false, gear: false);

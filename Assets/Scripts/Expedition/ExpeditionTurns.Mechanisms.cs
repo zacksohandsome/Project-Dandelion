@@ -69,7 +69,7 @@ namespace Dandelion.Expedition
                 yield return target;
         }
 
-        private sealed class ReactionChain
+        private struct ReactionChain
         {
             public bool firedSwitch;
         }
@@ -298,9 +298,13 @@ namespace Dandelion.Expedition
         private void MoveEnemyAndReact(EnemyProgress enemy, Vector2Int target, int depth, ExpeditionTravel travel)
         {
             Vector2Int prior = enemy.position;
-            ExpeditionEvent step = Travel(target, target - prior, travel, enemy.placement);
-            if (travel == ExpeditionTravel.Shove)
-                step.warning = System.Array.Empty<Vector2Int>();
+            // 迷霧中的普通移動只更新資料。踏上機關或陷阱時仍照常結算。
+            if (travel != ExpeditionTravel.Step || Board.IsDiscovered(Current, prior) || Board.IsDiscovered(Current, target))
+            {
+                ExpeditionEvent step = Travel(target, target - prior, travel, enemy.placement);
+                if (travel == ExpeditionTravel.Shove)
+                    step.warning = System.Array.Empty<Vector2Int>();
+            }
             enemy.position = target;
             foreach (Vector2Int cell in EnemyFootprint.EnteredCells(enemy, prior))
             {

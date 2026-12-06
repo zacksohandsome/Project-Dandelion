@@ -4404,6 +4404,10 @@ MonoBehaviour:
     m_Key: settlement.defeatLine5
     m_Metadata:
       m_Items: []
+  - m_Id: 171148955906640
+    m_Key: fieldMenu.openWithEscape
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

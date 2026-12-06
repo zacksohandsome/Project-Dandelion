@@ -4142,7 +4142,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906560
-    m_Localized: "WASD 移動  •  F／滑鼠瞄準  •  E 互動  •  M 地圖  •  L 紀錄  •  Tab 背包  •  F1 操作  •  Q 選單"
+    m_Localized: "WASD 移動  •  F／滑鼠瞄準  •  E 互動  •  M 地圖  •  L 紀錄  •  Tab 背包  •  F1 操作  •  Esc 選單"
     m_Metadata:
       m_Items: []
   - m_Id: 171148955906561
@@ -4451,6 +4451,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 171148955906639
     m_Localized: "本次出勤提前結束。原因欄太小，寫不下。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 171148955906640
+    m_Localized: "選單 [Esc]"
     m_Metadata:
       m_Items: []
   references:

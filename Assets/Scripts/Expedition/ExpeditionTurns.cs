@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Dandelion.Prototype;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Dandelion.Expedition
@@ -289,6 +290,8 @@ namespace Dandelion.Expedition
             }, true);
         }
 
+        private static readonly ProfilerMarker EnemyTurnMarker = new("Dandelion.Enemies.Turn");
+
         private void EndTurn()
         {
             State.turn++;
@@ -310,12 +313,14 @@ namespace Dandelion.Expedition
                 return;
             }
 
-            foreach (EnemyProgress enemy in Current.enemies)
+            using (EnemyTurnMarker.Auto())
             {
-                if (State.health == 0)
-                    break;
-                if (enemy.health > 0 && (Current.discoveredRooms & enemy.room) != 0)
+                foreach (EnemyProgress enemy in Current.enemies)
                 {
+                    if (State.health == 0)
+                        break;
+                    if (enemy.health <= 0)
+                        continue;
                     chain = new ReactionChain();
                     EnemyOpportunity(enemy);
                 }
@@ -633,8 +638,7 @@ namespace Dandelion.Expedition
 
             Vector2Int nearest = EnemyFootprint.ClosestCell(enemy, State.player);
             int range = GridGeometry.Distance(nearest, State.player);
-            int detection = 6 - (waitedThisTurn && !enemy.chasing ? ArmorBalance?.waitDetectionReduction ?? 0 : 0);
-            bool seesPlayer = range <= detection && GridGeometry.ClearLine(nearest, State.player, BlocksPursuit);
+            bool seesPlayer = range <= DetectionRange(enemy) && GridGeometry.ClearLine(nearest, State.player, BlocksPursuit);
             if (seesPlayer)
             {
                 enemy.chasing = true;
@@ -666,6 +670,9 @@ namespace Dandelion.Expedition
                 return;
             EnemyLogic(enemy, seesPlayer, range);
         }
+
+        private int DetectionRange(EnemyProgress enemy) =>
+            6 - (waitedThisTurn && !enemy.chasing ? ArmorBalance?.waitDetectionReduction ?? 0 : 0);
 
         private bool Pursue(EnemyProgress enemy)
         {

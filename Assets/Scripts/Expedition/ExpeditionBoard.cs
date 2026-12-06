@@ -60,6 +60,8 @@ namespace Dandelion.Expedition
         private ExpeditionAimOverlay aimGeometry;
         private ExpeditionAimOverlay conveyorGeometry;
         private HashSet<Vector2Int> paintedIce = new();
+        private HashSet<Vector2Int> visibleIce = new();
+        private readonly HashSet<Vector2Int> terrainIce = new();
         private IEnumerable<Vector2Int> trapWarning = Array.Empty<Vector2Int>();
         private EnemyTuning[] appearances;
         private SpriteRenderer[] appearanceRenderers;
@@ -574,17 +576,7 @@ namespace Dandelion.Expedition
             renderedWarnings.Clear();
             foreach (EnemyProgress enemy in progress.enemies)
             {
-                Transform actor = enemyPlacements[enemy.placement].actor;
-                if (enemy.health > 0)
-                    actor.position = EnemyCenter(enemy.placement, enemy.position);
-                SetEnemyVisibility(enemy, progress.discoveredRooms);
-                int phase = enemy.specialPhase;
-                if (enemy.kind == EnemyKind.FreezerKing && enemy.recovering)
-                    phase ^= 1;
-                PresentEnemyAppearance(enemy.placement, enemy.warning.Count > 0 ? ActorMotion.Windup :
-                    enemy.recovering ? ActorMotion.Recover : ActorMotion.None,
-                    phase % 2 == 0 ? Vector2Int.left : Vector2Int.right,
-                    enemy.kind == EnemyKind.UnclaimedParcel && !enemy.revealed);
+                PresentEnemy(progress, enemy, syncPosition: true);
                 if (enemy.warning.Count > 0)
                     renderedWarnings.Add(enemy.placement, enemy.warning.ToArray());
             }
@@ -654,7 +646,16 @@ namespace Dandelion.Expedition
                 }
             };
             foreach (EnemyProgress enemy in progress.enemies)
-                arrival.enemies.Add(new EnemyProgress { placement = enemy.placement, position = enemy.position, health = enemy.health });
+                arrival.enemies.Add(new EnemyProgress
+                {
+                    kind = enemy.kind,
+                    placement = enemy.placement,
+                    position = enemy.position,
+                    health = enemy.health,
+                    specialPhase = enemy.specialPhase,
+                    recovering = enemy.recovering,
+                    revealed = enemy.revealed
+                });
             return arrival;
         }
 
@@ -665,25 +666,44 @@ namespace Dandelion.Expedition
             UpdateFog(arrival);
             RedrawMechanisms(arrival, showLootBags);
             foreach (EnemyProgress enemy in arrival.enemies)
-                SetEnemyVisibility(enemy, arrival.discoveredRooms);
+                PresentEnemy(arrival, enemy, syncPosition: false);
+            UpdateIcePaint();
             DrawWarnings();
         }
 
-        private void SetEnemyVisibility(EnemyProgress enemy, int rooms) => enemyPlacements[enemy.placement].actor.gameObject
-            .SetActive(enemy.health > 0 && (rooms & DiscoveryMask(enemy.position)) != 0);
+        private void PresentEnemy(FloorProgress progress, EnemyProgress enemy, bool syncPosition)
+        {
+            Transform actor = enemyPlacements[enemy.placement].actor;
+            bool visible = enemy.health > 0 && IsDiscovered(progress, enemy.position);
+            if (visible && (syncPosition || !actor.gameObject.activeSelf))
+            {
+                actor.position = EnemyCenter(enemy.placement, enemy.position);
+                int phase = enemy.specialPhase;
+                if (enemy.kind == EnemyKind.FreezerKing && enemy.recovering)
+                    phase ^= 1;
+                bool warning = syncPosition ? enemy.warning.Count > 0 : renderedWarnings.ContainsKey(enemy.placement);
+                PresentEnemyAppearance(enemy.placement, warning ? ActorMotion.Windup :
+                    enemy.recovering ? ActorMotion.Recover : ActorMotion.None, phase % 2 == 0 ? Vector2Int.left : Vector2Int.right,
+                    enemy.kind == EnemyKind.UnclaimedParcel && !enemy.revealed);
+            }
+            if (actor.gameObject.activeSelf != visible)
+                actor.gameObject.SetActive(visible);
+        }
 
         internal bool IsPresented(Vector2Int cell) => renderedDiscovery is { } discovery && IsDiscovered(discovery.Rooms, discovery.Refuge, cell);
 
-        private bool ShowsEnemyAt(Vector2Int cell) => renderedDiscovery is { } discovery && (discovery.Rooms & DiscoveryMask(cell)) != 0;
-
-        internal void ShowEnemyApproach(int index, Vector2Int cell)
+        internal void ShowEnemyApproach(int index, Vector2Int cell, Vector2Int origin)
         {
-            if (ShowsEnemyAt(cell))
-                enemyPlacements[index].actor.gameObject.SetActive(true);
+            Transform actor = enemyPlacements[index].actor;
+            if (actor.gameObject.activeSelf || !IsPresented(cell))
+                return;
+            // 迷霧內的步伐沒有動畫紀錄，進入可見格時從實際格子顯示。
+            actor.position = EnemyCenter(index, IsPresented(origin) ? origin : cell);
+            actor.gameObject.SetActive(true);
         }
 
         internal void PresentEnemyArrival(int index, Vector2Int cell) =>
-            enemyPlacements[index].actor.gameObject.SetActive(ShowsEnemyAt(cell));
+            enemyPlacements[index].actor.gameObject.SetActive(IsPresented(cell));
 
         internal void PresentCrateArrival(Vector2Int cell) => crate.gameObject.SetActive(IsPresented(cell));
 
@@ -727,15 +747,28 @@ namespace Dandelion.Expedition
 
         internal void PresentTerrain(IEnumerable<Vector2Int> ice, IEnumerable<Vector2Int> conveyor, bool reversed)
         {
-            var frozen = new HashSet<Vector2Int>(ice);
+            terrainIce.Clear();
+            terrainIce.UnionWith(ice);
+            UpdateIcePaint();
+            PresentConveyor(conveyor, reversed);
+        }
+
+        private static readonly ProfilerMarker IcePaintMarker = new("Dandelion.Terrain.IcePaint");
+
+        private void UpdateIcePaint()
+        {
+            using var sample = IcePaintMarker.Auto();
+            visibleIce.Clear();
+            foreach (Vector2Int cell in terrainIce)
+                if (IsPresented(cell))
+                    visibleIce.Add(cell);
             foreach (Vector2Int cell in paintedIce)
-                if (!frozen.Contains(cell))
+                if (!visibleIce.Contains(cell))
                     PaintGround(cell, Color.white);
-            foreach (Vector2Int cell in frozen)
+            foreach (Vector2Int cell in visibleIce)
                 if (!paintedIce.Contains(cell))
                     PaintGround(cell, new Color(.56f, .85f, 1f));
-            paintedIce = frozen;
-            PresentConveyor(conveyor, reversed);
+            (paintedIce, visibleIce) = (visibleIce, paintedIce);
         }
 
         internal void PresentConveyor(IEnumerable<Vector2Int> conveyor, bool reversed, HashSet<Vector2Int> reversedSoFar = null)
