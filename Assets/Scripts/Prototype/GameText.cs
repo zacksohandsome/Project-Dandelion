@@ -8,7 +8,7 @@ namespace Dandelion
 {
     public static class GameText
     {
-        private const string LocalePreference = "Dandelion.Locale";
+        internal const string LocalePreference = "Dandelion.Locale";
         private static readonly LocalizedStringTable TextTable = new("Dandelion");
         private static StringTable current;
 
@@ -53,5 +53,16 @@ namespace Dandelion
             PlayerPrefs.Save();
         }
 
+    }
+
+    [Serializable]
+    internal sealed class SavedLocaleSelector : IStartupLocaleSelector
+    {
+        // 啟動時只讀取玩家偏好。只有 GameText.ToggleLanguage 會儲存手動選擇。
+        public Locale GetStartupLocale(ILocalesProvider availableLocales)
+        {
+            string code = PlayerPrefs.GetString(GameText.LocalePreference);
+            return string.IsNullOrEmpty(code) ? null : availableLocales.GetLocale(code);
+        }
     }
 }

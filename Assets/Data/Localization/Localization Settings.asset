@@ -193,9 +193,8 @@ MonoBehaviour:
         - d
         - 
     - rid: 3674972079446032679
-      type: {class: PlayerPrefLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
-      data:
-        m_PlayerPreferenceKey: Dandelion.Locale
+      type: {class: SavedLocaleSelector, ns: Dandelion, asm: Dandelion.Prototype}
+      data: {}
     - rid: 3674972079446032680
       type: {class: SpecificLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
