@@ -75,7 +75,8 @@ namespace Dandelion.Expedition
         private int VoucherPickupQuantity => FieldBalance.vouchersPerPickup + (CharmBalance?.extraVouchers ?? 0);
 
         public bool CanTalkToResearcher => Board.Researcher == State.player;
-        public bool CanUseExit => State.result == ExpeditionResult.Exploring && State.health > 0 && State.player == Board.Exit;
+        private bool AtExit => State.result == ExpeditionResult.Exploring && State.health > 0 && State.player == Board.Exit;
+        public bool CanUseExit => !isOrientation && AtExit;
 
         public string TrialClaimBlock => State.sampleClaimed || State.floors.Any(floor => floor.trialTaken)
             ? GameText.Get("service.sampleClaimed", "The researcher has already given you a sample on this visit.")

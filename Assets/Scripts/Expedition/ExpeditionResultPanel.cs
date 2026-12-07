@@ -15,13 +15,50 @@ namespace Dandelion.Expedition
         [SerializeField] private GameObject defeatBackdrop;
         [SerializeField] private Text defeatMessage;
         [SerializeField] private Text defeatSummary;
+        [SerializeField] private Button orientationReturn;
+        [SerializeField] private Text orientationReturnLabel;
         private Color evacuationHeadingColor;
         private int defeatLine;
 
         public Button Leave => leave;
+        public Button OrientationReturn => orientationReturn;
         public bool ShowingDefeat => defeatLine != 0 && gameObject.activeInHierarchy;
 
         private void Awake() => evacuationHeadingColor = heading.color;
+
+        public void PresentOrientation(ExpeditionResult result, bool campaign, bool saveFailed)
+        {
+            bool opening = !gameObject.activeSelf;
+            bool defeated = result == ExpeditionResult.Defeated;
+            gameObject.SetActive(true);
+            defeatLine = defeated ? -1 : 0;
+            SetDefeatLayout(defeated);
+            loot.Hide();
+            if (creditsTotal != null)
+                creditsTotal.gameObject.SetActive(false);
+            heading.color = defeated ? new Color(1f, .51f, .51f) : evacuationHeadingColor;
+            heading.text = defeated ? GameText.Get("entry.fieldFailed", "Entry test failed") : GameText.Ui("Entry test complete");
+            totals.text = saveFailed ? GameText.Get("entry.fieldSaveFailed", "Save failed. Select Continue to depot to retry.") :
+                GameText.Get("entry.step.complete", "Complete   •   The evacuation gate has been reached.");
+            defeatMessage.text = campaign
+                ? GameText.Get("entry.fieldRetryOrDepot", "Retry the entry test or return to the depot. Pass the test to unlock dispatch.")
+                : GameText.Get("entry.step.retry", "Press R to reset the room and try the chain again.");
+            defeatSummary.gameObject.SetActive(false);
+            leaveLabel.text = defeated || !campaign ? GameText.Ui("Retry  [R]") : GameText.Ui("Continue to depot");
+            if (orientationReturn != null)
+            {
+                orientationReturn.gameObject.SetActive(defeated && campaign);
+                orientationReturnLabel.text = GameText.Get("settlement.returnDepot", "Return to depot");
+                leave.GetComponent<RectTransform>().anchoredPosition = defeated && campaign ? new Vector2(-132f, 0f) : Vector2.zero;
+            }
+            if (opening)
+            {
+                if (defeated)
+                    defeatBackdrop.transform.SetAsLastSibling();
+                transform.SetAsLastSibling();
+                leave.Select();
+            }
+        }
 
         public void Present(ExpeditionState state, ExpeditionSettlement settlement, bool campaign)
         {

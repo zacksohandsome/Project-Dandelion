@@ -1750,7 +1750,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68041810931715
-    m_Localized: Follow the open aisle to the green evacuation marker.
+    m_Localized: Step onto the green exit marker to finish the entry test.
     m_Metadata:
       m_Items: []
   - m_Id: 68041810931716
@@ -4548,6 +4548,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1930828786987020
     m_Localized: "On hit \u00b7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987021
+    m_Localized: "Entry test  •  Turn {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987022
+    m_Localized: "WASD / click move  •  Space wait  •  F aim  •  E interact  •  Esc menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987023
+    m_Localized: "Move into the open space to face the tug or continue to the exit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987024
+    m_Localized: "Stay clear. The tug can push the crate onto the side press switch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987025
+    m_Localized: "Reach the green exit. At the arrow, watch for the tug's warning."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987026
+    m_Localized: "Entry test failed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987027
+    m_Localized: "Save failed. Select Continue to depot to retry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987028
+    m_Localized: "Use the upper aisle to go around the crate and tug."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987029
+    m_Localized: "Press F to aim, then Enter to attack. Or click the tug twice."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987030
+    m_Localized: "Aim at the tug, then press Enter or click it to attack."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987031
+    m_Localized: "Retry the entry test or return to the depot. Pass the test to unlock dispatch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987032
+    m_Localized: "Dodge the charge, or aim with F and attack with Enter."
     m_Metadata:
       m_Items: []
   references:

@@ -4496,6 +4496,54 @@ MonoBehaviour:
     m_Key: item.effect.targetHit
     m_Metadata:
       m_Items: []
+  - m_Id: 1930828786987021
+    m_Key: entry.fieldStatus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987022
+    m_Key: entry.fieldControls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987023
+    m_Key: entry.pressCombat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987024
+    m_Key: entry.pressWait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987025
+    m_Key: entry.fieldEnter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987026
+    m_Key: entry.fieldFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987027
+    m_Key: entry.fieldSaveFailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987028
+    m_Key: entry.fieldBypass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987029
+    m_Key: entry.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987030
+    m_Key: entry.attackAimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987031
+    m_Key: entry.fieldRetryOrDepot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987032
+    m_Key: entry.attackWarning
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

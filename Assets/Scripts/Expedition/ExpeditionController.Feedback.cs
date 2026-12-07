@@ -624,7 +624,7 @@ namespace Dandelion.Expedition
                 return;
             }
             if (inMenu || pendingSave || feedbackBoard != null || cargoOpen || map != null || aimed ||
-                fieldPanel != FieldPanel.None || DefeatInterruptsMenu)
+                fieldPanel != FieldPanel.None || ResultInterruptsMenu)
                 return;
             OpenCombatLog();
         }

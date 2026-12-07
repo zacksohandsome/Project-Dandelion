@@ -91,6 +91,12 @@ namespace Dandelion.Expedition
             bool playing = !inMenu && turns?.State != null && turns.State.result == ExpeditionResult.Exploring;
             // 回合存檔與演出期間保留同一排操作。FieldReady 仍會擋下新操作，完成後才更新互動內容。
             bool actionsVisible = playing && !cargoOpen && map == null && fieldPanel == FieldPanel.None;
+            if (IsOrientation)
+            {
+                bool showGuide = actionsVisible && !campaignMenuOpen;
+                orientationObjective.transform.parent.gameObject.SetActive(showGuide);
+                orientationWaypoint.gameObject.SetActive(showGuide);
+            }
             if (!actionsVisible)
                 fieldButtons[0].gameObject.SetActive(false);
             else if (FieldReady)
@@ -101,7 +107,7 @@ namespace Dandelion.Expedition
             SetFieldButton(4, actionsVisible || map != null, map == null ? "mouse.map" : "mouse.close", map == null ? "Map [M]" : "Close");
             bool leaveVisible = campaignMenuAvailable ? !playing && !pendingSave && !inMenu :
                 playing || returnToDepot != null || (!inMenu && turns?.State != null);
-            leaveVisible &= !DefeatInterruptsMenu;
+            leaveVisible &= !ResultInterruptsMenu && !IsOrientation;
             SetFieldButton(5, leaveVisible, "mouse.leave", "Leave [Q]");
             SetFieldButton(6, actionsVisible && loaded, "mouse.shortcuts", "Shortcuts");
             bool canRetry = pendingSave && savingTurn == null;

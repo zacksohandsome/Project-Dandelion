@@ -31,11 +31,20 @@ namespace Dandelion.Expedition
         [SerializeField] private AudioSource roomAudio;
         [SerializeField] private SceneMusic backgroundMusic;
         [SerializeField] private AudioClip[] roomClips = Array.Empty<AudioClip>();
+        [SerializeField] private Text orientationObjective;
+        [SerializeField] private Text orientationWaypoint;
+        [SerializeField] private Vector2Int orientationReceivingCell;
+        [SerializeField] private Vector2Int orientationCombatCell;
+        [SerializeField] private Vector2Int orientationBypassEntrance;
+        [SerializeField] private Vector2Int orientationBypassEnd;
         [SerializeField, Range(0, ExpeditionState.MaximumHealth)] private int easyRecovery = 3;
 
         private ExpeditionTurns turns;
         private IExpeditionSave checkpoint;
         private Action returnToDepot;
+        private Func<bool> completeOrientation;
+        private Action leaveOrientation;
+        private bool orientationSaveFailed;
         private string dispatchId;
         private ExpeditionLoadout departureLoadout;
         private int departureSeed;
@@ -74,6 +83,14 @@ namespace Dandelion.Expedition
 
         public void EnableCampaignMenu() => campaignMenuAvailable = true;
 
+        public bool IsOrientation => orientationObjective != null;
+
+        public void PrepareOrientation(Func<bool> complete, Action leave)
+        {
+            completeOrientation = complete;
+            leaveOrientation = leave;
+        }
+
         public void SetCampaignMenuOpen(bool open)
         {
             campaignMenuOpen = open;
@@ -82,6 +99,8 @@ namespace Dandelion.Expedition
             mousePath.Clear();
             if (!open && !inMenu && !MenuTurnBusy && !pendingSave)
                 Refresh();
+            else if (IsOrientation)
+                RefreshMouseControls();
         }
 
         public void RetryMenuSave()
@@ -112,12 +131,22 @@ namespace Dandelion.Expedition
             if (recentLog != null)
                 recentLog.Button.onClick.AddListener(ToggleCombatLog);
             if (evacuationPanel != null)
+            {
                 evacuationPanel.Leave.onClick.AddListener(LeaveBoard);
+                if (evacuationPanel.OrientationReturn != null)
+                    evacuationPanel.OrientationReturn.onClick.AddListener(ReturnFromFailedOrientation);
+            }
             if (worldCamera == null)
                 worldCamera = Camera.main;
             InitialiseFieldControls();
             foreach (ExpeditionBoard board in AuthoredBoards)
                 board.RememberSpawnCells();
+            if (IsOrientation)
+            {
+                turns = new ExpeditionTurns(boards, attack, easyRecovery, tuning: tuning);
+                StartOrientation();
+                return;
+            }
             checkpoint ??= ExpeditionCheckpoint.OpenProfile();
             ExpeditionState resume = null;
             bool canResume = returnToDepot != null && departureLoadout == null &&
@@ -233,8 +262,14 @@ namespace Dandelion.Expedition
                     LeaveBoard();
                 return;
             }
-            if (evacuationPanel != null && evacuationPanel.ShowingDefeat)
-                return;
+            if (evacuationPanel != null && evacuationPanel.gameObject.activeInHierarchy)
+            {
+                if (IsOrientation && keyboard.rKey.wasPressedThisFrame &&
+                    (evacuationPanel.ShowingDefeat || completeOrientation == null))
+                    LeaveBoard();
+                if (IsOrientation || evacuationPanel.ShowingDefeat)
+                    return;
+            }
             if (!campaignMenuAvailable && keyboard.qKey.wasPressedThisFrame)
             {
                 LeaveBoard();
@@ -341,10 +376,27 @@ namespace Dandelion.Expedition
         {
             if (feedbackBoard != null || savingTurn != null)
                 return;
-            if (returnToDepot == null)
+            if (IsOrientation)
+            {
+                if (turns.State.result == ExpeditionResult.Defeated ||
+                    (turns.State.result == ExpeditionResult.Evacuated && completeOrientation == null))
+                    StartOrientation();
+                else if (turns.State.result == ExpeditionResult.Evacuated && !completeOrientation())
+                {
+                    orientationSaveFailed = true;
+                    Refresh();
+                }
+            }
+            else if (returnToDepot == null)
                 OpenMenu();
             else
                 returnToDepot();
+        }
+
+        private void ReturnFromFailedOrientation()
+        {
+            if (IsOrientation && !MenuTurnBusy && evacuationPanel.ShowingDefeat)
+                leaveOrientation?.Invoke();
         }
 
         private void UpdateAim(Keyboard keyboard, Vector2Int movement)
@@ -431,9 +483,13 @@ namespace Dandelion.Expedition
                 turnFeedback = turns.TakeFeedback();
                 pendingPreviousBoard = previousBoard;
             }
-            pendingSave = true;
-            using (CheckpointSaveMarker.Auto())
-                savingTurn = checkpoint.SaveAsync(turns.State);
+            // 教學重進時從起點開始。回合仍走正式出勤的演出，通過進度交由 CampaignOrientation 儲存。
+            if (!IsOrientation)
+            {
+                pendingSave = true;
+                using (CheckpointSaveMarker.Auto())
+                    savingTurn = checkpoint.SaveAsync(turns.State);
+            }
             RefreshMouseControls();
             StartFeedback(pendingPreviousBoard != null ? pendingPreviousBoard : turns.Board, turnFeedback);
         }
@@ -563,6 +619,17 @@ namespace Dandelion.Expedition
             SaveTurn();
         }
 
+        private void StartOrientation()
+        {
+            orientationSaveFailed = false;
+            direction = Vector2Int.right;
+            mousePath.Clear();
+            turns.Start(0, ExpeditionDifficulty.Standard, 1,
+                loadout: new ExpeditionLoadout { weapon = new Gear { id = "orientation-tool", kind = GearKind.BasicTool } },
+                orientation: true);
+            EnterBoard();
+        }
+
         private void Continue(ExpeditionState state)
         {
             if (!turns.TryRestore(state))
@@ -600,7 +667,7 @@ namespace Dandelion.Expedition
             player.gameObject.SetActive(true);
             if (backgroundMusic != null)
             {
-                DistrictDefinition definition = DistrictDefinition.Load(turns.State.district);
+                DistrictDefinition definition = DistrictDefinition.Load(IsOrientation ? CargoDistrict.Equipment : turns.State.district);
                 backgroundMusic.Play(definition != null ? definition.backgroundMusic : null);
             }
             Refresh();
@@ -680,9 +747,13 @@ namespace Dandelion.Expedition
             RefreshItemNotice(state);
             if (recentLog != null)
                 recentLog.Present(state.recentEvents);
+            if (IsOrientation)
+                RefreshOrientation();
             if (evacuationPanel != null)
             {
-                if (state.result is (ExpeditionResult.Evacuated or ExpeditionResult.Defeated) &&
+                if (IsOrientation && state.result != ExpeditionResult.Exploring)
+                    evacuationPanel.PresentOrientation(state.result, completeOrientation != null, orientationSaveFailed);
+                else if (state.result is (ExpeditionResult.Evacuated or ExpeditionResult.Defeated) &&
                     !pendingSave && fieldPanel == FieldPanel.None)
                     evacuationPanel.Present(state, (checkpoint as IExpeditionSettlementSource)?.Settlement, returnToDepot != null);
                 else
@@ -690,8 +761,81 @@ namespace Dandelion.Expedition
             }
         }
 
-        public bool DefeatInterruptsMenu => evacuationPanel != null && turns?.State?.result == ExpeditionResult.Defeated &&
-            (!pendingSave || MenuTurnBusy);
+        // 回合演出結束後先提示避開突進，再依武器範圍與玩家走的路線提供攻擊或撤離提示。
+        private void RefreshOrientation()
+        {
+            ExpeditionState state = turns.State;
+            ExpeditionBoard board = turns.Board;
+            bool exploring = state.result == ExpeditionResult.Exploring;
+            status.text = GameText.Get("entry.fieldStatus", "Entry test  •  Turn {0}", state.turn);
+            history.text = "";
+            if (!aimed)
+                guidance.text = GameText.Get("entry.fieldControls", "WASD / click move  •  Space wait  •  F aim  •  E interact  •  Esc menu");
+            if (!exploring)
+                return;
+
+            EnemyProgress tug = turns.Current.enemies.First(enemy => enemy.kind == EnemyKind.PalletTug);
+            bool pressFired = state.recentEvents.Any(entry => entry.cue == RoomCue.Plate);
+            Vector2Int attackDirection = GridGeometry.Direction(tug.position - state.player);
+            bool canAttack = tug.health > 0 && turns.AttackCells(attackDirection).Contains(tug.position);
+            Vector2Int target = board.Exit;
+            string prompt = GameText.Get("entry.step.exit", "Step onto the green exit marker to finish the entry test.");
+            if (tug.warning.Contains(state.player))
+            {
+                prompt = canAttack
+                    ? GameText.Get("entry.attackWarning", "Dodge the charge, or aim with F and attack with Enter.")
+                    : GameText.Get("entry.step.clear", "Move off the orange cells this turn to avoid the tug's charge.");
+                target = state.player;
+                foreach (Vector2Int step in new[] { Vector2Int.down, Vector2Int.up, Vector2Int.left, Vector2Int.right })
+                {
+                    Vector2Int candidate = state.player + step;
+                    if (!tug.warning.Contains(candidate) && turns.CanRouteStep(state.player, candidate))
+                    {
+                        target = candidate;
+                        break;
+                    }
+                }
+            }
+            else if (canAttack)
+            {
+                target = tug.position;
+                prompt = aimed
+                    ? GameText.Get("entry.attackAimed", "Aim at the tug, then press Enter or click it to attack.")
+                    : GameText.Get("entry.attack", "Press F to aim, then Enter to attack. Or click the tug twice.");
+            }
+            else if (state.turn == 0 || (state.player.y < orientationReceivingCell.y && tug.health > 0 && !tug.chasing && !pressFired))
+            {
+                target = orientationReceivingCell;
+                prompt = GameText.Get("entry.fieldEnter", "Reach the green exit. At the arrow, watch for the tug's warning.");
+            }
+            else if (tug.warning.Contains(turns.Current.mechanisms.crate) &&
+                turns.Current.mechanisms.crate + GridGeometry.Direction(tug.warning[0] - tug.position) == board.CrateSwitch)
+            {
+                target = board.DropPlate.Value;
+                prompt = GameText.Get("entry.pressWait", "Stay clear. The tug can push the crate onto the side press switch.");
+            }
+            else if (pressFired && tug.health > 0 && state.player.y <= orientationReceivingCell.y &&
+                state.player.x < orientationCombatCell.x)
+            {
+                target = orientationCombatCell;
+                prompt = GameText.Get("entry.pressCombat", "Move into the open space to face the tug or continue to the exit.");
+            }
+            else if (state.player.x < orientationBypassEnd.x && (state.player.y > orientationReceivingCell.y ||
+                (state.player.x <= orientationBypassEntrance.x && state.player.y == orientationReceivingCell.y)))
+            {
+                target = state.player.x <= orientationBypassEntrance.x && state.player.y < orientationBypassEntrance.y
+                    ? orientationBypassEntrance : orientationBypassEnd;
+                prompt = GameText.Get("entry.fieldBypass", "Use the upper aisle to go around the crate and tug.");
+            }
+
+            orientationObjective.text = prompt;
+            orientationTarget = target;
+            PlaceOrientationWaypoint();
+        }
+
+        public bool ResultInterruptsMenu => evacuationPanel != null &&
+            ((turns?.State?.result == ExpeditionResult.Defeated && (!pendingSave || MenuTurnBusy)) ||
+                (IsOrientation && turns?.State?.result == ExpeditionResult.Evacuated));
 
         private string ExplorationHint(ExpeditionState state)
         {

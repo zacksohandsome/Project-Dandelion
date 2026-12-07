@@ -103,7 +103,7 @@ namespace Dandelion.Campaign
         // 先鎖住新的探索指令。已開始的回合繼續播放及存檔，選單本身不送出行動。
         private void Open()
         {
-            if (blockInput == null || IsOpen || (expedition != null && expedition.DefeatInterruptsMenu))
+            if (blockInput == null || IsOpen || (expedition != null && expedition.ResultInterruptsMenu))
                 return;
             blockInput(true);
             for (int i = 0; i < blockedCanvases.Length; i++)
@@ -175,7 +175,7 @@ namespace Dandelion.Campaign
             if (view != View.Return || busy)
                 return;
             string dispatchId = null;
-            if (expedition != null && !TryAbandon(out dispatchId))
+            if (expedition != null && !expedition.IsOrientation && !TryAbandon(out dispatchId))
             {
                 error = GameText.Get("fieldMenu.abandonFailed", "The dispatch could not be settled. Try again or cancel.");
                 Render();
@@ -268,7 +268,7 @@ namespace Dandelion.Campaign
                 return GameText.Get("fieldMenu.waitSave", "Waiting for the current turn to finish saving.");
             if (error != null)
                 return error;
-            if (expedition == null)
+            if (expedition == null || expedition.IsOrientation)
                 return view == View.Return
                     ? GameText.Get("fieldMenu.tutorialReturn", "Return to the depot? Start the entry test again from the depot.")
                     : GameText.Get("fieldMenu.tutorialQuit", "Quit the game? The entry test will start from the beginning next time.");

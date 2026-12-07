@@ -50,6 +50,20 @@ namespace Dandelion.Expedition
         {
             FollowExpeditionCamera();
             PositionStatusStrips();
+            if (IsOrientation && orientationWaypoint.gameObject.activeSelf)
+                PlaceOrientationWaypoint();
+        }
+
+        private Vector2Int orientationTarget;
+
+        private void PlaceOrientationWaypoint()
+        {
+            RectTransform marker = orientationWaypoint.rectTransform;
+            Vector3 target = turns.Board.Center(orientationTarget) + Vector3.up * .4f;
+            Vector2 viewport = worldCamera.WorldToViewportPoint(target);
+            marker.anchorMin = viewport;
+            marker.anchorMax = viewport;
+            marker.anchoredPosition = Vector2.up * (3f + Mathf.Sin(Time.unscaledTime * 4f) * 3f);
         }
 
         private void FollowExpeditionCamera()

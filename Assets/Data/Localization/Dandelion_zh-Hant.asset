@@ -1752,7 +1752,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 68041810931715
-    m_Localized: "\u6CBF\u8457\u6253\u958B\u7684\u8D70\u9053\u524D\u5F80\u7DA0\u8272\u64A4\u96E2\u6A19\u8A18\u3002"
+    m_Localized: "踩上綠色撤離標記即可完成入職測驗。"
     m_Metadata:
       m_Items: []
   - m_Id: 68041810931716
@@ -4543,6 +4543,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1930828786987020
     m_Localized: "\u547d\u4e2d\u6642\uff0c{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987021
+    m_Localized: "入職測驗 · 第 {0} 回合"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987022
+    m_Localized: "WASD／點擊移動　•　空白鍵等待　•　F 瞄準　•　E 互動　•　Esc 選單"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987023
+    m_Localized: "走到前方空地，可以迎戰搬運車或繼續往出口。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987024
+    m_Localized: "先避開突進路線，讓搬運車推箱壓下側壓夾的開關。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987025
+    m_Localized: "走到綠色出口即可通過。也可到箭頭標示的走道觀察突進預警。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987026
+    m_Localized: "入職測驗失敗"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987027
+    m_Localized: "儲存失敗。請再次選擇「前往據點」。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987028
+    m_Localized: "從上方走道繞過貨箱和搬運車。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987029
+    m_Localized: "按 F 瞄準、Enter 攻擊，或用滑鼠點兩次搬運車。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987030
+    m_Localized: "瞄準搬運車後，按 Enter 或點擊搬運車攻擊。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987031
+    m_Localized: "可以重試，或先返回據點。通過入職測驗後即可正式出勤。"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1930828786987032
+    m_Localized: "離開橘色格閃避突進，或按 F 瞄準、Enter 攻擊。"
     m_Metadata:
       m_Items: []
   references:

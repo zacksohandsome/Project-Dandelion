@@ -23,6 +23,7 @@ namespace Dandelion.Expedition
         private readonly int easyRecovery;
         private readonly List<ExpeditionEvent> feedback = new();
         private bool waitedThisTurn;
+        private bool isOrientation;
 
         public ExpeditionTurns(ExpeditionBoard[] boards, AttackPattern attack, int easyRecovery, ExpeditionBoard[] districtBoards = null,
             ExpeditionBoard[] districtVariants = null, ExpeditionTuning tuning = null, ExpeditionBoard[] generatedBoards = null)
@@ -117,11 +118,13 @@ namespace Dandelion.Expedition
         }
 
         public void Start(int configuration, ExpeditionDifficulty difficulty, int seed, string dispatchId = null,
-            ExpeditionLoadout loadout = null, CargoDistrict district = CargoDistrict.Trial, DistrictFloorLayout[] generatedLayout = null)
+            ExpeditionLoadout loadout = null, CargoDistrict district = CargoDistrict.Trial, DistrictFloorLayout[] generatedLayout = null,
+            bool orientation = false)
         {
             if (seed == 0)
                 seed = 1;
             feedback.Clear();
+            isOrientation = orientation;
             State = new ExpeditionState
             {
                 configuration = configuration,
@@ -138,8 +141,8 @@ namespace Dandelion.Expedition
                 generatedLayout = generatedLayout,
                 health = loadout?.MaxHealth ?? ExpeditionState.MaximumHealth
             };
-            int floorCount = generatedLayout?.Length ?? CargoDistricts.Floors;
-            if (State.layoutRevision != 0 && Enumerable.Range(0, floorCount).Any(floor => BoardFor(State, floor).HasMechanisms))
+            int floorCount = orientation ? 1 : generatedLayout?.Length ?? CargoDistricts.Floors;
+            if ((orientation || State.layoutRevision != 0) && Enumerable.Range(0, floorCount).Any(floor => BoardFor(State, floor).HasMechanisms))
                 State.mechanismsRevision = 1;
             for (int floor = 0; floor < floorCount; floor++)
             {
@@ -314,7 +317,8 @@ namespace Dandelion.Expedition
                     MoveConveyor(belt);
             }
             State.gearEffects.RemoveAll(active => !active.IsActive(State.turn));
-            if (leaveFloor && CanUseExit)
+            // 教學踏上出口就結算通過。正式出勤仍由原本的撤離確認送出 leaveFloor。
+            if ((isOrientation || leaveFloor) && AtExit)
             {
                 AdvanceFloor();
                 RecordEvents();
