@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: LiveHolding
   m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
   district: 2
+  backgroundMusic: {fileID: 8300000, guid: 24152c21b6c0cbe4383ba44efa584308, type: 3}
   ground: {fileID: 11400000, guid: 8dc43c5064c1e924381b537cf0d66495, type: 2}
   wall: {fileID: 11400000, guid: e485a001c6763bd449eb9768d242b788, type: 2}
   corridor: {fileID: 11400000, guid: bf0c3fba000aabb44ba2b7ff4e08eda6, type: 2}

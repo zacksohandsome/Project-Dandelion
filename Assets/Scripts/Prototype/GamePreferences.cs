@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Dandelion
@@ -11,6 +12,8 @@ namespace Dandelion
         private const string WidthKey = "Dandelion.Display.Width";
         private const string HeightKey = "Dandelion.Display.Height";
         private const string ModeKey = "Dandelion.Display.Mode";
+
+        public static event Action<float> MusicVolumeChanged;
 
         public static float MasterVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MasterKey, 1f));
         public static float MusicVolume => Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 1f));
@@ -32,11 +35,15 @@ namespace Dandelion
 
         public static void SetVolume(float master, float music, float effects, bool muted)
         {
+            float previousMusic = MusicVolume;
             PlayerPrefs.SetFloat(MasterKey, Mathf.Clamp01(master));
-            PlayerPrefs.SetFloat(MusicKey, Mathf.Clamp01(music));
+            float musicVolume = Mathf.Clamp01(music);
+            PlayerPrefs.SetFloat(MusicKey, musicVolume);
             PlayerPrefs.SetFloat(EffectsKey, Mathf.Clamp01(effects));
             PlayerPrefs.SetInt(MuteKey, muted ? 1 : 0);
             ApplyMaster();
+            if (previousMusic != musicVolume)
+                MusicVolumeChanged?.Invoke(musicVolume);
         }
 
         private static void ApplyMaster() => AudioListener.volume = Muted ? 0f : MasterVolume;

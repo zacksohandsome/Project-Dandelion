@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ColdChain
   m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
   district: 5
+  backgroundMusic: {fileID: 8300000, guid: 2596ed7250140c54ca7e6bbc115454c8, type: 3}
   ground: {fileID: 11400000, guid: 50e6229c06eff4a48b153299aa158103, type: 2}
   wall: {fileID: 11400000, guid: a37e85883e008954d95cd34acc272725, type: 2}
   corridor: {fileID: 11400000, guid: 14634a938fc2db442a7ebe43de4cf48f, type: 2}

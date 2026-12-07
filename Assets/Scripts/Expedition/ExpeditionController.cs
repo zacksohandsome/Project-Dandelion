@@ -29,6 +29,7 @@ namespace Dandelion.Expedition
         [SerializeField] private Image cargoIcon;
         [SerializeField] private GameObject menu;
         [SerializeField] private AudioSource roomAudio;
+        [SerializeField] private SceneMusic backgroundMusic;
         [SerializeField] private AudioClip[] roomClips = Array.Empty<AudioClip>();
         [SerializeField, Range(0, ExpeditionState.MaximumHealth)] private int easyRecovery = 3;
 
@@ -490,6 +491,8 @@ namespace Dandelion.Expedition
 
         private void OpenMenu()
         {
+            if (backgroundMusic != null)
+                backgroundMusic.Play(null);
             if (cargoOpen)
                 CloseCargo();
             CloseMap();
@@ -579,6 +582,7 @@ namespace Dandelion.Expedition
             history.text = GameText.Ui("No compatible previous checkpoint could be restored.");
         }
 
+        // 新出勤與續玩共用此入口，依目前存檔的貨區曲目交給 SceneMusic.Play 並顯示樓層。
         private void EnterBoard()
         {
             inMenu = false;
@@ -594,6 +598,11 @@ namespace Dandelion.Expedition
             acquiringDirection = false;
             menu.SetActive(false);
             player.gameObject.SetActive(true);
+            if (backgroundMusic != null)
+            {
+                DistrictDefinition definition = DistrictDefinition.Load(turns.State.district);
+                backgroundMusic.Play(definition != null ? definition.backgroundMusic : null);
+            }
             Refresh();
         }
 

@@ -1,5 +1,18 @@
 # 素材來源與授權
 
+## 場景背景音樂
+
+以下曲目取自 OpenGameArt。依各作品頁標示的 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)，可再散布音檔及商用，無須署名。匯入版移除音檔的附加標籤並保留音訊內容。
+
+| 專案內路徑 | 用途 | 作者 | 來源與原始檔 |
+| --- | --- | --- | --- |
+| `Assets/Audio/OpenGameArt/Happy Adventure.mp3` | Title | TinyWorlds | [Happy Adventure (Loop)](https://opengameart.org/content/happy-adventure-loop) 的 `happy_adveture.mp3` |
+| `Assets/Audio/OpenGameArt/Magic Town.mp3` | 據點 | controllerhead | [Magic Town](https://opengameart.org/content/magic-town) 的 `Magic Town_0.mp3` |
+| `Assets/Audio/OpenGameArt/Catch Me If You Can.mp3` | 活體暫存區 | poinl | [Catch me if you can!](https://opengameart.org/content/catch-me-if-you-can) 的 `dominoespizzaakacatchme_0.mp3` |
+| `Assets/Audio/OpenGameArt/Fantasy.wav` | 故障設備區 | Boogey999 | [Fantasy](https://opengameart.org/content/fantasy-0) 的 `FantasyWav.wav` |
+| `Assets/Audio/OpenGameArt/Goodbye to Friends.wav` | 冷鏈退貨倉 | Écrivain | 將 [Goodbye to Friends](https://opengameart.org/content/goodbye-to-friends) 的 `TS3.mp3` 解碼為 PCM WAV |
+| `Assets/Audio/OpenGameArt/Observing the Star.ogg` | 異常退貨封存庫 | yd | [Another space background track](https://opengameart.org/content/another-space-background-track) 的 `ObservingTheStar.zip` 內 `ObservingTheStar.ogg` |
+
 ## 里程碑 24
 
 使用 Codex 內建 OpenAI ImageGen，將圖表分格並縮放為 128 × 128 透明 PNG。兩批素材依帳戶適用的 [OpenAI 服務條款](https://openai.com/policies/terms-of-use/) 或 [商務條款](https://openai.com/policies/business-terms/) 使用。

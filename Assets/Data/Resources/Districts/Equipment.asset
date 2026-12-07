@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Equipment
   m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
   district: 3
+  backgroundMusic: {fileID: 8300000, guid: 1e9f279266cf6734c882881b4c4cbc7c, type: 3}
   ground: {fileID: 11400000, guid: a579effbc657cce418c81cfb085773d8, type: 2}
   wall: {fileID: 11400000, guid: 6fe934b75b6276747928872ec430f13b, type: 2}
   corridor: {fileID: 11400000, guid: ad67e4eae4553124b85de06387ec45fb, type: 2}

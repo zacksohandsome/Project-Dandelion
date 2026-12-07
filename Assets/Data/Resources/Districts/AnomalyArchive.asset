@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: AnomalyArchive
   m_EditorClassIdentifier: Dandelion.Expedition::Dandelion.Expedition.DistrictDefinition
   district: 6
+  backgroundMusic: {fileID: 8300000, guid: afa840682ec41844a850b1f792ca0a99, type: 3}
   ground: {fileID: 11400000, guid: b1c2d6b5b9ab0e64f9febfff546e0c1e, type: 2}
   wall: {fileID: 11400000, guid: 673a53c7e9f631544a4bbaead509b806, type: 2}
   corridor: {fileID: 11400000, guid: 347edc19fcfff7a4d8ea86b32238b9d4, type: 2}

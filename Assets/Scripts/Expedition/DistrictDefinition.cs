@@ -9,6 +9,8 @@ namespace Dandelion.Expedition
     {
         public const int MaximumFloors = 16;
         public CargoDistrict district;
+        [Tooltip("Background music used throughout this district.")]
+        public AudioClip backgroundMusic;
         [Tooltip("Default floor tile. Individual floors and rooms can override this tile.")]
         public TileBase ground;
         [Tooltip("Tile used to close the outer edge of each floor.")]
